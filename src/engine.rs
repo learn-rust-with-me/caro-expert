@@ -144,21 +144,40 @@ fn pack_line(b: &Board, cells: &[usize]) -> u64 {
     bits
 }
 const EVEN: u64 = 0x5555_5555_5555_5555;
-// Does a line contain a five-cell window with four own stones and one empty?
-// Boundary cells have both bits set, so they are neither empty nor own.
-fn has_winning_hole(own: u64, empty: u64) -> bool {
-    let (a,b,c,d,e) = (own, own>>2, own>>4, own>>6, own>>8);
-    ((empty & b & c & d & e)
-        | (a & (empty>>2) & c & d & e)
-        | (a & b & (empty>>4) & d & e)
-        | (a & b & c & (empty>>6) & e)
-        | (a & b & c & d & (empty>>8))) != 0
+// Exact hole mask and conservative four seed for each side, computed on one
+// packed line. Hole bits are aligned to the empty cell, not the window start.
+// Both masks are incremental: search nodes never scan every packed line just
+// to ask whether a three-stone seed exists.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+struct LineTactics{holes:[u64;2],seeds:[bool;2]}
+fn side_tactics(own:u64,blocked:u64,empty:u64)->(u64,bool){
+    let (a,b,c,d,e)=(own,own>>2,own>>4,own>>6,own>>8);
+    let holes=(empty & b & c & d & e)
+        | ((a & (empty>>2) & c & d & e)<<2)
+        | ((a & b & (empty>>4) & d & e)<<4)
+        | ((a & b & c & (empty>>6) & e)<<6)
+        | ((a & b & c & d & (empty>>8))<<8);
+    let seed=if holes!=0{true}else{
+        let good=!(blocked | (blocked>>2) | (blocked>>4) | (blocked>>6) | (blocked>>8)) & EVEN;
+        let triple=(a & b & (c|d|e)) | (a & c & (d|e)) | (a & d & e)
+            | (b & c & (d|e)) | (b & d & e) | (c & d & e);
+        good & triple != 0
+    };
+    (holes>>8,seed)
 }
-fn line_wins(bits: u64) -> [bool; 2] {
-    let x = bits & EVEN;
-    let o = (bits >> 1) & EVEN;
-    let empty = !(x | o) & EVEN;
-    [has_winning_hole(x & !o, empty), has_winning_hole(o & !x, empty)]
+fn line_tactics(bits:u64)->LineTactics{
+    let x=bits & EVEN;let o=(bits>>1)&EVEN;
+    let empty=!(x|o)&EVEN;
+    let (hx,sx)=side_tactics(x & !o,o,empty);
+    let (ho,so)=side_tactics(o & !x,x,empty);
+    LineTactics{holes:[hx,ho],seeds:[sx,so]}
+}
+fn count_line_tactics(tactics:&[LineTactics])->([usize;2],[usize;2]){
+    let mut wins=[0;2];let mut seeds=[0;2];
+    for line in tactics{for i in 0..2{
+        wins[i]+=(line.holes[i]!=0) as usize;seeds[i]+=line.seeds[i] as usize;
+    }}
+    (wins,seeds)
 }
 fn line_score(b: &Board, cells: &[usize]) -> i32 {
     if cells.len() < 5 { return 0; }
@@ -201,13 +220,13 @@ fn line_score(b: &Board, cells: &[usize]) -> i32 {
 
 // Undo restores the previous four line scores without rescanning them.
 struct Undo {
-    pos: usize, scores: [i32; 4], wins: [[bool; 2]; 4],
-    total: i32, win_counts: [usize; 2],
+    pos: usize, scores: [i32; 4], tactics: [LineTactics;4],
+    total: i32, win_counts: [usize;2], seed_counts:[usize;2],
 }
 struct Position<'a> {
     b: Board, lines: &'a Lines, patterns: &'static [[Pattern; 2]],
-    scores: Vec<i32>, total: i32, packed: Vec<u64>, line_wins: Vec<[bool; 2]>,
-    win_counts: [usize; 2], nearby: [u8; AREA], history: Vec<Undo>,
+    scores: Vec<i32>, total: i32, packed: Vec<u64>, tactics: Vec<LineTactics>,
+    win_counts: [usize;2], seed_counts:[usize;2], nearby: [u8; AREA], history: Vec<Undo>,
 }
 fn side_idx(side: Side) -> usize { side as usize - 1 }
 impl<'a> Position<'a> {
@@ -215,13 +234,13 @@ impl<'a> Position<'a> {
         let scores: Vec<_> = lines.cells.iter().map(|l| line_score(b,l)).collect();
         let total = scores.iter().sum();
         let packed: Vec<_> = lines.cells.iter().map(|l| pack_line(b,l)).collect();
-        let line_wins: Vec<_> = packed.iter().copied().map(line_wins).collect();
-        let win_counts = [line_wins.iter().filter(|w| w[0]).count(), line_wins.iter().filter(|w| w[1]).count()];
+        let tactics:Vec<_>=packed.iter().copied().map(line_tactics).collect();
+        let (win_counts,seed_counts)=count_line_tactics(&tactics);
         let mut nearby = [0u8; AREA];
         for p in 0..AREA {
             if b.cells[p] != 0 { for &q in &lines.neighbors[p] { nearby[q] += 1; } }
         }
-        Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, line_wins, win_counts, nearby, history: Vec::with_capacity(TACTICAL_MAX_PLY as usize + 2) }
+        Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, tactics, win_counts, seed_counts, nearby, history: Vec::with_capacity(TACTICAL_MAX_PLY as usize + 2) }
     }
     fn rescore(&mut self, p: usize) {
         for r in self.lines.by_cell[p] {
@@ -229,12 +248,14 @@ impl<'a> Position<'a> {
             self.packed[r.id] = (self.packed[r.id] & !(3u64 << shift)) | (u64::from(self.b.cells[p]) << shift);
             let value = line_score(&self.b, &self.lines.cells[r.id]);
             self.total += value-self.scores[r.id]; self.scores[r.id] = value;
-            let w = line_wins(self.packed[r.id]);
-            for (i, &now) in w.iter().enumerate() {
-                self.win_counts[i] -= self.line_wins[r.id][i] as usize;
-                self.win_counts[i] += now as usize;
+            let old=self.tactics[r.id];let new=line_tactics(self.packed[r.id]);
+            for i in 0..2{
+                self.win_counts[i]-=(old.holes[i]!=0) as usize;
+                self.win_counts[i]+=(new.holes[i]!=0) as usize;
+                self.seed_counts[i]-=old.seeds[i] as usize;
+                self.seed_counts[i]+=new.seeds[i] as usize;
             }
-            self.line_wins[r.id] = w;
+            self.tactics[r.id]=new;
         }
     }
     fn play(&mut self, p: usize, side: Side) {
@@ -242,7 +263,8 @@ impl<'a> Position<'a> {
         let refs = self.lines.by_cell[p];
         self.history.push(Undo {
             pos: p, scores: refs.map(|r| self.scores[r.id]),
-            wins: refs.map(|r| self.line_wins[r.id]), total: self.total, win_counts: self.win_counts,
+            tactics:refs.map(|r|self.tactics[r.id]),total:self.total,
+            win_counts:self.win_counts,seed_counts:self.seed_counts,
         });
         for &q in &self.lines.neighbors[p] { self.nearby[q] += 1; }
         self.rescore(p);
@@ -255,10 +277,11 @@ impl<'a> Position<'a> {
         for (i,r) in self.lines.by_cell[p].into_iter().enumerate() {
             self.packed[r.id] &= !(3u64 << (2*(r.offset+4)));
             self.scores[r.id] = old.scores[i];
-            self.line_wins[r.id] = old.wins[i];
+            self.tactics[r.id]=old.tactics[i];
         }
         self.total = old.total;
-        self.win_counts = old.win_counts;
+        self.win_counts=old.win_counts;
+        self.seed_counts=old.seed_counts;
     }
     fn eval(&self, side: Side) -> i32 {
         (if side == Side::X { self.total } else { -self.total }).clamp(-WIN/2, WIN/2)
@@ -275,23 +298,32 @@ impl<'a> Position<'a> {
         }
         threats
     }
-    // Count distinct winning cells, not winning lines.
-    fn winning_moves(&self, side: Side) -> Vec<usize> {
-        if !self.has_win(side) { return Vec::new(); }
-        (0..AREA).filter(|&q| self.b.empty(q) && self.nearby[q] > 0
-            && self.threats(q)[side_idx(side)].win).collect()
+    // Enumerate exact holes from affected lines, deduplicate intersections,
+    // then emit in ascending board-index order as before. No threat lookups
+    // for every empty square when a winning line already identifies the holes.
+    fn winning_moves(&self,side:Side)->Vec<usize>{
+        if !self.has_win(side){return Vec::new();}
+        let i=side_idx(side);let mut cells=[0u64;AREA.div_ceil(64)];
+        for (id,line) in self.tactics.iter().enumerate(){
+            let mut mask=line.holes[i];
+            while mask!=0{
+                let offset=(mask.trailing_zeros()/2) as usize;
+                mask&=mask-1;
+                let q=self.lines.cells[id][offset];
+                debug_assert!(self.b.empty(q));
+                cells[q/64]|=1u64<<(q%64);
+            }
+        }
+        let mut moves=Vec::new();
+        for (word,mut mask) in cells.into_iter().enumerate(){
+            while mask!=0{
+                let q=word*64+mask.trailing_zeros() as usize;
+                mask&=mask-1;moves.push(q);
+            }
+        }
+        moves
     }
-    fn can_make_four(&self, side: Side) -> bool {
-        self.packed.iter().any(|&bits| {
-            let x=bits & EVEN; let o=(bits>>1) & EVEN;
-            let (own,blocked)=if side==Side::X {(x & !o,o)} else {(o & !x,x)};
-            let good=!(blocked | (blocked>>2) | (blocked>>4) | (blocked>>6) | (blocked>>8)) & EVEN;
-            let (a,b,c,d,e)=(own,own>>2,own>>4,own>>6,own>>8);
-            let triple=(a & b & (c|d|e)) | (a & c & (d|e)) | (a & d & e)
-                | (b & c & (d|e)) | (b & d & e) | (c & d & e);
-            good & triple != 0
-        })
-    }
+    fn can_make_four(&self,side:Side)->bool{self.seed_counts[side_idx(side)]>0}
     fn rank(&self,p:usize,a:Threat,d:Threat)->Candidate{
         let (attack,defense)=(a.score(),d.score());
         let center=(N/2) as i32;
@@ -791,7 +823,9 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
                 }
                 let p = Position::new(&b,geometry());
                 for s in [Side::X, Side::O] {
-                    assert_eq!(p.has_win(s),(0..AREA).any(|q| b.would_win(q,s)));
+                    let expected:Vec<_>=(0..AREA).filter(|&q|b.would_win(q,s)).collect();
+                    assert_eq!(p.has_win(s),!expected.is_empty());
+                    assert_eq!(p.winning_moves(s),expected);
                     for q in 0..AREA {
                         if !b.empty(q) { continue; }
                         let t = p.threats(q)[side_idx(s)];
@@ -811,7 +845,8 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
             assert_eq!(p.nearby,rebuild.nearby);
             assert_eq!(p.total,rebuild.total);
             assert_eq!(p.win_counts,rebuild.win_counts);
-            assert_eq!(p.line_wins,rebuild.line_wins);
+            assert_eq!(p.tactics,rebuild.tactics);
+            assert_eq!(p.seed_counts,rebuild.seed_counts);
             let near: Vec<_> = (0..AREA).filter(|&q| p.b.empty(q) && p.nearby[q]>0).collect();
             if p.b.count()>0 { assert_eq!(near,p.b.legal_nearby()); }
         };
@@ -959,5 +994,74 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         assert!(narrow.0>=-INF+1);assert_eq!(p.b,b);
         let full=s.root_iteration(&mut p,Side::X,&root,1,-INF,INF).unwrap();
         assert!(b.empty(full.1));assert_eq!(p.b,b);assert!(p.history.is_empty());
+    }
+    // Independent direct five-cell scan (no packed shifts or cache logic).
+    fn direct_line_tactics(b:&Board,line:&[usize])->LineTactics{
+        let mut result=LineTactics{holes:[0;2],seeds:[false;2]};
+        for (start,window) in line.windows(5).enumerate(){
+            for side in [Side::X,Side::O]{
+                let i=side_idx(side);
+                if window.iter().any(|&q|b.at(q)==Some(side.other())){continue;}
+                let own=window.iter().filter(|&&q|b.at(q)==Some(side)).count();
+                if own>=3{result.seeds[i]=true;}
+                if own==4{
+                    let hole=window.iter().position(|&q|b.empty(q)).unwrap();
+                    result.holes[i]|=1u64<<(2*(start+hole));
+                }
+            }
+        }
+        result
+    }
+    #[test] fn packed_line_tactics_match_all_short_ternary_lines(){
+        // 9,840 arrangements of lengths 1..8, including both board edges.
+        let mut checked=0;
+        for len in 1usize..=8{
+            let line:Vec<_>=(0..len).collect();
+            for code in 0..3usize.pow(len as u32){
+                let mut b=Board::default();let mut v=code;
+                for &q in &line{
+                    match v%3{1=>{b.put(q,Side::X);},2=>{b.put(q,Side::O);},_=>{}}
+                    v/=3;
+                }
+                assert_eq!(line_tactics(pack_line(&b,&line)),direct_line_tactics(&b,&line),
+                    "len={len}, ternary={code}");
+                checked+=1;
+            }
+        }
+        assert_eq!(checked,9840);
+    }
+    #[test] fn incremental_tactics_differential_random_play_and_undo(){
+        let mut seed=0x4b76_1cabu32;
+        let check=|p:&Position<'_>|{
+            let expected:Vec<_>=p.lines.cells.iter().map(|l|direct_line_tactics(&p.b,l)).collect();
+            assert_eq!(p.tactics,expected);
+            let (wins,seeds)=count_line_tactics(&expected);
+            assert_eq!(p.win_counts,wins);assert_eq!(p.seed_counts,seeds);
+            for side in [Side::X,Side::O]{
+                let expected_moves:Vec<_>=(0..AREA).filter(|&q|p.b.would_win(q,side)).collect();
+                assert_eq!(p.winning_moves(side),expected_moves);
+                assert_eq!(p.can_make_four(side),seeds[side_idx(side)]>0);
+            }
+        };
+        for _ in 0..16{
+            let mut p=Position::new(&Board::default(),geometry());let mut moves=Vec::new();
+            while moves.len()<64{
+                seed=seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                let q=(seed>>8) as usize%AREA;if !p.b.empty(q){continue;}
+                p.play(q,if moves.len()%2==0{Side::X}else{Side::O});
+                moves.push(q);check(&p);
+            }
+            for q in moves.into_iter().rev(){p.undo(q);check(&p);}
+            assert_eq!(p.b,Board::default());assert!(p.history.is_empty());
+        }
+    }
+    #[test] fn winning_holes_deduplicate_crossings_and_keep_order(){
+        let mut b=Board::default();
+        for q in [at(7,4),at(7,5),at(7,6),at(7,8),at(4,7),at(5,7),at(6,7),at(8,7)]{b.put(q,Side::X);}
+        let p=Position::new(&b,geometry());
+        let moves=p.winning_moves(Side::X);
+        assert_eq!(moves,vec![at(7,7)]);
+        assert!(p.can_make_four(Side::X));
+        assert!(p.winning_moves(Side::O).is_empty());
     }
 }

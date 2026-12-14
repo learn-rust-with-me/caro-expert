@@ -21,6 +21,12 @@ Candidate CI correction: run 49250789086 Windows passed 25/25 library + 11/11 ap
 
 No production promotion. P000 CI passed; physical UI evidence is still missing. P001–P006 source work is isolated on this branch by design and does not waive acceptance gates. Candidate still uses a single Expert setting, 12 strategic ply, 1700 ms turn budget. A selective mate score is not a certificate. See [candidate evaluation protocol](docs/P001_P006_EVALUATION.md).
 
+### P006.1 — Incremental tactical cache experiment
+
+Parent `4fb87af40843996454664175e3bd39c3e5191863` remains pinned for its full-budget tournament. This separate branch tests a semantics-preserving hot-path change: cache per-line four-seed flags and exact winning-hole masks, update only the four lines touched by a move, restore on undo, and deduplicate winning holes in board-index order. The old four-seed query scanned all packed lines, and winning-move enumeration scanned all empty cells and looked up threats. The new seed query is O(1); exact winning holes are read from line masks. Neither proof semantics, LMR policy, search budgets, nor default worker count are changed.
+
+New tests: exhaustive 9,840 short ternary lines, 2,048 randomized play/undo states against independent directional scans, and crossing-hole deduplication, plus existing cache/reference tests. Exact-head CI and paired runtime measurement required; no measured speedup is claimed before validation.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
