@@ -1,0 +1,121 @@
+name: P006.2 paired cache benchmark and 40-game tournament
+on:
+  push:
+    branches: [candidate/p006-incremental-tactics]
+    paths:
+      - 'src/engine.rs'
+      - 'src/board.rs'
+      - 'examples/**'
+      - 'tools/verify-p0062.py'
+      - '.github/workflows/p0062.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cache-ab:
+    if: github.ref == 'refs/heads/candidate/p006-incremental-tactics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Validate pinned sources and compile headless benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object examples/support/engine_p006.rs)" = "d6135d9ff01535141445d4906bbfb100f2f400bb"
+          test "$(git hash-object src/engine.rs)" = "3e6a276195f3b17b0a9af903ffbed7831cfa8562"
+          test "$(git hash-object src/board.rs)" = "0ae2d67fd24059df387801155d4df5136fa69e2d"
+          test "$(git hash-object Cargo.lock)" = "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8"
+          mkdir -p evidence-cache-ab
+          rustc -Vv > evidence-cache-ab/toolchain.txt
+          lscpu > evidence-cache-ab/cpu.txt
+          git rev-parse HEAD > evidence-cache-ab/head.txt
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 examples/cache_bench.rs -o /tmp/cache-bench
+      - name: Fixed-depth cache A/B (same runner, equal node work)
+        shell: bash
+        run: |
+          set -euo pipefail
+          /tmp/cache-bench | tee evidence-cache-ab/cache-ab.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0062-cache-ab
+          path: evidence-cache-ab/
+          if-no-files-found: error
+  tournament:
+    if: github.ref == 'refs/heads/candidate/p006-incremental-tactics'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify source pins and compile headless tournament
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/engine.rs)" = "3e6a276195f3b17b0a9af903ffbed7831cfa8562"
+          test "$(git hash-object examples/support/engine_v02.rs)" = "14e9997f2b4b446eb57b77964a3ce697bbcce159"
+          test "$(git hash-object src/board.rs)" = "0ae2d67fd24059df387801155d4df5136fa69e2d"
+          test "$(git hash-object Cargo.lock)" = "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8"
+          mkdir -p evidence-games
+          git rev-parse HEAD > evidence-games/head.txt
+          git hash-object src/engine.rs > evidence-games/engine_blob.txt
+          git hash-object src/board.rs > evidence-games/board_blob.txt
+          git hash-object examples/support/engine_v02.rs > evidence-games/baseline_blob.txt
+          git hash-object Cargo.lock > evidence-games/lock_blob.txt
+          rustc -Vv > evidence-games/toolchain.txt
+          lscpu > evidence-games/cpu.txt
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 examples/p0062_tournament.rs -o /tmp/p0062
+      - name: Ten games, five color-swapped pairs, full 1700 ms
+        shell: bash
+        env:
+          SHARD: "${{ matrix.shard }}"
+        run: |
+          set -euo pipefail
+          START=$((SHARD*5+1))
+          /tmp/p0062 --start-pair "$START" --pairs 5 --budget-ms 1700 --max-plies 225 | tee evidence-games/games.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0062-games-${{ matrix.shard }}
+          path: evidence-games/
+          if-no-files-found: error
+  summarize:
+    if: always() && github.ref == 'refs/heads/candidate/p006-incremental-tactics'
+    needs: [tournament, cache-ab]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p0062-games-*
+          path: evidence-input
+      - name: Independently replay all 40 games and aggregate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/verify-p0062.py --root evidence-input --sha "$GITHUB_SHA" --output evidence-summary/summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0062-summary
+          path: evidence-summary/
+          if-no-files-found: error
+      - name: Require successful cache and tournament jobs
+        if: always()
+        env:
+          CACHE_STATUS: "${{ needs['cache-ab'].result }}"
+          TOURNAMENT_STATUS: "${{ needs.tournament.result }}"
+        run: |
+          test "$CACHE_STATUS" = success
+          test "$TOURNAMENT_STATUS" = success

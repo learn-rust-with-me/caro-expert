@@ -4,7 +4,7 @@
 
 ## EXPERIMENTAL DEVELOPMENT BRANCH — P001–P006
 
-This candidate branch is isolated from the P000 physical UAT gate on master. It is not a release, and cannot replace the accepted P000 source until evidence supports it. P001/P002 source port: VCF/VCT, selective attacker/exhaustive defender, defensive pre-screen, tactical candidate retention, threat quiescence, killer/history ordering, expanded corpus and nine tactical regression tests. The screenshot fixture covers only the visible crop. Source compiled/tested status pending exact-head CI. The 12-ply strategic / 24-ply tactical maximum and 1700 ms budget are configuration, not guaranteed depth or speed. UNKNOWN is not safe or losing; heuristic mate scores are never proof. No dependency, UI renderer, lockfile, rule or application-mode changes.
+This candidate branch is isolated from the P000 physical UAT gate on master. It is not a release, and cannot replace the accepted P000 source until evidence supports it. P001/P002 source port: VCF/VCT, selective attacker/exhaustive defender, defensive pre-screen, tactical candidate retention, threat quiescence, killer/history ordering, expanded corpus and nine tactical regression tests. The screenshot fixture covers only the visible crop. The pre-cache P006 candidate passed run 49251549824; see master evidence. The 12-ply strategic / 24-ply tactical maximum and 1700 ms budget are configuration, not guaranteed depth or speed. UNKNOWN is not safe or losing; heuristic mate scores are never proof. No dependency, UI renderer, lockfile, rule or application-mode changes.
 
 ### Candidate checkpoints P003–P006 (implementation pending CI and measurement)
 
@@ -25,7 +25,15 @@ No production promotion. P000 CI passed; physical UI evidence is still missing. 
 
 Parent `4fb87af40843996454664175e3bd39c3e5191863` remains pinned for its full-budget tournament. This separate branch tests a semantics-preserving hot-path change: cache per-line four-seed flags and exact winning-hole masks, update only the four lines touched by a move, restore on undo, and deduplicate winning holes in board-index order. The old four-seed query scanned all packed lines, and winning-move enumeration scanned all empty cells and looked up threats. The new seed query is O(1); exact winning holes are read from line masks. Neither proof semantics, LMR policy, search budgets, nor default worker count are changed.
 
-New tests: exhaustive 9,840 short ternary lines, 2,048 randomized play/undo states against independent directional scans, and crossing-hole deduplication, plus existing cache/reference tests. Exact-head CI and paired runtime measurement required; no measured speedup is claimed before validation.
+New tests: exhaustive 9,840 short ternary lines, 2,048 randomized play/undo states against independent directional scans, and crossing-hole deduplication, plus existing cache/reference tests. Exact-head CI passed at fb17bc7; controlled paired runtime measurement required before claiming a speedup.
+
+### P006.1 — Exact-head CI PASS
+
+Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49252444487): 2/2 jobs, 81 test executions per OS, 80/80 benchmark samples <=2000 ms (worst 1700 ms). Full-budget pilot was skipped on this branch; smoke is not strength evidence. [CI evidence](docs/evidence/P006.1-cache-ci-fb17bc7.md).
+
+### P006.2 — Extended tournament / A-B evaluation
+
+**Checkpoint: P006.2 — TOOLING_IMPLEMENTED / EXACT_HEAD_CI_AND_40_GAMES_PENDING.** Engine and Cargo.lock frozen. New dedicated workflow runs four five-pair shards (40 full-budget games total) plus a same-run fixed-depth comparison with exact pre-cache source. Independent replay of every recorded move and per-move timings; aggregated result only after all four shards. [Protocol](docs/P006_2_EXTENDED_TOURNAMENT.md). Physical UAT still required; no promotion or default parallel activation.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
