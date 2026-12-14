@@ -49,7 +49,7 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 ### P006.6 — Controlled loss diagnostics
 
-**Active checkpoint: P006.6a — IMPLEMENTATION_COMMITTED / EXACT_HEAD_DIAGNOSTIC_PENDING.** Branch `candidate/p0066-loss-diagnostics`, parent `6590922111fa43d8fee3565b9c4ff208625b46cb`. P006.5b strength screen not established vs P000; 72 losses, 1353 historical decisions, no mandatory immediate violations. Preserve frozen engine and all archived games. Two full-budget traced trials per prefix (2706), 8 shards, independent bounded tactical oracle and root/proof/stage analysis; no policy patch or new tournament. [Protocol](docs/P006_6_LOSS_DIAGNOSTICS.md). P006.5b evidence-only CI [49321939244](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49321939244) still pending at preparation. No promotion, merge or release.
+**Active checkpoint: P006.6b — EXACT_HEAD_CI_PASS / LOSS_DIAGNOSTIC_PASS / NO_REPRODUCIBLE_BOUNDED_TACTICAL_DEFECT / P006.7_PVS_HOT_PATH_EXPERIMENT_NEXT.** Exact f4d55aa: 14/14 CI jobs, 348 test executions per OS, 38/38 dedicated regression, 1353 loss decisions and 2706/2706 traced replays, 9/9 ZIP hashes, 33230/33230 root probes, zero avoidable bounded losses, zero missed short opportunities, zero >2s. PVS 96.193% wall, qnodes 90.081% of strategic nodes; 1528 long claims unverified. [Final evidence](docs/evidence/P006.6b-final-f4d55aa.md). P006.7 controlled capped distinct-winning-hole query experiment; no strength retest or production promotion. No merge or release.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
