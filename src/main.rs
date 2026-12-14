@@ -6,7 +6,7 @@ mod ui_board;
 use board::{Board, N, Outcome, Side};
 use iced::{Element, Length, Task, Theme, Size, Color, Font};
 use iced::widget::{button, column, container, pick_list, row, scrollable, text, text_input, canvas};
-use std::{sync::{Arc, atomic::{AtomicBool, Ordering}}, time::Duration};
+use std::{sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}, time::Duration};
 
 fn main() -> iced::Result {
     iced::application(Game::default, Game::update, Game::view)
@@ -176,24 +176,71 @@ impl Game {
         container(column![top,row![left,panel].spacing(20).height(Length::Fill)].spacing(16)).padding(20).width(Length::Fill).height(Length::Fill).into()
     }
 }
+// Serialize heavy CPU work across reset/undo/mode changes. The gate is
+// acquired exclusively on the blocking pool, not on the UI/async executor.
+async fn run_cpu<T:Send+'static>(cancel:Arc<AtomicBool>,work:impl FnOnce(&AtomicBool)->T+Send+'static)->Option<T>{
+    static ENGINE_GATE:Mutex<()>=Mutex::new(());
+    tokio::task::spawn_blocking(move||{
+        if cancel.load(Ordering::Relaxed){return None;}
+        let _guard=ENGINE_GATE.lock().unwrap_or_else(|poisoned|poisoned.into_inner());
+        if cancel.load(Ordering::Relaxed){return None;}
+        let value=work(&cancel);
+        (!cancel.load(Ordering::Relaxed)).then_some(value)
+    }).await.ok().flatten()
+}
+
 async fn run_bot(board:Board,side:Side,mode:Mode,config:ollama::Config,cancel:Arc<AtomicBool>)->Option<BotReply> {
     if cancel.load(Ordering::Relaxed){return None;}
     let mut fallback=String::new();
     if mode==Mode::Ollama {
-        if let Some(pos)=engine::forced(&board,side) {return Some(BotReply{pos,source:"Rust · thắng/chặn bắt buộc".into()});}
+        let snapshot=board.clone();
+        let (forced,allowed)=run_cpu(cancel.clone(),move|flag|{
+            let forced=engine::forced(&snapshot,side);
+            let allowed=if forced.is_none() && !flag.load(Ordering::Relaxed){
+                engine::candidates(&snapshot,side,12)
+            }else{Vec::new()};
+            (forced,allowed)
+        }).await?;
+        if let Some(pos)=forced {return Some(BotReply{pos,source:"Rust · thắng/chặn bắt buộc".into()});}
+        if cancel.load(Ordering::Relaxed){return None;}
         let cancel_wait=async {while !cancel.load(Ordering::Relaxed){tokio::time::sleep(Duration::from_millis(80)).await;}};
-        match tokio::select!{result=ollama::choose(&config,&board,side)=>result, _=cancel_wait=>return None} {
+        match tokio::select!{result=ollama::choose(&config,&board,side,&allowed)=>result, _=cancel_wait=>return None} {
             Ok(pos)=>return Some(BotReply{pos,source:format!("Ollama · {}",config.model.trim())}),
             Err(e)=>fallback=format!("{e} → "),
         }
     }
-    let result=tokio::task::spawn_blocking(move||engine::best_move(&board,side,&cancel)).await.ok().flatten()?;
+    let result=run_cpu(cancel,move|flag|engine::best_move(&board,side,flag)).await.flatten()?;
     Some(BotReply{pos:result.pos,source:format!("{fallback}Rust Expert · sâu {} · {} nút · {} ms",result.depth,result.nodes,result.elapsed_ms)})
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[tokio::test(flavor="current_thread")]
+    async fn cancelled_cpu_work_is_skipped(){
+        let cancel=Arc::new(AtomicBool::new(true));
+        assert_eq!(run_cpu(cancel,|_| 42).await,None);
+    }
+    #[tokio::test(flavor="current_thread")]
+    async fn heavy_cpu_work_is_serialized(){
+        use std::sync::atomic::AtomicUsize;
+        let active=Arc::new(AtomicUsize::new(0));
+        let worker=|active:Arc<AtomicUsize>| async move {
+            run_cpu(Arc::new(AtomicBool::new(false)),move|_|{
+                assert_eq!(active.fetch_add(1,Ordering::SeqCst),0);
+                std::thread::sleep(Duration::from_millis(10));
+                assert_eq!(active.fetch_sub(1,Ordering::SeqCst),1);
+            }).await
+        };
+        let (a,b)=tokio::join!(worker(active.clone()),worker(active.clone()));
+        assert_eq!((a,b),(Some(()),Some(())));
+        assert_eq!(active.load(Ordering::SeqCst),0);
+    }
+    #[tokio::test(flavor="current_thread")]
+    async fn cancellation_during_cpu_work_discards_result(){
+        let cancel=Arc::new(AtomicBool::new(false));
+        assert_eq!(run_cpu(cancel,|flag|{flag.store(true,Ordering::Relaxed);42}).await,None);
+    }
     #[test] fn coordinate_is_one_based(){assert_eq!(parse_coord(" 8,8 "),Some(112));assert_eq!(parse_coord("15,15"),Some(224));for s in ["0,1","16,1","a,1","1,2,3"]{assert!(parse_coord(s).is_none());}}
     #[test] fn stale_result_does_not_change_board(){let mut g=Game::default();let id=g.generation;drop(g.reset());drop(g.update(Message::Done(id,Some(BotReply{pos:0,source:"old".into()}))));assert_eq!(g.board.count(),0);}
     #[test] fn undo_pair_and_turn(){let mut g=Game::default();g.place(112);g.place(113);drop(g.undo());assert_eq!(g.board.count(),0);assert_eq!(g.turn,Side::X);}

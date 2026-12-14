@@ -1,4 +1,4 @@
-use crate::{board::{Board, N, Side}, engine};
+use crate::board::{Board, N, Side};
 use reqwest::{Client, Url};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -57,11 +57,10 @@ fn validate(content: &str, board: &Board, allowed: &[usize]) -> Result<usize,Str
     if !board.empty(p) || !allowed.contains(&p) { return Err("AI chọn nước không hợp lệ hoặc ngoài danh sách".into()); }
     Ok(p)
 }
-pub async fn choose(config: &Config, board: &Board, side: Side) -> Result<usize,String> {
+pub async fn choose(config: &Config, board: &Board, side: Side, allowed: &[usize]) -> Result<usize,String> {
     let url=endpoint(config,"/api/chat")?;
     let model=config.model.trim();
     if model.is_empty() { return Err("Chưa nhập tên model".into()); }
-    let allowed=engine::candidates(board,side,12);
     if allowed.is_empty() { return Err("Không còn nước hợp lệ".into()); }
     let pairs:Vec<_>=allowed.iter().map(|p| format!("({}, {})", p/N+1, p%N+1)).collect();
     let prompt=format!("You play {} in a 15x15 freestyle Gomoku game. Five or more in a row wins. Opponent is {}. Empty cells are dots. Rows and columns start at 1. Choose exactly one move from this list, considering attack, defense and forks: {}. Return ONLY a JSON object with integer row and col.\nBoard:\n{}",side.mark(),side.other().mark(),pairs.join(", "),board.display_grid());
@@ -74,7 +73,7 @@ pub async fn choose(config: &Config, board: &Board, side: Side) -> Result<usize,
     let response=client()?.post(url).json(&payload).send().await.map_err(request_error)?;
     let v=read_json(response).await?;
     let content=v.pointer("/message/content").and_then(Value::as_str).ok_or("Thiếu message.content trong phản hồi")?;
-    validate(content,board,&allowed)
+    validate(content,board,allowed)
 }
 
 #[cfg(test)]

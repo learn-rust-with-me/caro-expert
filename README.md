@@ -2,6 +2,36 @@
 
 Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Đây là mã nguồn chưa qua build/runtime acceptance tại thời điểm bàn giao.
 
+## CURRENT DEVELOPMENT PLAN — 2026-12-14
+
+**Checkpoint: P000.3 — WAITING_EXACT_HEAD_CI_AND_DESKTOP_UAT.**
+
+Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
+
+### P000 — UI responsiveness
+
+- [x] P000.1: Cache geometry trong Canvas State; invalidation theo toàn bộ bàn cờ, last move, winning line và kích thước (Iced Cache). Hover là overlay riêng; yêu cầu redraw khi ô hover đổi.
+- [x] P000.2: Chuyển forced/candidate evaluation của Ollama khỏi async executor; serialize công việc CPU nặng bằng mutex trên blocking pool, bỏ tác vụ đã hủy trước/sau khi vào gate; giữ generation guard.
+- [x] Thêm 5 regression tests cho cache, hover, cancellation và serialization (chưa nghiệm thu).
+- [ ] P000.3: Nghiệm thu exact-head GitHub Actions Windows/Linux: tests, release build, benchmark; ghi số liệu thực tế.
+- [ ] Desktop UAT release: 30+ lượt trung cuộc, hover liên tục, reset/undo trong khi AI nghĩ, resize, đổi chế độ và Ollama fallback. So sánh trên cùng máy/cùng thế cờ với baseline; ghi CPU/GPU, renderer, frame time p50/p95/p99, click-to-visible latency, cold/warm search latency. Mục tiêu p95 frame time ≤33 ms, click-to-visible p95 ≤50 ms, Expert wall-time mục tiêu ≤2 s. Đây là ngưỡng mục tiêu, chưa đo.
+- [ ] Nếu vẫn khựng: profile Tiny-Skia raster/composite, event loop, font, cold initialization, CPU/allocations; chỉ cân nhắc WGPU tùy chọn và bounded queue sau khi đo. Gate một công việc CPU không đồng nghĩa hàng đợi hữu hạn.
+
+### Roadmap sau P000
+
+| Phase | Việc tiếp theo | Gate |
+|---|---|---|
+| P001 | Tích hợp v0.3.0 Expert Tactical: VCF/VCT, threat-space, quiescence, defensive proof | CI + tactical regression + benchmark cùng ngân sách |
+| P002 | Tactical solver verification: thắng/chặn, phản công, double-three, false threats; thêm thế cờ người dùng | Không tuyên bố forced win nếu proof chưa đầy đủ |
+| P003 | LMR, aspiration windows, killer/history/countermove; giữ 12 ply/1700 ms | Paired benchmark, không regression chiến thuật |
+| P004 | Persistent TT, giảm allocation, warm-up và bounded latest-job queue nếu profiling chỉ ra bottleneck | Cancellation, stale-result, memory cap |
+| P005 | Lazy SMP có giới hạn CPU, chỉ bật nếu cải thiện strength không làm xấu UI | UI latency, wall time, self-play |
+| P006 | Self-play tournament, fixed openings, tactical corpus | Báo cáo seed, version, số ván, khoảng bất định |
+| P007 | AI provider mở rộng, timeout và fallback | Mock provider + Ollama thật |
+| P008 | Windows/Linux packaging và runtime UAT | Artifact + SHA-256 + acceptance thực tế |
+
+**Quy trình tiếp tục:** đọc mục này, xác minh HEAD và CI, xử lý lỗi P000 trước P001, cập nhật checkpoint/evidence sau mỗi giai đoạn. Commit và push trực tiếp vào `master` theo yêu cầu người dùng, không force-push, không đổi `main`, không release tự động. Kết thúc mỗi lượt phát triển, trình bày checkpoint kế tiếp cùng prompt có thể dùng lại. Không ghi PASS cho UAT/benchmark chưa chạy.
+
 ## Chế độ
 
 - **Bot Rust (offline)**: engine chuyên dụng, không cần mạng, chỉ có Expert (rất khó).
@@ -90,7 +120,7 @@ Benchmark gồm 4 thế cờ, mỗi thế chạy 2 lần, in độ sâu thực t
 - Hoàn tác một nước khi chơi hai người, hoặc về lượt người chơi gần nhất khi đấu AI (kể cả khi AI đang suy nghĩ).
 - Ván mới, đổi bên hoặc đổi chế độ sẽ reset bàn. Mỗi yêu cầu AI có ID riêng; bỏ kết quả cũ khi reset/undo, hủy tìm kiếm bằng atomic flag. Mô hình AI nhận bản sao bàn cờ; không thay đổi trực tiếp state.
 - Expert luôn cố định. Thay URL/model có hiệu lực ở yêu cầu kế tiếp.
-- App chạy tác vụ tìm kiếm trên worker Tokio `spawn_blocking` và HTTP async để tránh khóa UI; chưa có đo độ trễ GUI thực tế.
+- Mọi phân tích CPU của Rust/Ollama chạy qua worker Tokio `spawn_blocking` có gate một tác vụ CPU nặng; HTTP vẫn async. Canvas cache tách khỏi hover. Chưa có đo độ trễ GUI thực tế.
 
 ## Cấu trúc
 
@@ -110,9 +140,9 @@ Run.ps1         Chạy Windows
 
 ## Kiểm thử và giới hạn bàn giao
 
-Đã viết các unit test cho 4 hướng thắng, overline, không wrap hàng, ô trùng/out-of-range, hòa, hash hoàn tác, thắng/chặn bắt buộc, open four, incremental evaluation, cancellation, tọa độ, stale response, hoàn tác cặp nước và JSON/URL guard. Bổ sung test so sánh threat lookup với bộ tính tham chiếu, cache play/undo, các nước bắt buộc không bị cắt, deadline và TT mate score. CI workflow được cung cấp nhưng chưa chạy.
+Đã viết các unit test cho 4 hướng thắng, overline, không wrap hàng, ô trùng/out-of-range, hòa, hash hoàn tác, thắng/chặn bắt buộc, open four, incremental evaluation, cancellation, tọa độ, stale response, hoàn tác cặp nước và JSON/URL guard. Bổ sung test so sánh threat lookup với bộ tính tham chiếu, cache play/undo, các nước bắt buộc không bị cắt, deadline và TT mate score. CI workflow có trong repository; patch P000 cần xác minh run đúng commit mới nhất.
 
-**Chưa nghiệm thu:** môi trường tạo source không có Rust/Cargo và không phân giải được crates.io/static.rust-lang.org; chưa thể compile, chạy unit tests, sinh Cargo.lock, build .exe, kết nối Ollama thật hoặc thực hiện Windows/Linux UAT. Không có số đo sức mạnh, RAM hoặc thời gian thực nghiệm. Sau khi build thành công, nên giữ Cargo.lock mới sinh để tái lập dependency graph; lần build kế tiếp dùng `cargo build --release --locked`.
+**Chưa nghiệm thu patch P000:** chưa xác minh CI đúng commit và chưa có số đo Desktop UAT/Ollama thật. Cargo.lock đã lưu trong repo; patch không đổi dependency. Dùng `cargo test --locked --all-targets` và `cargo build --release --locked` để tái lập dependency graph.
 
 UAT đề xuất: chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, reset lúc AI đang nghĩ, đổi bên, nhập tọa độ, ngắt Ollama để kiểm tra fallback, thử model có và không có trên server, ghi lại độ sâu/thời gian Expert trong thế trung cuộc. Chỉ đánh dấu PASS sau khi chạy trên máy thật.
 
