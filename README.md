@@ -35,6 +35,10 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **Checkpoint: P006.3a — P006.2_CI_AND_TOURNAMENT_PASS / STRENGTH_REVIEW_DESCRIPTIVE_COMPLETE / DIAGNOSTIC_REPLAY_NEXT.** Engine and Cargo.lock frozen. New dedicated workflow runs four five-pair shards (40 full-budget games total) plus a same-run fixed-depth comparison with exact pre-cache source. Independent replay of every recorded move and per-move timings; aggregated result only after all four shards. [Protocol](docs/P006_2_EXTENDED_TOURNAMENT.md). Results: 19W/20L/1D, 48.75%, paired 95% interval 38.75–58.75%; no superiority established. Both engines 640 timed moves, zero >2s. Normal CI 174 test executions per OS, 80/80 benchmark samples <=2s. All six artifacts independently rehashed; all 40 games replayed. [Final evidence](docs/evidence/P006.2-final-ee023f6.md), [strength review](docs/P006_3_STRENGTH_REVIEW.md). P006.3a: diagnostic loss replay/telemetry before any engine patch. P006.4 targeted remediation only if justified; P006.5 consolidated acceptance; P007/P008/P009 provider/packaging/runtime. Physical UAT still required; no promotion or default parallel activation.
 
+### P006.3a — Tactical diagnostic replay and search telemetry
+
+**Active checkpoint: P006.3a — SOURCE_IMPLEMENTED / EXACT_HEAD_CI_AND_DIAGNOSTIC_RUN_PENDING.** Branch `candidate/p0063a-diagnostics`, parent `614414570e8ee84cc8c82828e1356e751ed75926`. Parent documentation CI 49261236240 and master documentation CI 49261293338 both 2/2 PASS. Implemented all 244 historical loss decisions, independent short-proof/root/horizon checks, opt-in stage and root-probe telemetry, same-run full-turn A/B versus frozen source and equal-work PVS comparison. [Protocol and acceptance](docs/P006_3A_DIAGNOSTIC_REPLAY.md). No engine policy change; await actual diagnostic results before P006.4, preserve original P006.2 source/CI and all physical gates.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**

@@ -634,7 +634,7 @@ pub fn best_move(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchResult>{
     best_move_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
 }
 pub(crate) fn best_move_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
-    search_turn(b,side,cancel,Instant::now(),budget,0,true)
+    search_turn(b,side,cancel,Instant::now(),budget,0,true,None)
 }
 // P005 prototype: two lanes with distinct root ordering and private TTs.
 // It is opt-in for evaluation, not enabled in the UI. One shared start/deadline,
@@ -646,12 +646,12 @@ pub(crate) fn best_move_parallel_with_budget(b:&Board,side:Side,cancel:&AtomicBo
     let start=Instant::now();
     if cancel.load(Ordering::Relaxed){return None;}
     if std::thread::available_parallelism().map(|n|n.get()).unwrap_or(1)<2{
-        return search_turn(b,side,cancel,start,budget,0,true);
+        return search_turn(b,side,cancel,start,budget,0,true,None);
     }
     std::thread::scope(|scope|{
         let secondary=std::thread::Builder::new().spawn_scoped(scope,||
-            search_turn(b,side,cancel,start,budget,1,false)).ok();
-        let primary=search_turn(b,side,cancel,start,budget,0,true);
+            search_turn(b,side,cancel,start,budget,1,false,None)).ok();
+        let primary=search_turn(b,side,cancel,start,budget,0,true,None);
         let other=secondary.and_then(|h|h.join().ok()).flatten();
         if cancel.load(Ordering::Relaxed){return None;}
         let mut selected=select_parallel(primary,other)?;
@@ -672,37 +672,81 @@ fn select_parallel(a:Option<SearchResult>,b:Option<SearchResult>)->Option<Search
         }
     }
 }
-fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,start:Instant,budget:Duration,lane:u8,reuse:bool)->Option<SearchResult>{
+// Opt-in turn-level diagnostics. No per-node logging or I/O on the UI path.
+// A probe that returns None is UNKNOWN, even when its local search ends normally.
+#[derive(Debug, Clone)]
+pub(crate) struct ProbeTelemetry {
+    pub elapsed_us:u128, pub nodes:u64, pub proof_pos:Option<usize>,
+    pub proof_plies:Option<u8>, pub stop:&'static str,
+}
+impl ProbeTelemetry {
+    fn capture(s:&ProofSearch<'_>,proof:Option<Proof>,started:Instant)->Self{
+        let stop=if proof.is_some(){"proof"}else if s.cancel.load(Ordering::Relaxed){"cancel"}
+            else if s.nodes>=s.cap{"node_cap"}else if Instant::now()>=s.deadline{"deadline"}else{"unknown"};
+        Self{elapsed_us:started.elapsed().as_micros(),nodes:s.nodes,
+            proof_pos:proof.map(|p|p.pos),proof_plies:proof.map(|p|p.plies),stop}
+    }
+}
+#[derive(Debug, Default)]
+pub(crate) struct TurnTelemetry {
+    pub setup_us:u128, pub vcf:Option<ProbeTelemetry>, pub vct:Option<ProbeTelemetry>,
+    pub defense_us:u128, pub defense:Vec<(usize,ProbeTelemetry)>,
+    pub root_before:Vec<usize>, pub root_after:Vec<usize>,
+    pub pvs_us:u128, pub attempted_depth:u8, pub aspiration_retries:u32,
+    pub last_score:Option<i32>,
+}
+#[allow(dead_code)]
+pub(crate) fn best_move_traced(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration,trace:&mut TurnTelemetry)->Option<SearchResult>{
+    *trace=TurnTelemetry::default();
+    search_turn(b,side,cancel,Instant::now(),budget,0,true,Some(trace))
+}
+fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,start:Instant,budget:Duration,lane:u8,reuse:bool,mut trace:Option<&mut TurnTelemetry>)->Option<SearchResult>{
     let deadline=start+budget;let soft=start+budget.min(Duration::from_millis(SOFT_MS));
     if b.full()||cancel.load(Ordering::Relaxed){return None;}
     let shortcut=if b.count()==0{Some(AREA/2)}else{forced(b,side)};
     if let Some(pos)=shortcut{
+        if let Some(t)=trace.as_deref_mut(){t.setup_us=start.elapsed().as_micros();}
         return (!cancel.load(Ordering::Relaxed)).then(||SearchResult{pos,depth:0,nodes:0,elapsed_ms:start.elapsed().as_millis() as u64,
             kind:SearchKind::Immediate,tactical_nodes:0,qnodes:0,proven_plies:b.would_win(pos,side).then_some(1)});
     }
     let mut pos=Position::new(b,geometry());let mut root=pos.ordered(side,ROOT_WIDTH,None);
     let mut best=root.first()?.p;let mut tactical_nodes=0;
+    if let Some(t)=trace.as_deref_mut(){t.root_before=root.iter().map(|m|m.p).collect();t.setup_us=start.elapsed().as_micros();}
     for (allow_three,ms,cap,kind) in [(false,VCF_MS,20_000,SearchKind::Vcf),(true,VCT_MS,30_000,SearchKind::Vct)]{
         if cancel.load(Ordering::Relaxed){return None;}
         if Instant::now()>=soft{break;}
+        let stage_start=trace.as_ref().map(|_|Instant::now());
         let mut tactical=ProofSearch{deadline:soft.min(Instant::now()+Duration::from_millis(ms)),cancel,nodes:0,cap,allow_three};
         let proof=tactical.attack(&mut pos,side,TACTICAL_MAX_PLY);tactical_nodes+=tactical.nodes;
+        if let (Some(t),Some(at))=(trace.as_deref_mut(),stage_start){
+            let measured=ProbeTelemetry::capture(&tactical,proof,at);
+            if allow_three{t.vct=Some(measured);}else{t.vcf=Some(measured);}
+        }
         if let Some(proof)=proof{
             return (!cancel.load(Ordering::Relaxed)).then(||SearchResult{pos:proof.pos,depth:0,nodes:0,
                 elapsed_ms:start.elapsed().as_millis() as u64,kind,tactical_nodes,qnodes:0,proven_plies:Some(proof.plies)});
         }
     }
     if root.len()>1&&Instant::now()<soft{
+        let defense_start=trace.as_ref().map(|_|Instant::now());
         let until=soft.min(Instant::now()+Duration::from_millis(DEFENSE_MS));let mut losing=[false;AREA];
         for m in &root{
             if Instant::now()>=until||cancel.load(Ordering::Relaxed){break;}
+            let probe_start=trace.as_ref().map(|_|Instant::now());
             let mut probe=ProofSearch{deadline:until.min(Instant::now()+Duration::from_millis(20)),cancel,nodes:0,cap:2500,allow_three:true};
             pos.play(m.p,side);
-            losing[m.p]=probe.attack(&mut pos,side.other(),9).is_some();
+            let proof=probe.attack(&mut pos,side.other(),9);
+            losing[m.p]=proof.is_some();
             pos.undo(m.p);tactical_nodes+=probe.nodes;
+            if let (Some(t),Some(at))=(trace.as_deref_mut(),probe_start){
+                t.defense.push((m.p,ProbeTelemetry::capture(&probe,proof,at)));
+            }
         }
         if root.iter().any(|m|!losing[m.p]){root.retain(|m|!losing[m.p]);best=root[0].p;}
+        if let (Some(t),Some(at))=(trace.as_deref_mut(),defense_start){t.defense_us=at.elapsed().as_micros();}
     }
+    if let Some(t)=trace.as_deref_mut(){t.root_after=root.iter().map(|m|m.p).collect();}
+    let pvs_start=trace.as_ref().map(|_|Instant::now());
     let mut completed=0;
     let mut previous_score:Option<i32>=None;
     let mut search=Search{deadline,cancel,nodes:0,qnodes:0,tt:take_table(reuse),
@@ -716,10 +760,12 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,start:Instant,budget:Durati
                 Some(score) if depth>=3&&score.abs()<MATE_THRESHOLD=>(score-800,score+800),
                 _=>(-INF,INF),
             };
+            if let Some(t)=trace.as_deref_mut(){t.attempted_depth=depth;}
             let Some(mut iteration)=search.root_iteration(&mut pos,side,&root,depth,lo,hi) else{break;};
             if (lo!=-INF||hi!=INF)&&(iteration.0<=lo||iteration.0>=hi){
                 // Fail-low/high is not a completed exact aspiration iteration.
                 // If the full re-search times out, retain the previous depth.
+                if let Some(t)=trace.as_deref_mut(){t.aspiration_retries+=1;}
                 let Some(full)=search.root_iteration(&mut pos,side,&root,depth,-INF,INF) else{break;};
                 iteration=full;
             }
@@ -729,6 +775,7 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,start:Instant,budget:Durati
     }
     let nodes=search.nodes;let qnodes=search.qnodes;
     return_table(search.tt,reuse);
+    if let (Some(t),Some(at))=(trace.as_deref_mut(),pvs_start){t.pvs_us=at.elapsed().as_micros();t.last_score=previous_score;}
     if cancel.load(Ordering::Relaxed){return None;}
     Some(SearchResult{pos:best,depth:completed,nodes,elapsed_ms:start.elapsed().as_millis() as u64,
         kind:SearchKind::Strategic,tactical_nodes,qnodes,proven_plies:None})
