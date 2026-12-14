@@ -1,0 +1,236 @@
+{
+  "aspiration_retries": 467,
+  "cases": 244,
+  "corpus": "614414570e8ee84cc8c82828e1356e751ed75926",
+  "defense_counts": {
+    "all_proven_retained": 56,
+    "probed": 2828,
+    "proved_losing": 1694,
+    "removed": 1078,
+    "root_candidates": 2828,
+    "unprobed": 0
+  },
+  "fixed_depth": {
+    "aggregate_old_over_new": 0.9923093074834108,
+    "comparisons": 174,
+    "depth": 3,
+    "exact_matches": 174,
+    "new_ns": 1433794938,
+    "old_ns": 1422768062
+  },
+  "frozen": "ee023f6ba0c4308a3afe222cff4df87a95a4a4a5",
+  "head": "445512883ae1f802afc6706aaaf061b095d5f08f",
+  "historical_losses": 20,
+  "historical_new_move_matches": 226,
+  "largest_defense_stages": [
+    {
+      "case": 219,
+      "defense_us": 82619,
+      "pair": 18,
+      "ply": 13,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "X"
+    },
+    {
+      "case": 98,
+      "defense_us": 60729,
+      "pair": 5,
+      "ply": 12,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 43,
+      "defense_us": 56942,
+      "pair": 1,
+      "ply": 91,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "X"
+    },
+    {
+      "case": 236,
+      "defense_us": 53305,
+      "pair": 19,
+      "ply": 8,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 116,
+      "defense_us": 53266,
+      "pair": 7,
+      "ply": 24,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 115,
+      "defense_us": 52189,
+      "pair": 7,
+      "ply": 22,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 70,
+      "defense_us": 46909,
+      "pair": 2,
+      "ply": 10,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 24,
+      "defense_us": 43283,
+      "pair": 1,
+      "ply": 53,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "X"
+    },
+    {
+      "case": 164,
+      "defense_us": 43189,
+      "pair": 13,
+      "ply": 8,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 23,
+      "defense_us": 42751,
+      "pair": 1,
+      "ply": 51,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "X"
+    }
+  ],
+  "limitations": "Frozen historical boards; independently verified positive proofs only <=5 plies; longer proofs and UNKNOWN not certified. Fixed-work bypasses turn scheduler. Time-limited A/B can vary by move/depth. No strength, physical UAT or promotion verdict.",
+  "long_proofs_unverified": 146,
+  "new_depth_counts": {
+    "0": 60,
+    "10": 39,
+    "11": 36,
+    "12": 82,
+    "5": 1,
+    "7": 4,
+    "8": 8,
+    "9": 14
+  },
+  "new_kinds": {
+    "PVS": 194,
+    "Win/block": 50
+  },
+  "new_nodes": 118363789,
+  "new_over_2000_ms": 0,
+  "new_qnodes": 107825821,
+  "new_tactical_nodes": 3715549,
+  "new_turn": {
+    "count": 244,
+    "max_ms": 1700.009,
+    "p50_ms": 1233.5395,
+    "p95_ms": 1700.004,
+    "p99_ms": 1700.005,
+    "total_ms": 226805.779
+  },
+  "old_new_move_matches": 243,
+  "old_nodes": 118716556,
+  "old_over_2000_ms": 0,
+  "old_qnodes": 108143469,
+  "old_turn": {
+    "count": 244,
+    "max_ms": 1700.005,
+    "p50_ms": 1201.58,
+    "p95_ms": 1700.004,
+    "p99_ms": 1700.005,
+    "total_ms": 226370.162
+  },
+  "probe_stops": {
+    "defense_node_cap": 211,
+    "defense_proof": 1694,
+    "defense_unknown": 923,
+    "vcf_node_cap": 1,
+    "vcf_unknown": 193,
+    "vct_node_cap": 79,
+    "vct_unknown": 115
+  },
+  "q_horizon_checks": 20,
+  "short_proofs_verified": 1548,
+  "stages": {
+    "PVS_defense_us": {
+      "count": 194,
+      "max_ms": 82.619,
+      "p50_ms": 3.3555,
+      "p95_ms": 42.751,
+      "p99_ms": 60.729,
+      "total_ms": 1729.719
+    },
+    "PVS_pvs_us": {
+      "count": 194,
+      "max_ms": 1699.815,
+      "p50_ms": 1528.021,
+      "p95_ms": 1698.861,
+      "p99_ms": 1699.796,
+      "total_ms": 218412.367
+    },
+    "PVS_setup_us": {
+      "count": 194,
+      "max_ms": 0.079,
+      "p50_ms": 0.025,
+      "p95_ms": 0.051,
+      "p99_ms": 0.073,
+      "total_ms": 5.329
+    },
+    "PVS_vcf": {
+      "count": 194,
+      "max_ms": 27.69,
+      "p50_ms": 0.001,
+      "p95_ms": 0.578,
+      "p99_ms": 18.357,
+      "total_ms": 78.897
+    },
+    "PVS_vct": {
+      "count": 194,
+      "max_ms": 128.492,
+      "p50_ms": 7.0685,
+      "p95_ms": 99.709,
+      "p99_ms": 110.765,
+      "total_ms": 6578.251
+    },
+    "vcf": {
+      "count": 194,
+      "max_ms": 27.69,
+      "p50_ms": 0.001,
+      "p95_ms": 0.578,
+      "p99_ms": 18.357,
+      "total_ms": 78.897
+    },
+    "vct": {
+      "count": 194,
+      "max_ms": 128.492,
+      "p50_ms": 7.0685,
+      "p95_ms": 99.709,
+      "p99_ms": 110.765,
+      "total_ms": 6578.251
+    }
+  }
+}

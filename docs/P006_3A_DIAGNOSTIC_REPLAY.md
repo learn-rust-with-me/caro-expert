@@ -1,6 +1,6 @@
 # P006.3a — Tactical Diagnostic Replay & Search Telemetry
 
-Status: **SOURCE_IMPLEMENTED / EXACT_HEAD_CI_AND_DIAGNOSTIC_RUN_PENDING**.
+Status: **EXACT_HEAD_CI_AND_DIAGNOSTIC_PASS** at 445512883ae1f802afc6706aaaf061b095d5f08f. See [final evidence](evidence/P006.3b-final-4455128.md). Strength and physical gates remain open.
 
 ## Frozen references
 - P006.2 tested SHA `ee023f6ba0c4308a3afe222cff4df87a95a4a4a5`; immutable evidence/corpus commit `614414570e8ee84cc8c82828e1356e751ed75926`. Original candidate branch remains frozen for the pinned tournament workflow. This work uses `candidate/p0063a-diagnostics`.
