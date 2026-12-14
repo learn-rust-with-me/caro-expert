@@ -223,6 +223,10 @@ struct Undo {
     pos: usize, scores: [i32; 4], tactics: [LineTactics;4],
     total: i32, win_counts: [usize;2], seed_counts:[usize;2],
 }
+// P006.7: distinguish zero, one and multiple *distinct* winning holes.
+// The tactical proof solver still uses the original full enumeration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum WinningHoleClass { None, Single(usize), Multiple }
 struct Position<'a> {
     b: Board, lines: &'a Lines, patterns: &'static [[Pattern; 2]],
     scores: Vec<i32>, total: i32, packed: Vec<u64>, tactics: Vec<LineTactics>,
@@ -322,6 +326,28 @@ impl<'a> Position<'a> {
             }
         }
         moves
+    }
+    // Avoid constructing a Vec and scanning remaining lines after finding
+    // two distinct holes. A crossing hole seen on several lines counts once.
+    fn winning_hole_class(&self,side:Side)->WinningHoleClass {
+        if !self.has_win(side) { return WinningHoleClass::None; }
+        let i=side_idx(side);
+        let mut first=None;
+        for (id,line) in self.tactics.iter().enumerate() {
+            let mut mask=line.holes[i];
+            while mask!=0 {
+                let offset=(mask.trailing_zeros()/2) as usize;
+                mask&=mask-1;
+                let q=self.lines.cells[id][offset];
+                debug_assert!(self.b.empty(q));
+                match first {
+                    Some(p) if p!=q=>return WinningHoleClass::Multiple,
+                    Some(_)=>{},
+                    None=>first=Some(q),
+                }
+            }
+        }
+        first.map_or(WinningHoleClass::None,WinningHoleClass::Single)
     }
     fn can_make_four(&self,side:Side)->bool{self.seed_counts[side_idx(side)]>0}
     fn rank(&self,p:usize,a:Threat,d:Threat)->Candidate{
@@ -550,10 +576,10 @@ impl Search<'_>{
         if self.stopped(){return None;}
         if p.b.full(){return Some(0);}
         if p.has_win(side){return Some(WIN-ply-1);}
-        let blocks=p.winning_moves(side.other());
-        if blocks.len()>=2{return Some(-WIN+ply+2);}
+        let blocks=p.winning_hole_class(side.other());
+        if blocks==WinningHoleClass::Multiple{return Some(-WIN+ply+2);}
         if left==0{return Some(p.eval(side));}
-        if let Some(&q)=blocks.first(){
+        if let WinningHoleClass::Single(q)=blocks{
             p.play(q,side);
             let v=self.quiescence(p,side.other(),left-1,ply+1,-beta,-alpha);
             p.undo(q);return v.map(|x|-x);
@@ -589,7 +615,7 @@ impl Search<'_>{
         if self.stopped(){return None;}
         if p.b.full(){return Some(0);}
         if p.has_win(side){return Some(WIN-ply-1);}
-        if p.winning_moves(side.other()).len()>=2{return Some(-WIN+ply+2);}
+        if p.winning_hole_class(side.other())==WinningHoleClass::Multiple{return Some(-WIN+ply+2);}
         let original_alpha=alpha;let hash=p.b.hash;
         let width_class:u8=if ply<=1{0}else if ply<=3{1}else{2};
         let width=[ROOT_WIDTH,10,7][width_class as usize];
@@ -898,6 +924,9 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
                     let expected:Vec<_>=(0..AREA).filter(|&q|b.would_win(q,s)).collect();
                     assert_eq!(p.has_win(s),!expected.is_empty());
                     assert_eq!(p.winning_moves(s),expected);
+                    assert_eq!(p.winning_hole_class(s),match expected.as_slice(){
+                        []=>WinningHoleClass::None,[q]=>WinningHoleClass::Single(*q),_=>WinningHoleClass::Multiple,
+                    });
                     for q in 0..AREA {
                         if !b.empty(q) { continue; }
                         let t = p.threats(q)[side_idx(s)];
@@ -1112,6 +1141,9 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
             for side in [Side::X,Side::O]{
                 let expected_moves:Vec<_>=(0..AREA).filter(|&q|p.b.would_win(q,side)).collect();
                 assert_eq!(p.winning_moves(side),expected_moves);
+                assert_eq!(p.winning_hole_class(side),match expected_moves.as_slice(){
+                    []=>WinningHoleClass::None,[q]=>WinningHoleClass::Single(*q),_=>WinningHoleClass::Multiple,
+                });
                 assert_eq!(p.can_make_four(side),seeds[side_idx(side)]>0);
             }
         };
@@ -1133,6 +1165,8 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         let p=Position::new(&b,geometry());
         let moves=p.winning_moves(Side::X);
         assert_eq!(moves,vec![at(7,7)]);
+        assert_eq!(p.winning_hole_class(Side::X),WinningHoleClass::Single(at(7,7)));
+        assert_eq!(p.winning_hole_class(Side::O),WinningHoleClass::None);
         assert!(p.can_make_four(Side::X));
         assert!(p.winning_moves(Side::O).is_empty());
     }

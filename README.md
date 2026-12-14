@@ -51,6 +51,10 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **Active checkpoint: P006.6b — EXACT_HEAD_CI_PASS / LOSS_DIAGNOSTIC_PASS / NO_REPRODUCIBLE_BOUNDED_TACTICAL_DEFECT / P006.7_PVS_HOT_PATH_EXPERIMENT_NEXT.** Exact f4d55aa: 14/14 CI jobs, 348 test executions per OS, 38/38 dedicated regression, 1353 loss decisions and 2706/2706 traced replays, 9/9 ZIP hashes, 33230/33230 root probes, zero avoidable bounded losses, zero missed short opportunities, zero >2s. PVS 96.193% wall, qnodes 90.081% of strategic nodes; 1528 long claims unverified. [Final evidence](docs/evidence/P006.6b-final-f4d55aa.md). P006.7 controlled capped distinct-winning-hole query experiment; no strength retest or production promotion. No merge or release.
 
+### P006.7 — PVS capped winning-hole experiment
+
+**Active checkpoint: P006.7a — IMPLEMENTATION_COMMITTED / EXACT_HEAD_CI_AND_PAIRED_AB_PENDING.** Branch `candidate/p0067-hole-scan`, parent `628715b7aeab9cb9971f95db26f818906ac14cb5`. P006.6b diagnostic PASS, no reproducible bounded tactical error; PVS measured bottleneck. Isolate non-allocating zero/one/multiple distinct-hole classification in PVS/quiescence, frozen comparator and unchanged search policy. All 1353 loss positions, 2706 full-budget calls, three-repeat fixed-work comparisons where eligible, direct-window regression, microbench and preregistered performance gates. [Protocol](docs/P006_7_HOLE_SCAN.md). No performance claim yet, P006.5 strength NOT_ESTABLISHED, no promotion/merge/release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
