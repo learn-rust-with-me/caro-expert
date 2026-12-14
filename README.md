@@ -6,6 +6,19 @@
 
 This candidate branch is isolated from the P000 physical UAT gate on master. It is not a release, and cannot replace the accepted P000 source until evidence supports it. P001/P002 source port: VCF/VCT, selective attacker/exhaustive defender, defensive pre-screen, tactical candidate retention, threat quiescence, killer/history ordering, expanded corpus and nine tactical regression tests. The screenshot fixture covers only the visible crop. Source compiled/tested status pending exact-head CI. The 12-ply strategic / 24-ply tactical maximum and 1700 ms budget are configuration, not guaranteed depth or speed. UNKNOWN is not safe or losing; heuristic mate scores are never proof. No dependency, UI renderer, lockfile, rule or application-mode changes.
 
+### Candidate checkpoints P003–P006 (implementation pending CI and measurement)
+
+| Phase | Source implementation | Acceptance |
+|---|---|---|
+| P001 | VCF/VCT, defensive proof screen, threat quiescence | Pending exact-head CI |
+| P002 | Tactical regression corpus including screenshot and remote counters | Pending test results |
+| P003 | Conservative quiet LMR, full aspiration retry, killer/history/countermove | Pending paired strength and latency comparison |
+| P004 | One reusable bounded TT allocation; old entries ordering-only (depth=0), no stale bound cutoff | Pending regression and profiling; warm-up/queue changes remain conditional |
+| P005 | Opt-in two-lane shared-deadline search, private TTs, no UI activation | Prototype only; not full shared-TT Lazy SMP, not approved to enable |
+| P006 | Color-swapped equal-budget self-play against pinned P000 engine, fixed seeded openings, cap distinct from draw, paired descriptive interval | Smoke and full tournament pending |
+
+No production promotion. P000 CI passed; physical UI evidence is still missing. P001–P006 source work is isolated on this branch by design and does not waive acceptance gates. Candidate still uses a single Expert setting, 12 strategic ply, 1700 ms turn budget. A selective mate score is not a certificate. See [candidate evaluation protocol](docs/P001_P006_EVALUATION.md).
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**

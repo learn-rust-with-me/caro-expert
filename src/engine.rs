@@ -1,5 +1,5 @@
 use crate::board::{AREA, Board, DIRS, N, Side, index};
-use std::{sync::{OnceLock, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
+use std::{sync::{Mutex, OnceLock, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
 
 const WIN: i32 = 10_000_000;
 const INF: i32 = 20_000_000;
@@ -432,22 +432,50 @@ fn affects_builder(q:usize,builder:usize)->bool{
     let dr=(q/N).abs_diff(builder/N);let dc=(q%N).abs_diff(builder%N);
     dr.max(dc)<=4&&(dr==0||dc==0||dr==dc)
 }
+// Reuse exactly one bounded allocation across sequential turns. Cross-turn
+// entries are ordering hints only: their depth is reset to zero, so no stale
+// exact/lower/upper score is eligible for a cutoff in the next search.
+static ORDER_CACHE:Mutex<Option<Vec<Option<Entry>>>>=Mutex::new(None);
+fn reset_bound_depths(tt:&mut [Option<Entry>]){
+    for e in tt.iter_mut().flatten(){e.depth=0;}
+}
+fn take_table(reuse:bool)->Vec<Option<Entry>>{
+    if reuse{
+        if let Ok(mut cache)=ORDER_CACHE.try_lock(){
+            if let Some(mut tt)=cache.take(){reset_bound_depths(&mut tt);return tt;}
+        }
+    }
+    vec![None;TT_SIZE]
+}
+fn return_table(tt:Vec<Option<Entry>>,reuse:bool){
+    if reuse{if let Ok(mut cache)=ORDER_CACHE.try_lock(){*cache=Some(tt);}}
+}
+pub fn clear_order_cache(){
+    if let Ok(mut cache)=ORDER_CACHE.try_lock(){*cache=None;}
+}
+fn lmr_allowed(quiet_node:bool,depth:u8,index:usize,m:Candidate,t:[Threat;2])->bool{
+    quiet_node&&depth>=4&&index>=4&&!m.critical&&!m.forcing
+        && t.iter().all(|t|!t.win&&t.fours==0&&t.threes==0)
+}
 struct Search<'a>{
     deadline:Instant,cancel:&'a AtomicBool,nodes:u64,qnodes:u64,
     tt:Vec<Option<Entry>>,killers:[[Option<usize>;2];MAX_SEARCH_PLY],
-    history:[[i32;AREA];2],
+    history:[[i32;AREA];2],countermoves:[[Option<usize>;AREA];2],
 }
 impl Search<'_>{
     fn stopped(&self)->bool{self.cancel.load(Ordering::Relaxed)||Instant::now()>=self.deadline}
-    fn order(&self,list:&mut [Candidate],side:Side,ply:i32,preferred:Option<usize>){
+    fn order(&self,list:&mut [Candidate],side:Side,ply:i32,preferred:Option<usize>,previous:Option<usize>){
         let killers=self.killers.get(ply as usize).copied().unwrap_or([None;2]);
+        let counter=previous.and_then(|q|self.countermoves[side_idx(side)][q]);
         let priority=|m:&Candidate|m.rank+self.history[side_idx(side)][m.p]
-            +if !m.critical&&killers.contains(&Some(m.p)){9000}else{0};
+            +if !m.critical&&killers.contains(&Some(m.p)){9000}else{0}
+            +if !m.critical&&counter==Some(m.p){4000}else{0};
         list.sort_unstable_by(|a,b|priority(b).cmp(&priority(a)).then(a.p.cmp(&b.p)));
         if let Some(q)=preferred{if let Some(i)=list.iter().position(|m|m.p==q){list.swap(0,i);}}
     }
-    fn remember(&mut self,side:Side,m:Candidate,ply:i32,depth:u8){
+    fn remember(&mut self,side:Side,m:Candidate,ply:i32,depth:u8,previous:Option<usize>){
         if m.critical{return;}
+        if let Some(q)=previous{self.countermoves[side_idx(side)][q]=Some(m.p);}
         let h=&mut self.history[side_idx(side)][m.p];
         *h=(*h+i32::from(depth).pow(2)*16).min(8000);
         if let Some(k)=self.killers.get_mut(ply as usize){if k[0]!=Some(m.p){k[1]=k[0];k[0]=Some(m.p);}}
@@ -485,7 +513,7 @@ impl Search<'_>{
             if best>=beta{return Some(best);}
             alpha=alpha.max(best);moves.retain(|m|m.forcing);
         }
-        self.order(&mut moves,side,ply,None);
+        self.order(&mut moves,side,ply,None,p.history.last().map(|u|u.pos));
         for m in moves{
             if self.stopped(){return None;}
             p.play(m.p,side);
@@ -516,15 +544,25 @@ impl Search<'_>{
             match e.bound{Bound::Exact=>return Some(score),Bound::Lower if score>=beta=>return Some(score),
                 Bound::Upper if score<=alpha=>return Some(score),_=>{}}
         }}
+        let previous=p.history.last().map(|u|u.pos);
         let mut list=p.ordered(side,width,None);
-        self.order(&mut list,side,ply,entry.map(|e|e.best));
+        self.order(&mut list,side,ply,entry.map(|e|e.best),previous);
         if self.stopped(){return None;}
         if list.is_empty(){return Some(0);}
         let mut best=-INF;let mut best_p=list[0].p;
+        // LMR is restricted to late quiet null-window moves. Never reduce
+        // an immediate threat, a tactical candidate, or a three-building move.
+        let quiet_node=depth>=4&&beta-alpha<=1&&!p.can_make_four(side)&&!p.can_make_four(side.other());
         for (i,m) in list.into_iter().enumerate(){
             if self.stopped(){return None;}
+            let reduced=quiet_node&&lmr_allowed(quiet_node,depth,i,m,p.threats(m.p));
             p.play(m.p,side);
-            let child=if i==0||beta-alpha<=1{
+            let child=if reduced{
+                match self.negamax(p,side.other(),depth-2,ply+1,-alpha-1,-alpha){
+                    Some(v) if -v>alpha=>self.negamax(p,side.other(),depth-1,ply+1,-beta,-alpha),
+                    other=>other,
+                }
+            }else if i==0||beta-alpha<=1{
                 self.negamax(p,side.other(),depth-1,ply+1,-beta,-alpha)
             }else{
                 match self.negamax(p,side.other(),depth-1,ply+1,-alpha-1,-alpha){
@@ -536,7 +574,7 @@ impl Search<'_>{
             let val=-child?;
             if val>best{best=val;best_p=m.p;}
             alpha=alpha.max(val);
-            if alpha>=beta{self.remember(side,m,ply,depth);break;}
+            if alpha>=beta{self.remember(side,m,ply,depth,previous);break;}
         }
         let bound=if best<=original_alpha{Bound::Upper}else if best>=beta{Bound::Lower}else{Bound::Exact};
         if entry.is_none_or(|old|depth>=old.depth){
@@ -544,13 +582,66 @@ impl Search<'_>{
         }
         Some(best)
     }
+    fn root_iteration(&mut self,p:&mut Position<'_>,side:Side,root:&[Candidate],depth:u8,mut alpha:i32,beta:i32)->Option<(i32,usize)>{
+        let mut score=-INF;let mut winner=root.first()?.p;
+        for m in root{
+            if self.stopped(){return None;}
+            p.play(m.p,side);
+            let child=self.negamax(p,side.other(),depth-1,1,-beta,-alpha);
+            p.undo(m.p);
+            let val=-child?;
+            if val>score{score=val;winner=m.p;}
+            alpha=alpha.max(val);
+            if alpha>=beta{break;}
+        }
+        Some((score,winner))
+    }
 }
 
 pub fn best_move(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchResult>{
     best_move_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
 }
-fn best_move_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
-    let start=Instant::now();let deadline=start+budget;let soft=start+budget.min(Duration::from_millis(SOFT_MS));
+pub(crate) fn best_move_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
+    search_turn(b,side,cancel,Instant::now(),budget,0,true)
+}
+// P005 prototype: two lanes with distinct root ordering and private TTs.
+// It is opt-in for evaluation, not enabled in the UI. One shared start/deadline,
+// at most two workers; this is not a shared-table Lazy SMP implementation.
+pub fn best_move_parallel(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchResult>{
+    best_move_parallel_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
+}
+pub(crate) fn best_move_parallel_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
+    let start=Instant::now();
+    if cancel.load(Ordering::Relaxed){return None;}
+    if std::thread::available_parallelism().map(|n|n.get()).unwrap_or(1)<2{
+        return search_turn(b,side,cancel,start,budget,0,true);
+    }
+    std::thread::scope(|scope|{
+        let secondary=std::thread::Builder::new().spawn_scoped(scope,||
+            search_turn(b,side,cancel,start,budget,1,false)).ok();
+        let primary=search_turn(b,side,cancel,start,budget,0,true);
+        let other=secondary.and_then(|h|h.join().ok()).flatten();
+        if cancel.load(Ordering::Relaxed){return None;}
+        let mut selected=select_parallel(primary,other)?;
+        // Counts are from the selected lane, elapsed time covers both lanes.
+        selected.elapsed_ms=start.elapsed().as_millis() as u64;
+        Some(selected)
+    })
+}
+fn select_parallel(a:Option<SearchResult>,b:Option<SearchResult>)->Option<SearchResult>{
+    match (a,b){
+        (None,b)=>b,(a,None)=>a,
+        (Some(a),Some(b))=>{
+            let better=match (a.proven_plies,b.proven_plies){
+                (Some(x),Some(y))=>y<x,(None,Some(_))=>true,(Some(_),None)=>false,
+                (None,None)=>b.depth>a.depth,
+            };
+            Some(if better{b}else{a})
+        }
+    }
+}
+fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,start:Instant,budget:Duration,lane:u8,reuse:bool)->Option<SearchResult>{
+    let deadline=start+budget;let soft=start+budget.min(Duration::from_millis(SOFT_MS));
     if b.full()||cancel.load(Ordering::Relaxed){return None;}
     let shortcut=if b.count()==0{Some(AREA/2)}else{forced(b,side)};
     if let Some(pos)=shortcut{
@@ -581,29 +672,34 @@ fn best_move_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)-
         if root.iter().any(|m|!losing[m.p]){root.retain(|m|!losing[m.p]);best=root[0].p;}
     }
     let mut completed=0;
-    let mut search=Search{deadline,cancel,nodes:0,qnodes:0,tt:vec![None;TT_SIZE],
-        killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2]};
+    let mut previous_score:Option<i32>=None;
+    let mut search=Search{deadline,cancel,nodes:0,qnodes:0,tt:take_table(reuse),
+        killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2],countermoves:[[None;AREA];2]};
     if root.len()>1{
         for depth in 1..=MAX_DEPTH{
             if search.stopped()||Instant::now()>=soft{break;}
-            let mut score=-INF;let mut winner=best;let mut finished=true;
-            if let Some(i)=root.iter().position(|m|m.p==best){root.swap(0,i);}
-            for m in &root{
-                if search.stopped(){finished=false;break;}
-                pos.play(m.p,side);
-                let val=search.negamax(&mut pos,side.other(),depth-1,1,-INF,-score);
-                pos.undo(m.p);
-                let Some(val)=val.map(|v|-v) else{finished=false;break;};
-                if val>score{score=val;winner=m.p;}
+            if lane!=0&&depth==1{root.swap(0,1);}
+            else if let Some(i)=root.iter().position(|m|m.p==best){root.swap(0,i);}
+            let (lo,hi)=match previous_score{
+                Some(score) if depth>=3&&score.abs()<MATE_THRESHOLD=>(score-800,score+800),
+                _=>(-INF,INF),
+            };
+            let Some(mut iteration)=search.root_iteration(&mut pos,side,&root,depth,lo,hi) else{break;};
+            if (lo!=-INF||hi!=INF)&&(iteration.0<=lo||iteration.0>=hi){
+                // Fail-low/high is not a completed exact aspiration iteration.
+                // If the full re-search times out, retain the previous depth.
+                let Some(full)=search.root_iteration(&mut pos,side,&root,depth,-INF,INF) else{break;};
+                iteration=full;
             }
-            if !finished{break;}
-            best=winner;completed=depth;
-            // Strategic mate scores are heuristic, not tactical certificates.
+            previous_score=Some(iteration.0);best=iteration.1;completed=depth;
+            // A selective search score is not a tactical proof.
         }
     }
+    let nodes=search.nodes;let qnodes=search.qnodes;
+    return_table(search.tt,reuse);
     if cancel.load(Ordering::Relaxed){return None;}
-    Some(SearchResult{pos:best,depth:completed,nodes:search.nodes,elapsed_ms:start.elapsed().as_millis() as u64,
-        kind:SearchKind::Strategic,tactical_nodes,qnodes:search.qnodes,proven_plies:None})
+    Some(SearchResult{pos:best,depth:completed,nodes,elapsed_ms:start.elapsed().as_millis() as u64,
+        kind:SearchKind::Strategic,tactical_nodes,qnodes,proven_plies:None})
 }
 #[cfg(test)]
 mod tests {
@@ -819,7 +915,49 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         let mut b=Board::default();for c in 5..9{b.put(at(7,c),Side::O);}
         let mut p=Position::new(&b,geometry());let cancel=AtomicBool::new(false);
         let mut s=Search{deadline:Instant::now()+Duration::from_secs(5),cancel:&cancel,nodes:0,qnodes:0,tt:vec![None;TT_SIZE],
-            killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2]};
+            killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2],countermoves:[[None;AREA];2]};
         assert_eq!(s.quiescence(&mut p,Side::X,0,1,-INF,INF),Some(-WIN+3));assert_eq!(p.b,b);
+    }
+    #[test] fn lmr_never_reduces_forcing_or_three_moves(){
+        let quiet=Candidate{p:112,rank:0,forcing:false,critical:false};
+        assert!(lmr_allowed(true,4,4,quiet,[Threat::default();2]));
+        assert!(!lmr_allowed(true,3,4,quiet,[Threat::default();2]));
+        assert!(!lmr_allowed(true,4,3,quiet,[Threat::default();2]));
+        assert!(!lmr_allowed(false,4,4,quiet,[Threat::default();2]));
+        assert!(!lmr_allowed(true,4,4,Candidate{critical:true,..quiet},[Threat::default();2]));
+        let three=Threat{threes:1,..Threat::default()};
+        assert!(!lmr_allowed(true,4,4,quiet,[three,Threat::default()]));
+    }
+    #[test] fn previous_turn_tt_cannot_supply_score_bounds(){
+        let mut tt=vec![Some(Entry{hash:7,tag:2,depth:12,score:WIN-3,bound:Bound::Exact,best:112}),None];
+        reset_bound_depths(&mut tt);let old=tt[0].unwrap();
+        assert_eq!(old.depth,0);assert_eq!(old.best,112);assert_eq!(old.hash,7);
+        assert!(tt[1].is_none());
+    }
+    #[test] fn parallel_selection_prefers_real_proof_and_completed_depth(){
+        let a=SearchResult{pos:1,depth:10,nodes:10,elapsed_ms:1,kind:SearchKind::Strategic,tactical_nodes:0,qnodes:0,proven_plies:None};
+        let b=SearchResult{pos:2,depth:0,kind:SearchKind::Vcf,proven_plies:Some(5),..a};
+        assert_eq!(select_parallel(Some(a),Some(b)).unwrap().pos,2);
+        assert_eq!(select_parallel(Some(a),Some(SearchResult{pos:3,depth:11,..a})).unwrap().pos,3);
+        assert_eq!(select_parallel(Some(a),Some(SearchResult{pos:3,depth:10,..a})).unwrap().pos,1);
+    }
+    #[test] fn parallel_cancelled_and_legal_fallback(){
+        let mut b=Board::default();b.put(112,Side::X);b.put(113,Side::O);
+        let cancel=AtomicBool::new(true);
+        assert!(best_move_parallel_with_budget(&b,Side::X,&cancel,Duration::ZERO).is_none());
+        cancel.store(false,Ordering::Relaxed);
+        let r=best_move_parallel_with_budget(&b,Side::X,&cancel,Duration::ZERO).unwrap();
+        assert!(b.empty(r.pos));assert_eq!(r.depth,0);
+    }
+    #[test] fn aspiration_retry_preserves_position(){
+        let mut b=Board::default();b.put(112,Side::X);b.put(113,Side::O);
+        let mut p=Position::new(&b,geometry());let root=p.ordered(Side::X,ROOT_WIDTH,None);
+        let cancel=AtomicBool::new(false);
+        let mut s=Search{deadline:Instant::now()+Duration::from_secs(5),cancel:&cancel,nodes:0,qnodes:0,tt:vec![None;TT_SIZE],
+            killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2],countermoves:[[None;AREA];2]};
+        let narrow=s.root_iteration(&mut p,Side::X,&root,1,-INF,-INF+1).unwrap();
+        assert!(narrow.0>=-INF+1);assert_eq!(p.b,b);
+        let full=s.root_iteration(&mut p,Side::X,&root,1,-INF,INF).unwrap();
+        assert!(b.empty(full.1));assert_eq!(p.b,b);assert!(p.history.is_empty());
     }
 }

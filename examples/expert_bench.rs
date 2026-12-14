@@ -4,6 +4,7 @@ use std::{sync::atomic::AtomicBool, time::Instant};
 
 fn main() {
     let strict = std::env::args().any(|a| a == "--strict");
+    let parallel = std::env::args().any(|a| a == "--parallel");
     let cases: &[(&str, &[usize])] = &[
         ("opening", &[112, 113]),
         ("early", &[112, 113, 97, 127, 111, 98, 126, 114]),
@@ -28,7 +29,8 @@ fn main() {
         }
         for run in 1..=2 {
             let start=Instant::now();
-            let r=engine::best_move(&b,side,&AtomicBool::new(false)).expect("legal move");
+            let cancel=AtomicBool::new(false);
+            let r=if parallel {engine::best_move_parallel(&b,side,&cancel)} else {engine::best_move(&b,side,&cancel)}.expect("legal move");
             let wall=start.elapsed();
             assert!(b.empty(r.pos));
             assert!(r.depth<=engine::MAX_DEPTH);
