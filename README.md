@@ -43,6 +43,10 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **Active checkpoint: P006.4b — EXACT_HEAD_CI_PASS / FIXED_WORK_EQUIVALENCE_PASS / PERFORMANCE_SCREEN_PASS / P006.5_STRENGTH_PENDING.** Tested `ac6feb398c1d3580d5f0801d4ef320e15ba10caf`: normal CI 2/2, diagnostic 6/6, 247 test executions per OS, 244/244 full turns, 522/522 exact fixed-work tuples, 1.24149x aggregate and 1.24725x median speed ratio, all 4 shards faster. All five ZIPs independently rehashed. [Final evidence](docs/evidence/P006.4b-final-ac6feb3.md). P006.5: diverse predeclared opening suite and paired equal-budget strength tournament versus frozen comparators. Physical UAT and strength promotion remain pending; no merge or release.
 
+### P006.5 — Diverse Opening & Paired Strength Tournament
+
+**Active checkpoint: P006.5 — IMPLEMENTATION_COMMITTED / EXACT_HEAD_CI_AND_STRENGTH_PENDING.** Branch `candidate/p0065-strength`, evidence parent `1de23fc12001a4a79b4272bb20b0baa39d3452ee`. P006.4b evidence CI [49317157292](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49317157292) must be accepted separately; it was still running at preparation. Freeze engine/board/Cargo.lock, 40 seeded diverse openings (20 X-to-move/20 O-to-move, 153 historical D4 keys excluded), 160 full 1700 ms single-worker games versus frozen P006.3b and P000, four strata and color-swapped pairs. [Protocol and strength screens](docs/P006_5_PAIRED_STRENGTH.md). Independent replay, manifest, full CI, latency/tactical and descriptive strength gates required. No real result yet; no physical UAT, promotion, merge or release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
