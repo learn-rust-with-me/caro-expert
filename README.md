@@ -4,7 +4,7 @@
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Checkpoint: P000.3 — WAITING_EXACT_HEAD_CI_AND_DESKTOP_UAT.**
+**Checkpoint: P000.3 — CI_AND_OPERATOR_EVIDENCE_PENDING.**
 
 Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 
@@ -12,8 +12,10 @@ Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Base
 
 - [x] P000.1: Cache geometry trong Canvas State; invalidation theo toàn bộ bàn cờ, last move, winning line và kích thước (Iced Cache). Hover là overlay riêng; yêu cầu redraw khi ô hover đổi.
 - [x] P000.2: Chuyển forced/candidate evaluation của Ollama khỏi async executor; serialize công việc CPU nặng bằng mutex trên blocking pool, bỏ tác vụ đã hủy trước/sau khi vào gate; giữ generation guard.
-- [x] Thêm 5 regression tests cho cache, hover, cancellation và serialization (chưa nghiệm thu).
+- [x] Thêm 5 regression tests cho cache, hover, cancellation và serialization. Bước cargo test đã thành công trên Windows/Linux trong run ứng viên (xem trạng thái bên dưới).
 - [ ] P000.3: Nghiệm thu exact-head GitHub Actions Windows/Linux: tests, release build, benchmark; ghi số liệu thực tế.
+- [x] Chuẩn bị operator harness Windows `tools/Measure-Desktop.ps1`, hướng dẫn [P000 Desktop UAT](docs/P000_DESKTOP_UAT.md) và CI dùng `--locked` + kiểm tra cú pháp PowerShell. Chưa thực thi harness trên máy thật.
+- Candidate source SHA `0ced54215b8bc760e0c5885faa5468e1db50a781`, run [49249090974](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49249090974), quan sát lúc cập nhật: validate (windows-latest): tests success, release success, benchmark success, job success; validate (ubuntu-latest): tests success, release success, benchmark success, job success. Kiểm tra lại job logs khi có; không ghi kết quả benchmark chưa đọc. Commit bổ sung chỉ thay đổi docs/tooling/CI, không thay Rust source hay Cargo.lock.
 - [ ] Desktop UAT release: 30+ lượt trung cuộc, hover liên tục, reset/undo trong khi AI nghĩ, resize, đổi chế độ và Ollama fallback. So sánh trên cùng máy/cùng thế cờ với baseline; ghi CPU/GPU, renderer, frame time p50/p95/p99, click-to-visible latency, cold/warm search latency. Mục tiêu p95 frame time ≤33 ms, click-to-visible p95 ≤50 ms, Expert wall-time mục tiêu ≤2 s. Đây là ngưỡng mục tiêu, chưa đo.
 - [ ] Nếu vẫn khựng: profile Tiny-Skia raster/composite, event loop, font, cold initialization, CPU/allocations; chỉ cân nhắc WGPU tùy chọn và bounded queue sau khi đo. Gate một công việc CPU không đồng nghĩa hàng đợi hữu hạn.
 
@@ -31,6 +33,16 @@ Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Base
 | P008 | Windows/Linux packaging và runtime UAT | Artifact + SHA-256 + acceptance thực tế |
 
 **Quy trình tiếp tục:** đọc mục này, xác minh HEAD và CI, xử lý lỗi P000 trước P001, cập nhật checkpoint/evidence sau mỗi giai đoạn. Commit và push trực tiếp vào `master` theo yêu cầu người dùng, không force-push, không đổi `main`, không release tự động. Kết thúc mỗi lượt phát triển, trình bày checkpoint kế tiếp cùng prompt có thể dùng lại. Không ghi PASS cho UAT/benchmark chưa chạy.
+
+### Chạy thử bản release và thu bằng chứng trên Windows
+
+```powershell
+git pull --ff-only origin master
+$sha = (git rev-parse HEAD).Trim()
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Measure-Desktop.ps1 -ExpectedCommit $sha -Launch
+```
+
+Script không tự nghiệm thu thao tác trên GUI. Sau khi chơi thử, mở thư mục evidence được in ra, điền `operator.md` và gửi lại kết quả. Xem quy trình đối chiếu baseline trong [P000 Desktop UAT](docs/P000_DESKTOP_UAT.md).
 
 ## Chế độ
 
