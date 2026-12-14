@@ -1,10 +1,10 @@
 # Caro Iced v0.2.0 — Đấu AI
 
-Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Đây là mã nguồn chưa qua build/runtime acceptance tại thời điểm bàn giao.
+Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Bản P000 đã qua CI build/test Windows/Linux; kiểm thử desktop thực tế vẫn chưa thực hiện.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Checkpoint: P000.3 — CI_AND_OPERATOR_EVIDENCE_PENDING.**
+**Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
 
 Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 
@@ -13,7 +13,7 @@ Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Base
 - [x] P000.1: Cache geometry trong Canvas State; invalidation theo toàn bộ bàn cờ, last move, winning line và kích thước (Iced Cache). Hover là overlay riêng; yêu cầu redraw khi ô hover đổi.
 - [x] P000.2: Chuyển forced/candidate evaluation của Ollama khỏi async executor; serialize công việc CPU nặng bằng mutex trên blocking pool, bỏ tác vụ đã hủy trước/sau khi vào gate; giữ generation guard.
 - [x] Thêm 5 regression tests cho cache, hover, cancellation và serialization. Bước cargo test đã thành công trên Windows/Linux trong run ứng viên (xem trạng thái bên dưới).
-- [ ] P000.3: Nghiệm thu exact-head GitHub Actions Windows/Linux: tests, release build, benchmark; ghi số liệu thực tế.
+- [x] P000.3: Nghiệm thu CI exact-head `174c920a1eb9321ef1a03da05cef7256d3232223`, run [49249726603](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49249726603): 2/2 jobs PASS, 27/27 tests mỗi OS, locked release build, PowerShell syntax Windows PASS, 16/16 benchmark samples ≤2000 ms (worst 1700 ms mỗi OS). Đã đọc job logs. [Final CI evidence](docs/evidence/P000.3-final-ci.md).
 - [x] Chuẩn bị operator harness Windows `tools/Measure-Desktop.ps1`, hướng dẫn [P000 Desktop UAT](docs/P000_DESKTOP_UAT.md) và CI dùng `--locked` + kiểm tra cú pháp PowerShell. Chưa thực thi harness trên máy thật.
 - Candidate source SHA `0ced54215b8bc760e0c5885faa5468e1db50a781`, run [49249090974](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49249090974), quan sát lúc cập nhật: validate (windows-latest): tests success, release success, benchmark success, job success; validate (ubuntu-latest): tests success, release success, benchmark success, job success. Kiểm tra lại job logs khi có; không ghi kết quả benchmark chưa đọc. Commit bổ sung chỉ thay đổi docs/tooling/CI, không thay Rust source hay Cargo.lock.
 - [ ] Desktop UAT release: 30+ lượt trung cuộc, hover liên tục, reset/undo trong khi AI nghĩ, resize, đổi chế độ và Ollama fallback. So sánh trên cùng máy/cùng thế cờ với baseline; ghi CPU/GPU, renderer, frame time p50/p95/p99, click-to-visible latency, cold/warm search latency. Mục tiêu p95 frame time ≤33 ms, click-to-visible p95 ≤50 ms, Expert wall-time mục tiêu ≤2 s. Đây là ngưỡng mục tiêu, chưa đo.
@@ -154,7 +154,7 @@ Run.ps1         Chạy Windows
 
 Đã viết các unit test cho 4 hướng thắng, overline, không wrap hàng, ô trùng/out-of-range, hòa, hash hoàn tác, thắng/chặn bắt buộc, open four, incremental evaluation, cancellation, tọa độ, stale response, hoàn tác cặp nước và JSON/URL guard. Bổ sung test so sánh threat lookup với bộ tính tham chiếu, cache play/undo, các nước bắt buộc không bị cắt, deadline và TT mate score. CI workflow có trong repository; patch P000 cần xác minh run đúng commit mới nhất.
 
-**Chưa nghiệm thu patch P000:** chưa xác minh CI đúng commit và chưa có số đo Desktop UAT/Ollama thật. Cargo.lock đã lưu trong repo; patch không đổi dependency. Dùng `cargo test --locked --all-targets` và `cargo build --release --locked` để tái lập dependency graph.
+**Chưa nghiệm thu runtime P000:** CI ứng viên đã PASS; chưa có số đo Desktop UAT/Ollama thật. Cargo.lock đã lưu trong repo; patch không đổi dependency. Dùng `cargo test --locked --all-targets` và `cargo build --release --locked` để tái lập dependency graph.
 
 UAT đề xuất: chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, reset lúc AI đang nghĩ, đổi bên, nhập tọa độ, ngắt Ollama để kiểm tra fallback, thử model có và không có trên server, ghi lại độ sâu/thời gian Expert trong thế trung cuộc. Chỉ đánh dấu PASS sau khi chạy trên máy thật.
 
