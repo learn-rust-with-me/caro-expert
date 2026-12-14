@@ -53,7 +53,7 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 ### P006.7 — PVS capped winning-hole experiment
 
-**Active checkpoint: P006.7a — IMPLEMENTATION_COMMITTED / EXACT_HEAD_CI_AND_PAIRED_AB_PENDING.** Branch `candidate/p0067-hole-scan`, parent `628715b7aeab9cb9971f95db26f818906ac14cb5`. P006.6b diagnostic PASS, no reproducible bounded tactical error; PVS measured bottleneck. Isolate non-allocating zero/one/multiple distinct-hole classification in PVS/quiescence, frozen comparator and unchanged search policy. All 1353 loss positions, 2706 full-budget calls, three-repeat fixed-work comparisons where eligible, direct-window regression, microbench and preregistered performance gates. [Protocol](docs/P006_7_HOLE_SCAN.md). No performance claim yet, P006.5 strength NOT_ESTABLISHED, no promotion/merge/release.
+**P006.7b — EXECUTION_PASS / PERFORMANCE_NOT_ESTABLISHED / NO_PROMOTION.** Tested `bfe556cc54385dece4c6b2fcf27286b420c4c1ca`. 3066 fixed comparisons equivalent, 2706 full calls, aggregate 1.00508× below 1.03×. [Evidence and reproduction](docs/evidence/p0067-bfe556c/README.md). Next proposed checkpoint P006.8: measure exclusive PVS/qsearch costs on the frozen baseline. No selective rerun, merge or release.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 

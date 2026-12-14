@@ -1,0 +1,56 @@
+[
+  {
+    "name": "p0067-summary-a1",
+    "id": 16780066021,
+    "digest": "sha256:3aff6e1cc90132e6d0413a0381e36590f05a5fe9c3294c02bb8dc79189283f67",
+    "size_in_bytes": 1242
+  },
+  {
+    "name": "p0067-ab-5-a1",
+    "id": 16779656169,
+    "digest": "sha256:c24273b68e9aa27085b499eee8fecf1c7049b569ed6eb272d014b316da6596de",
+    "size_in_bytes": 15710
+  },
+  {
+    "name": "p0067-ab-6-a1",
+    "id": 16779256836,
+    "digest": "sha256:ddd0171f89e3976565879fa6d6259de3e04016592eab8d8d854e454f359a7caf",
+    "size_in_bytes": 15600
+  },
+  {
+    "name": "p0067-ab-7-a1",
+    "id": 16778981970,
+    "digest": "sha256:2d959d2dc12b33c9ec2d076f933df7368b435ff41eccf94f4991720ad3b48c31",
+    "size_in_bytes": 15826
+  },
+  {
+    "name": "p0067-ab-4-a1",
+    "id": 16778536474,
+    "digest": "sha256:efa1cd203f62dce5fec463b814f0f537f5ef83954dadd19b8c4bb91911ca4990",
+    "size_in_bytes": 15204
+  },
+  {
+    "name": "p0067-ab-3-a1",
+    "id": 16778301828,
+    "digest": "sha256:7af4a4c773f80fbb5c6fab263867968b059a62c593e9c6129aed7134c0afbc41",
+    "size_in_bytes": 16073
+  },
+  {
+    "name": "p0067-ab-1-a1",
+    "id": 16777149139,
+    "digest": "sha256:b24f4a70ac265f118f3e40052fa50185d09b29f59a75ca5b4cfad339d3a262f6",
+    "size_in_bytes": 15418
+  },
+  {
+    "name": "p0067-ab-2-a1",
+    "id": 16776999421,
+    "digest": "sha256:7829ed073640b0de3e81ffc29bbf94e70f7e15365718609cdf2006e576611cf3",
+    "size_in_bytes": 15583
+  },
+  {
+    "name": "p0067-ab-0-a1",
+    "id": 16776924565,
+    "digest": "sha256:2d7fe151c635d567dff5bec09c48bb081e49efb84b48bcff82c02773960f346c",
+    "size_in_bytes": 15993
+  }
+]
