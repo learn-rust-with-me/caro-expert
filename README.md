@@ -17,6 +17,8 @@ This candidate branch is isolated from the P000 physical UAT gate on master. It 
 | P005 | Opt-in two-lane shared-deadline search, private TTs, no UI activation | Prototype only; not full shared-TT Lazy SMP, not approved to enable |
 | P006 | Color-swapped equal-budget self-play against pinned P000 engine, fixed seeded openings, cap distinct from draw, paired descriptive interval | Smoke and full tournament pending |
 
+Candidate CI correction: run 49250789086 Windows passed 25/25 library + 11/11 application tests and release build, but benchmark failed on the newly added quiet-midgame fixture because move 9 already won. Replaced it with three independently checked nonterminal fixtures (16, 22, 28 stones), added a unit test validating every benchmark fixture and immediate-win absence in quiet cases. Exact-head CI must be rerun. Added an automatic Ubuntu-only P006 full-budget pilot (2 color-swapped pairs, 1700 ms, max 225 plies, seed 42) with evidence artifact; this is a small descriptive pilot, not strength acceptance. 
+
 No production promotion. P000 CI passed; physical UI evidence is still missing. P001–P006 source work is isolated on this branch by design and does not waive acceptance gates. Candidate still uses a single Expert setting, 12 strategic ply, 1700 ms turn budget. A selective mate score is not a certificate. See [candidate evaluation protocol](docs/P001_P006_EVALUATION.md).
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14

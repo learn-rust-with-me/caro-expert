@@ -29,3 +29,21 @@ jobs:
         run: cargo run --locked --release --example self_play -- --pairs 1 --budget-ms 25 --max-plies 12 --seed 42
       - name: Optional parallel lane benchmark (record only)
         run: cargo run --locked --release --example expert_bench -- --parallel
+      - name: P006 full-budget paired pilot (Linux candidate only)
+        if: runner.os == 'Linux' && github.ref == 'refs/heads/candidate/p001-p006-expert'
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p evidence-p006
+          rustc -Vv > evidence-p006/toolchain.txt
+          lscpu > evidence-p006/cpu.txt
+          git rev-parse HEAD > evidence-p006/head.txt
+          cargo run --locked --release --example self_play -- --pairs 2 --budget-ms 1700 --max-plies 225 --seed 42 | tee evidence-p006/tournament.txt
+      - name: Preserve P006 pilot evidence
+        if: always() && runner.os == 'Linux' && github.ref == 'refs/heads/candidate/p001-p006-expert'
+        uses: actions/upload-artifact@v4
+        with:
+          name: p006-full-budget-pilot
+          path: evidence-p006/
+          if-no-files-found: ignore

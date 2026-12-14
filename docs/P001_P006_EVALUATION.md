@@ -25,3 +25,7 @@ The first self-play command is a short CI smoke test; do not interpret it as a s
 - All phases: strict 2-second target on target hardware, actual desktop frame/click latency, no regression from P000. CI timing on shared runners is informative; benchmark corpus is not exhaustive.
 
 Status at implementation: NOT_ACCEPTED; exact-head CI, full tournament and physical operator measurements pending. No merge, release or default parallel activation.
+
+## CI fixture correction and bounded full-budget pilot
+
+Windows run 49250789086: 36 tests and release build passed, but the extra quiet-midgame fixture already contained a five-in-a-row. A separate reference check identified move 9 (index 144). Replace it with three fixtures verified by direct directional win scanning; the Rust example now validates all fixtures during cargo test. The Linux candidate CI additionally runs a full-budget pilot: two pairs, four games, seed 42, 1700 ms per turn, full board cap, 35-minute step limit. The raw tournament report, exact SHA, toolchain and CPU evidence are uploaded if generated. Partial or failed pilot output is not a completed tournament; two pairs cannot establish robust strength or justify promotion.
