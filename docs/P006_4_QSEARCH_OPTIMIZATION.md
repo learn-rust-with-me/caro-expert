@@ -1,6 +1,6 @@
 # P006.4 — Quiescence candidate-generation experiment
 
-Status: **SOURCE_IMPLEMENTED / EXACT_HEAD_CI_AND_A_B_PENDING**.
+Status: **EXACT_HEAD_CI_PASS / FIXED_WORK_EQUIVALENCE_PASS / PERFORMANCE_SCREEN_PASS / P006.5_STRENGTH_PENDING**.
 
 ## Evidence and scope
 
@@ -17,3 +17,7 @@ P006.3b at tested `445512883ae1f802afc6706aaaf061b095d5f08f` passed all 244 diag
 - All 174 eligible historical positions, three fixed-depth-four repetitions each, alternating order within a case. Require 522/522 exact score, move, nodes and qnodes matches, including repeat determinism. Timings record the sum per case; fresh TT for each iteration, no tactical scheduler. Fixed-work evidence does not prove full-turn speedup or strength.
 - Predeclared descriptive performance screen: aggregate fixed-work old/new >=1.03x, median case ratio >=1.0x, at least three of four shards >1.0x, no shard elapsed slowdown >5%. If not met, retain experiment only, do not promote; investigate repeatable bottlenecks rather than selecting favorable samples. A passed screen is not a confidence interval. No timing claim before actual artifacts.
 - Strength and physical gates still open; follow with fresh paired strength evaluation versus appropriate frozen baselines on additional diverse openings, actual desktop UAT and Ollama/fallback before any merge or release. No default parallel search, no budget or Cargo.lock changes.
+
+## Final acceptance
+
+See [final evidence](evidence/P006.4b-final-ac6feb3.md). All predeclared performance gates passed at ac6feb3. No strength or physical promotion acceptance.

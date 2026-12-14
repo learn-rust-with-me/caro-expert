@@ -41,7 +41,7 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 ### P006.4 — Quiescence candidate-generation experiment
 
-**Active checkpoint: P006.4 — SOURCE_IMPLEMENTED / EXACT_HEAD_CI_AND_A_B_PENDING.** Branch `candidate/p0064-qsearch`, parent `bd0dceb787c433f11bac0b62462544018518ad78`. P006.3b accepted 244/244 cases and measured PVS 96.30% of aggregate traced time; qnodes 91.10% of counted strategic nodes, not elapsed share. This isolated experiment skips discarded quiet ranking/allocation, retains the same forcing and first-builder defensive candidates, and preserves deterministic ordering. [Protocol](docs/P006_4_QSEARCH_OPTIMIZATION.md). Require candidate differential tests, 522 exact fixed-work comparisons, predeclared performance screen, full-turn diagnostic replay and normal locked CI. No strength or physical UAT acceptance, no promotion or release.
+**Active checkpoint: P006.4b — EXACT_HEAD_CI_PASS / FIXED_WORK_EQUIVALENCE_PASS / PERFORMANCE_SCREEN_PASS / P006.5_STRENGTH_PENDING.** Tested `ac6feb398c1d3580d5f0801d4ef320e15ba10caf`: normal CI 2/2, diagnostic 6/6, 247 test executions per OS, 244/244 full turns, 522/522 exact fixed-work tuples, 1.24149x aggregate and 1.24725x median speed ratio, all 4 shards faster. All five ZIPs independently rehashed. [Final evidence](docs/evidence/P006.4b-final-ac6feb3.md). P006.5: diverse predeclared opening suite and paired equal-budget strength tournament versus frozen comparators. Physical UAT and strength promotion remain pending; no merge or release.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
