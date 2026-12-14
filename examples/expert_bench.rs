@@ -9,10 +9,15 @@ fn main() {
         ("early", &[112, 113, 97, 127, 111, 98, 126, 114]),
         ("midgame-a", &[112, 113, 97, 127, 111, 98, 126, 114, 83, 142, 141, 81, 128, 96, 110, 143]),
         ("midgame-b", &[112, 96, 113, 111, 98, 127, 97, 114, 83, 142, 126, 81, 129, 110, 95, 130]),
+        ("screenshot", &[82, 68, 96, 80, 110, 97, 112, 98, 124, 111, 126, 127, 128, 138]),
+        ("vcf-chain", &[109,108,110,0,111,14,67,210,82,224]),
+        ("vct-cross", &[111,0,113,14,97,210,127,224]),
+        ("quiet-midgame", &[112,113,96,129,80,141,128,82,144,98,65,156,154,68,91,133]),
     ];
-    println!("case,run,depth,nodes,engine_ms,wall_ms,nodes_per_sec,row,col");
+    println!("case,run,kind,depth,proven_plies,nodes,qnodes,tactical_nodes,engine_ms,wall_ms,nodes_per_sec,row,col");
     let mut worst = 0u128;
     let mut searched = 0usize;
+    let mut proven = 0usize;
     for &(name,moves) in cases {
         let mut b=Board::default();
         let mut side=Side::X;
@@ -28,12 +33,14 @@ fn main() {
             assert!(b.empty(r.pos));
             assert!(r.depth<=engine::MAX_DEPTH);
             if r.nodes>0 { searched+=1; }
+            if let Some(plies)=r.proven_plies { assert!(plies<=engine::TACTICAL_MAX_PLY); proven+=1; }
             worst=worst.max(wall.as_millis());
-            let nps=(r.nodes as f64 / wall.as_secs_f64().max(0.000001)) as u64;
-            println!("{name},{run},{},{},{},{},{nps},{},{}",r.depth,r.nodes,r.elapsed_ms,wall.as_millis(),r.pos/N+1,r.pos%N+1);
+            let nps=((r.nodes+r.tactical_nodes) as f64 / wall.as_secs_f64().max(0.000001)) as u64;
+            let proof=r.proven_plies.map(|p|p.to_string()).unwrap_or_default();
+            println!("{name},{run},{},{},{proof},{},{},{},{},{},{nps},{},{}",r.kind.label(),r.depth,r.nodes,r.qnodes,r.tactical_nodes,r.elapsed_ms,wall.as_millis(),r.pos/N+1,r.pos%N+1);
         }
     }
-    println!("worst_wall_ms={worst}, searched_runs={searched}, budget_ms={}",engine::BUDGET_MS);
-    assert!(searched>=4,"benchmark must contain nontrivial search positions");
+    println!("worst_wall_ms={worst}, pvs_runs={searched}, proven_runs={proven}, budget_ms={}",engine::BUDGET_MS);
+    assert!(searched>=2,"benchmark must contain nontrivial PVS positions");
     if strict { assert!(worst<=2000,"2 second wall-clock target missed: {worst} ms"); }
 }

@@ -2,6 +2,10 @@
 
 Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Bản P000 đã qua CI build/test Windows/Linux; kiểm thử desktop thực tế vẫn chưa thực hiện.
 
+## EXPERIMENTAL DEVELOPMENT BRANCH — P001–P006
+
+This candidate branch is isolated from the P000 physical UAT gate on master. It is not a release, and cannot replace the accepted P000 source until evidence supports it. P001/P002 source port: VCF/VCT, selective attacker/exhaustive defender, defensive pre-screen, tactical candidate retention, threat quiescence, killer/history ordering, expanded corpus and nine tactical regression tests. The screenshot fixture covers only the visible crop. Source compiled/tested status pending exact-head CI. The 12-ply strategic / 24-ply tactical maximum and 1700 ms budget are configuration, not guaranteed depth or speed. UNKNOWN is not safe or losing; heuristic mate scores are never proof. No dependency, UI renderer, lockfile, rule or application-mode changes.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**

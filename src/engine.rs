@@ -8,13 +8,33 @@ const TT_SIZE: usize = 1 << 16;
 pub const MAX_DEPTH: u8 = 12;
 pub const BUDGET_MS: u64 = 1700;
 const ROOT_WIDTH: usize = 16;
-const EXTENSIONS: u8 = 3;
+// Shared turn clock: tactical stages never restart the full budget.
+pub const TACTICAL_MAX_PLY: u8 = 24;
+const Q_DEPTH: u8 = 6;
+const SOFT_MS: u64 = 1450;
+const VCF_MS: u64 = 140;
+const VCT_MS: u64 = 240;
+const DEFENSE_MS: u64 = 160;
+const MAX_SEARCH_PLY: usize = MAX_DEPTH as usize + Q_DEPTH as usize + 2;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SearchKind { Immediate, Vcf, Vct, Strategic }
+impl SearchKind {
+    pub fn label(self) -> &'static str {
+        match self { Self::Immediate => "Win/block", Self::Vcf => "VCF", Self::Vct => "VCT", Self::Strategic => "PVS" }
+    }
+}
 
 #[derive(Debug, Clone, Copy)]
-pub struct SearchResult { pub pos: usize, pub depth: u8, pub nodes: u64, pub elapsed_ms: u64 }
+pub struct SearchResult {
+    pub pos: usize, pub depth: u8, pub nodes: u64, pub elapsed_ms: u64,
+    pub kind: SearchKind, pub tactical_nodes: u64, pub qnodes: u64,
+    // Only the completed tactical AND/OR search can certify a win.
+    pub proven_plies: Option<u8>,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Candidate { p: usize, rank: i32, forcing: bool }
+struct Candidate { p: usize, rank: i32, forcing: bool, critical: bool }
 
 // The eight neighbours of a virtual move are encoded as eight 2-bit cells.
 // 0 = empty, 1 = X, 2 = O, 3 = board boundary. Cache both players' patterns.
@@ -77,6 +97,7 @@ impl Threat {
             + if self.threes >= 2 { 16_000 } else { 0 }
     }
     fn forcing(self) -> bool { self.win || self.fours > 0 }
+    fn critical(self) -> bool { self.forcing() || self.threes >= 2 }
 }
 #[derive(Clone, Copy, Default)]
 struct LineRef { id: usize, offset: usize }
@@ -200,7 +221,7 @@ impl<'a> Position<'a> {
         for p in 0..AREA {
             if b.cells[p] != 0 { for &q in &lines.neighbors[p] { nearby[q] += 1; } }
         }
-        Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, line_wins, win_counts, nearby, history: Vec::with_capacity((MAX_DEPTH+EXTENSIONS+2) as usize) }
+        Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, line_wins, win_counts, nearby, history: Vec::with_capacity(TACTICAL_MAX_PLY as usize + 2) }
     }
     fn rescore(&mut self, p: usize) {
         for r in self.lines.by_cell[p] {
@@ -254,34 +275,58 @@ impl<'a> Position<'a> {
         }
         threats
     }
-    fn ordered(&self, side: Side, limit: usize, preferred: Option<usize>) -> Vec<Candidate> {
-        if self.b.count() == 0 { return vec![Candidate { p: AREA/2, rank: 0, forcing: false }]; }
-        let mut wins = Vec::new();
-        let mut blocks = Vec::new();
-        let mut quiet = Vec::with_capacity(AREA);
-        for p in 0..AREA {
-            if self.b.cells[p] != 0 || self.nearby[p] == 0 { continue; }
-            let t = self.threats(p);
-            let a = t[side_idx(side)]; let d = t[side_idx(side.other())];
-            if a.win { wins.push(Candidate { p, rank: 1_000_000, forcing: true }); }
-            else if d.win { blocks.push(Candidate { p, rank: 900_000, forcing: true }); }
-            else {
-                let (attack, defense) = (a.score(), d.score());
-                let center = (N/2) as i32;
-                let dist = ((p/N) as i32-center).abs() + ((p%N) as i32-center).abs();
-                quiet.push(Candidate { p, rank: attack.max(defense)*2 + attack + defense + 14-dist, forcing: a.forcing() });
-            }
+    // Count distinct winning cells, not winning lines.
+    fn winning_moves(&self, side: Side) -> Vec<usize> {
+        if !self.has_win(side) { return Vec::new(); }
+        (0..AREA).filter(|&q| self.b.empty(q) && self.nearby[q] > 0
+            && self.threats(q)[side_idx(side)].win).collect()
+    }
+    fn can_make_four(&self, side: Side) -> bool {
+        self.packed.iter().any(|&bits| {
+            let x=bits & EVEN; let o=(bits>>1) & EVEN;
+            let (own,blocked)=if side==Side::X {(x & !o,o)} else {(o & !x,x)};
+            let good=!(blocked | (blocked>>2) | (blocked>>4) | (blocked>>6) | (blocked>>8)) & EVEN;
+            let (a,b,c,d,e)=(own,own>>2,own>>4,own>>6,own>>8);
+            let triple=(a & b & (c|d|e)) | (a & c & (d|e)) | (a & d & e)
+                | (b & c & (d|e)) | (b & d & e) | (c & d & e);
+            good & triple != 0
+        })
+    }
+    fn rank(&self,p:usize,a:Threat,d:Threat)->Candidate{
+        let (attack,defense)=(a.score(),d.score());
+        let center=(N/2) as i32;
+        let dist=((p/N) as i32-center).abs()+((p%N) as i32-center).abs();
+        Candidate{p,rank:attack.max(defense)*2+attack+defense+14-dist,
+            forcing:a.forcing(),critical:a.critical()||d.critical()}
+    }
+    fn ordered(&self,side:Side,limit:usize,preferred:Option<usize>)->Vec<Candidate>{
+        if self.b.count()==0{return vec![Candidate{p:AREA/2,rank:0,forcing:false,critical:false}];}
+        let mut wins=Vec::new();let mut blocks=Vec::new();
+        let mut critical=Vec::new();let mut quiet=Vec::with_capacity(AREA);
+        for p in 0..AREA{
+            if !self.b.empty(p)||self.nearby[p]==0{continue;}
+            let t=self.threats(p);let a=t[side_idx(side)];let d=t[side_idx(side.other())];
+            if a.win{wins.push(Candidate{p,rank:1_000_000,forcing:true,critical:true});}
+            else if d.win{blocks.push(Candidate{p,rank:900_000,forcing:false,critical:true});}
+            else {let m=self.rank(p,a,d);if m.critical{critical.push(m);}else{quiet.push(m);}}
         }
-        if !wins.is_empty() { return wins; }
-        if !blocks.is_empty() { return blocks; }
-        let cmp = |a: &Candidate,b: &Candidate| b.rank.cmp(&a.rank).then(a.p.cmp(&b.p));
-        // Partial selection avoids sorting discarded candidates. Keep the same
-        // deterministic set regardless of TT ordering (important for bounds).
-        if limit == 0 { return Vec::new(); }
-        if quiet.len() > limit { quiet.select_nth_unstable_by(limit, cmp); quiet.truncate(limit); }
-        quiet.sort_unstable_by(cmp);
-        if let Some(p) = preferred { if let Some(i) = quiet.iter().position(|m| m.p == p) { quiet.swap(0, i); } }
-        quiet
+        if !wins.is_empty(){return wins;}
+        if !blocks.is_empty(){return blocks;}
+        let cmp=|a:&Candidate,b:&Candidate|b.rank.cmp(&a.rank).then(a.p.cmp(&b.p));
+        // Width is soft: retain all immediate four/double-three attacks and defenses.
+        let keep=limit.saturating_sub(critical.len());
+        if keep==0{quiet.clear();}
+        else if quiet.len()>keep{quiet.select_nth_unstable_by(keep,cmp);quiet.truncate(keep);}
+        critical.extend(quiet);critical.sort_unstable_by(cmp);
+        if let Some(q)=preferred{if let Some(i)=critical.iter().position(|m|m.p==q){critical.swap(0,i);}}
+        critical
+    }
+    fn builders(&self,side:Side)->Vec<usize>{
+        if !self.can_make_four(side){return Vec::new();}
+        (0..AREA).filter(|&q|self.b.empty(q)&&self.nearby[q]>0&&self.threats(q)[side_idx(side)].fours>=2).collect()
+    }
+    fn builder_survives(&self,side:Side,builders:&[usize])->bool{
+        builders.iter().any(|&q|self.b.empty(q)&&self.threats(q)[side_idx(side)].fours>=2)
     }
 }
 
@@ -312,108 +357,253 @@ fn unpack_score(score: i32, ply: i32) -> i32 {
     if score >= MATE_THRESHOLD { score - ply }
     else if score <= -MATE_THRESHOLD { score + ply } else { score }
 }
-struct Search<'a> { deadline: Instant, cancel: &'a AtomicBool, nodes: u64, tt: Vec<Option<Entry>> }
-impl Search<'_> {
-    fn stopped(&self) -> bool { self.cancel.load(Ordering::Relaxed) || Instant::now() >= self.deadline }
-    #[allow(clippy::too_many_arguments)]
-    fn negamax(&mut self, p: &mut Position<'_>, side: Side, mut depth: u8, mut ext: u8, ply: i32, mut alpha: i32, beta: i32) -> Option<i32> {
-        self.nodes += 1;
-        if self.stopped() { return None; }
-        if p.b.full() { return Some(0); }
-        // Immediate wins must be recognized even on the depth-zero horizon.
-        if p.has_win(side) { return Some(WIN-ply); }
-        if depth == 0 {
-            if ext > 0 && p.has_win(side.other()) { depth = 1; ext -= 1; }
-            else { return Some(p.eval(side)); }
+// Selective attacker, exhaustive defender. Missing proof is UNKNOWN.
+// Every completed positive proof accounts for every legal defensive reply.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+struct Proof{pos:usize,plies:u8}
+struct ProofSearch<'a>{deadline:Instant,cancel:&'a AtomicBool,nodes:u64,cap:u64,allow_three:bool}
+impl ProofSearch<'_>{
+    fn stopped(&self)->bool{self.nodes>=self.cap||self.cancel.load(Ordering::Relaxed)||Instant::now()>=self.deadline}
+    fn tick(&mut self)->bool{if self.stopped(){return false;}self.nodes+=1;true}
+    fn attack(&mut self,p:&mut Position<'_>,side:Side,remaining:u8)->Option<Proof>{
+        if remaining==0||!self.tick()||p.b.full(){return None;}
+        if let Some(pos)=p.winning_moves(side).first().copied(){return Some(Proof{pos,plies:1});}
+        if remaining<3{return None;}
+        let blocks=p.winning_moves(side.other());
+        if blocks.len()>=2{return None;}
+        if !self.allow_three&&!p.can_make_four(side){return None;}
+        let mut moves=Vec::new();
+        for q in 0..AREA{
+            if self.stopped(){return None;}
+            if !p.b.empty(q)||p.nearby[q]==0||(!blocks.is_empty()&&q!=blocks[0]){continue;}
+            let t=p.threats(q)[side_idx(side)];
+            if t.fours>0||(self.allow_three&&remaining>=5&&t.threes>0){moves.push((q,t));}
         }
-        let original_alpha = alpha;
-        let hash = p.b.hash;
-        let width_class: u8 = if ply <= 1 { 0 } else if ply <= 3 { 1 } else { 2 };
-        let width = [ROOT_WIDTH, 10, 7][width_class as usize];
-        // Tag includes the selective width class; different candidate sets
-        // must not share a bound, even if the same board is reached.
-        let tag = (side as u8 - 1) | (ext << 1) | (width_class << 3);
-        let slot = tt_index(hash,tag);
-        let entry = self.tt[slot].filter(|e| e.hash == hash && e.tag == tag);
-        if let Some(e) = entry {
-            if e.depth >= depth {
-                let score = unpack_score(e.score,ply);
-                match e.bound { Bound::Exact => return Some(score), Bound::Lower if score >= beta => return Some(score), Bound::Upper if score <= alpha => return Some(score), _ => {} }
-            }
+        moves.sort_unstable_by(|(a,t),(b,u)|u.score().cmp(&t.score()).then(a.cmp(b)));
+        for (q,t) in moves{
+            if let Some(proof)=self.prove_move(p,side,q,t,remaining){return Some(proof);}
+            if self.stopped(){break;}
         }
-        let list = p.ordered(side,width,entry.map(|e| e.best));
-        if self.stopped() { return None; }
-        if list.is_empty() { return Some(0); }
-        let mut best = -INF; let mut best_p = list[0].p;
-        for (i,m) in list.into_iter().enumerate() {
-            if self.stopped() { return None; }
-            // All own wins were handled by the incremental winning-hole test.
-            p.play(m.p, side);
-            let extend = depth == 1 && ext > 0 && m.forcing;
-            let (d,e) = if extend { (1,ext-1) } else { (depth-1,ext) };
-            // Principal variation search: search later moves with a null
-            // window, and re-search any promising move at full width.
-            let child = if i == 0 || beta-alpha <= 1 {
-                self.negamax(p,side.other(),d,e,ply+1,-beta,-alpha)
-            } else {
-                match self.negamax(p,side.other(),d,e,ply+1,-alpha-1,-alpha) {
-                    Some(v) if -v > alpha && -v < beta => self.negamax(p,side.other(),d,e,ply+1,-beta,-alpha),
-                    other => other,
+        None
+    }
+    fn prove_move(&mut self,p:&mut Position<'_>,side:Side,q:usize,t:Threat,remaining:u8)->Option<Proof>{
+        if remaining==0||!self.tick()||!p.b.empty(q){return None;}
+        if t.win{return Some(Proof{pos:q,plies:1});}
+        if remaining<3{return None;}
+        p.play(q,side);
+        let result=self.after_attack(p,side,t,remaining);
+        p.undo(q);
+        result.map(|plies|Proof{pos:q,plies})
+    }
+    fn after_attack(&mut self,p:&mut Position<'_>,side:Side,t:Threat,remaining:u8)->Option<u8>{
+        if self.stopped(){return None;}
+        let defender=side.other();
+        if p.has_win(defender)||p.b.full(){return None;}
+        let holes=p.winning_moves(side);
+        if holes.len()>=2{return Some(3);}
+        if let Some(&block)=holes.first(){
+            p.play(block,defender);
+            let child=self.attack(p,side,remaining-2);
+            p.undo(block);
+            return child.map(|proof|proof.plies+2);
+        }
+        if !self.allow_three||t.threes==0||remaining<5{return None;}
+        let builders=p.builders(side);
+        if builders.is_empty(){return None;}
+        // This is a real AND node; enumerate every empty cell including remote
+        // counter-fours. No local-defense assumption for three threats.
+        let mut replies:Vec<_>=p.ordered(defender,AREA,None).into_iter().map(|m|m.p).collect();
+        replies.extend((0..AREA).filter(|&r|p.b.empty(r)&&p.nearby[r]==0));
+        if replies.len()!=AREA-p.b.count(){return None;}
+        let mut worst=0u8;
+        for reply in replies{
+            if !self.tick(){return None;}
+            p.play(reply,defender);
+            let child=if p.has_win(side){Some(1)}
+                else if !p.has_win(defender)&&p.builder_survives(side,&builders){Some(3)}
+                else{self.attack(p,side,remaining-2).map(|proof|proof.plies)};
+            p.undo(reply);
+            worst=worst.max(child?+2);
+        }
+        (worst>0&&!self.stopped()).then_some(worst)
+    }
+}
+fn affects_builder(q:usize,builder:usize)->bool{
+    let dr=(q/N).abs_diff(builder/N);let dc=(q%N).abs_diff(builder%N);
+    dr.max(dc)<=4&&(dr==0||dc==0||dr==dc)
+}
+struct Search<'a>{
+    deadline:Instant,cancel:&'a AtomicBool,nodes:u64,qnodes:u64,
+    tt:Vec<Option<Entry>>,killers:[[Option<usize>;2];MAX_SEARCH_PLY],
+    history:[[i32;AREA];2],
+}
+impl Search<'_>{
+    fn stopped(&self)->bool{self.cancel.load(Ordering::Relaxed)||Instant::now()>=self.deadline}
+    fn order(&self,list:&mut [Candidate],side:Side,ply:i32,preferred:Option<usize>){
+        let killers=self.killers.get(ply as usize).copied().unwrap_or([None;2]);
+        let priority=|m:&Candidate|m.rank+self.history[side_idx(side)][m.p]
+            +if !m.critical&&killers.contains(&Some(m.p)){9000}else{0};
+        list.sort_unstable_by(|a,b|priority(b).cmp(&priority(a)).then(a.p.cmp(&b.p)));
+        if let Some(q)=preferred{if let Some(i)=list.iter().position(|m|m.p==q){list.swap(0,i);}}
+    }
+    fn remember(&mut self,side:Side,m:Candidate,ply:i32,depth:u8){
+        if m.critical{return;}
+        let h=&mut self.history[side_idx(side)][m.p];
+        *h=(*h+i32::from(depth).pow(2)*16).min(8000);
+        if let Some(k)=self.killers.get_mut(ply as usize){if k[0]!=Some(m.p){k[1]=k[0];k[0]=Some(m.p);}}
+    }
+    fn quiescence(&mut self,p:&mut Position<'_>,side:Side,left:u8,ply:i32,mut alpha:i32,beta:i32)->Option<i32>{
+        self.nodes+=1;self.qnodes+=1;
+        if self.stopped(){return None;}
+        if p.b.full(){return Some(0);}
+        if p.has_win(side){return Some(WIN-ply-1);}
+        let blocks=p.winning_moves(side.other());
+        if blocks.len()>=2{return Some(-WIN+ply+2);}
+        if left==0{return Some(p.eval(side));}
+        if let Some(&q)=blocks.first(){
+            p.play(q,side);
+            let v=self.quiescence(p,side.other(),left-1,ply+1,-beta,-alpha);
+            p.undo(q);return v.map(|x|-x);
+        }
+        let own_seed=p.can_make_four(side);let opp_seed=p.can_make_four(side.other());
+        if !own_seed&&!opp_seed{return Some(p.eval(side));}
+        let mut moves=Vec::new();let mut builders=Vec::new();
+        for q in 0..AREA{
+            if !p.b.empty(q)||p.nearby[q]==0{continue;}
+            let t=p.threats(q);let a=t[side_idx(side)];let d=t[side_idx(side.other())];
+            if a.fours>=2{return Some(WIN-ply-3);}
+            if d.fours>=2{builders.push(q);}
+            moves.push(p.rank(q,a,d));
+        }
+        if self.stopped(){return None;}
+        let mut best;
+        if let Some(&first)=builders.first(){
+            moves.retain(|m|m.forcing||affects_builder(m.p,first));
+            best=if moves.len()<AREA-p.b.count(){-WIN+ply+4}else{-INF};
+        }else{
+            best=p.eval(side);
+            if best>=beta{return Some(best);}
+            alpha=alpha.max(best);moves.retain(|m|m.forcing);
+        }
+        self.order(&mut moves,side,ply,None);
+        for m in moves{
+            if self.stopped(){return None;}
+            p.play(m.p,side);
+            let v=if !builders.is_empty()&&!p.has_win(side)&&p.builder_survives(side.other(),&builders){
+                Some(-WIN+ply+4)
+            }else{self.quiescence(p,side.other(),left-1,ply+1,-beta,-alpha).map(|v|-v)};
+            p.undo(m.p);
+            best=best.max(v?);alpha=alpha.max(best);
+            if alpha>=beta{break;}
+        }
+        Some(best)
+    }
+    fn negamax(&mut self,p:&mut Position<'_>,side:Side,depth:u8,ply:i32,mut alpha:i32,beta:i32)->Option<i32>{
+        if depth==0{return self.quiescence(p,side,Q_DEPTH,ply,alpha,beta);}
+        self.nodes+=1;
+        if self.stopped(){return None;}
+        if p.b.full(){return Some(0);}
+        if p.has_win(side){return Some(WIN-ply-1);}
+        if p.winning_moves(side.other()).len()>=2{return Some(-WIN+ply+2);}
+        let original_alpha=alpha;let hash=p.b.hash;
+        let width_class:u8=if ply<=1{0}else if ply<=3{1}else{2};
+        let width=[ROOT_WIDTH,10,7][width_class as usize];
+        let tag=(side as u8-1)|(width_class<<1);
+        let slot=tt_index(hash,tag);
+        let entry=self.tt[slot].filter(|e|e.hash==hash&&e.tag==tag);
+        if let Some(e)=entry{if e.depth>=depth{
+            let score=unpack_score(e.score,ply);
+            match e.bound{Bound::Exact=>return Some(score),Bound::Lower if score>=beta=>return Some(score),
+                Bound::Upper if score<=alpha=>return Some(score),_=>{}}
+        }}
+        let mut list=p.ordered(side,width,None);
+        self.order(&mut list,side,ply,entry.map(|e|e.best));
+        if self.stopped(){return None;}
+        if list.is_empty(){return Some(0);}
+        let mut best=-INF;let mut best_p=list[0].p;
+        for (i,m) in list.into_iter().enumerate(){
+            if self.stopped(){return None;}
+            p.play(m.p,side);
+            let child=if i==0||beta-alpha<=1{
+                self.negamax(p,side.other(),depth-1,ply+1,-beta,-alpha)
+            }else{
+                match self.negamax(p,side.other(),depth-1,ply+1,-alpha-1,-alpha){
+                    Some(v) if -v>alpha&&-v<beta=>self.negamax(p,side.other(),depth-1,ply+1,-beta,-alpha),
+                    other=>other,
                 }
             };
             p.undo(m.p);
-            let val = -child?;
-            if val > best { best=val; best_p=m.p; }
-            alpha = alpha.max(val);
-            if alpha >= beta { break; }
+            let val=-child?;
+            if val>best{best=val;best_p=m.p;}
+            alpha=alpha.max(val);
+            if alpha>=beta{self.remember(side,m,ply,depth);break;}
         }
-        let bound = if best <= original_alpha { Bound::Upper } else if best >= beta { Bound::Lower } else { Bound::Exact };
-        if entry.is_none_or(|old| depth >= old.depth) {
-            self.tt[slot] = Some(Entry { hash, tag, depth, score: pack_score(best,ply), bound, best: best_p });
+        let bound=if best<=original_alpha{Bound::Upper}else if best>=beta{Bound::Lower}else{Bound::Exact};
+        if entry.is_none_or(|old|depth>=old.depth){
+            self.tt[slot]=Some(Entry{hash,tag,depth,score:pack_score(best,ply),bound,best:best_p});
         }
         Some(best)
     }
 }
 
-pub fn best_move(b: &Board, side: Side, cancel: &AtomicBool) -> Option<SearchResult> {
+pub fn best_move(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchResult>{
     best_move_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
 }
-fn best_move_with_budget(b: &Board, side: Side, cancel: &AtomicBool, budget: Duration) -> Option<SearchResult> {
-    let start = Instant::now();
-    if b.full() || cancel.load(Ordering::Relaxed) { return None; }
-    // Opening / immediate win / single mandatory block need no deep search.
-    let shortcut = if b.count() == 0 { Some(AREA/2) } else { forced(b,side) };
-    if let Some(pos) = shortcut {
-        return (!cancel.load(Ordering::Relaxed)).then(|| SearchResult { pos, depth: 0, nodes: 0, elapsed_ms: start.elapsed().as_millis() as u64 });
+fn best_move_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
+    let start=Instant::now();let deadline=start+budget;let soft=start+budget.min(Duration::from_millis(SOFT_MS));
+    if b.full()||cancel.load(Ordering::Relaxed){return None;}
+    let shortcut=if b.count()==0{Some(AREA/2)}else{forced(b,side)};
+    if let Some(pos)=shortcut{
+        return (!cancel.load(Ordering::Relaxed)).then(||SearchResult{pos,depth:0,nodes:0,elapsed_ms:start.elapsed().as_millis() as u64,
+            kind:SearchKind::Immediate,tactical_nodes:0,qnodes:0,proven_plies:b.would_win(pos,side).then_some(1)});
     }
-    let mut pos = Position::new(b,geometry());
-    let mut root = pos.ordered(side,ROOT_WIDTH,None);
-    let mut best = root.first()?.p;
-    let mut completed = 0;
-    let mut search = Search { deadline: start+budget, cancel, nodes: 0, tt: vec![None; TT_SIZE] };
-    if root.len() > 1 {
-        for depth in 1..=MAX_DEPTH {
-            if search.stopped() { break; }
-            let mut score = -INF; let mut winner = best; let mut finished = true;
-            if let Some(i) = root.iter().position(|m| m.p == best) { root.swap(0,i); }
-            for m in &root {
-                if search.stopped() { finished=false; break; }
-                pos.play(m.p,side);
-                let extend = depth == 1 && m.forcing;
-                let (d,e) = if extend { (1,EXTENSIONS-1) } else { (depth-1,EXTENSIONS) };
-                let val = search.negamax(&mut pos,side.other(),d,e,1,-INF,-score);
-                pos.undo(m.p);
-                let Some(val) = val.map(|v| -v) else { finished=false; break; };
-                if val > score { score=val; winner=m.p; }
-            }
-            // Never replace the last fully completed iteration with a partial one.
-            if !finished { break; }
-            best=winner; completed=depth;
-            if score >= MATE_THRESHOLD { break; }
+    let mut pos=Position::new(b,geometry());let mut root=pos.ordered(side,ROOT_WIDTH,None);
+    let mut best=root.first()?.p;let mut tactical_nodes=0;
+    for (allow_three,ms,cap,kind) in [(false,VCF_MS,20_000,SearchKind::Vcf),(true,VCT_MS,30_000,SearchKind::Vct)]{
+        if cancel.load(Ordering::Relaxed){return None;}
+        if Instant::now()>=soft{break;}
+        let mut tactical=ProofSearch{deadline:soft.min(Instant::now()+Duration::from_millis(ms)),cancel,nodes:0,cap,allow_three};
+        let proof=tactical.attack(&mut pos,side,TACTICAL_MAX_PLY);tactical_nodes+=tactical.nodes;
+        if let Some(proof)=proof{
+            return (!cancel.load(Ordering::Relaxed)).then(||SearchResult{pos:proof.pos,depth:0,nodes:0,
+                elapsed_ms:start.elapsed().as_millis() as u64,kind,tactical_nodes,qnodes:0,proven_plies:Some(proof.plies)});
         }
     }
-    if cancel.load(Ordering::Relaxed) { return None; }
-    Some(SearchResult { pos: best, depth: completed, nodes: search.nodes, elapsed_ms: start.elapsed().as_millis() as u64 })
+    if root.len()>1&&Instant::now()<soft{
+        let until=soft.min(Instant::now()+Duration::from_millis(DEFENSE_MS));let mut losing=[false;AREA];
+        for m in &root{
+            if Instant::now()>=until||cancel.load(Ordering::Relaxed){break;}
+            let mut probe=ProofSearch{deadline:until.min(Instant::now()+Duration::from_millis(20)),cancel,nodes:0,cap:2500,allow_three:true};
+            pos.play(m.p,side);
+            losing[m.p]=probe.attack(&mut pos,side.other(),9).is_some();
+            pos.undo(m.p);tactical_nodes+=probe.nodes;
+        }
+        if root.iter().any(|m|!losing[m.p]){root.retain(|m|!losing[m.p]);best=root[0].p;}
+    }
+    let mut completed=0;
+    let mut search=Search{deadline,cancel,nodes:0,qnodes:0,tt:vec![None;TT_SIZE],
+        killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2]};
+    if root.len()>1{
+        for depth in 1..=MAX_DEPTH{
+            if search.stopped()||Instant::now()>=soft{break;}
+            let mut score=-INF;let mut winner=best;let mut finished=true;
+            if let Some(i)=root.iter().position(|m|m.p==best){root.swap(0,i);}
+            for m in &root{
+                if search.stopped(){finished=false;break;}
+                pos.play(m.p,side);
+                let val=search.negamax(&mut pos,side.other(),depth-1,1,-INF,-score);
+                pos.undo(m.p);
+                let Some(val)=val.map(|v|-v) else{finished=false;break;};
+                if val>score{score=val;winner=m.p;}
+            }
+            if !finished{break;}
+            best=winner;completed=depth;
+            // Strategic mate scores are heuristic, not tactical certificates.
+        }
+    }
+    if cancel.load(Ordering::Relaxed){return None;}
+    Some(SearchResult{pos:best,depth:completed,nodes:search.nodes,elapsed_ms:start.elapsed().as_millis() as u64,
+        kind:SearchKind::Strategic,tactical_nodes,qnodes:search.qnodes,proven_plies:None})
 }
 #[cfg(test)]
 mod tests {
@@ -550,5 +740,86 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         assert_eq!(unpack_score(pack_score(WIN-8,3),5),WIN-10);
         assert_eq!(unpack_score(pack_score(-WIN+8,3),5),-WIN+10);
         assert_eq!(unpack_score(pack_score(1234,3),5),1234);
+    }
+    fn at(r:usize,c:usize)->usize{r*N+c}
+    fn proof_search(cancel:&AtomicBool,allow_three:bool)->ProofSearch<'_>{
+        ProofSearch{deadline:Instant::now()+Duration::from_secs(5),cancel,nodes:0,cap:500_000,allow_three}
+    }
+    fn crossing_threes()->Board{
+        let mut b=Board::default();for (r,c) in [(7,6),(7,8),(6,7),(8,7)]{b.put(at(r,c),Side::X);}b
+    }
+    #[test] fn vcf_closed_four_then_open_four(){
+        let mut b=Board::default();for (r,c) in [(7,4),(7,5),(7,6),(4,7),(5,7)]{b.put(at(r,c),Side::X);}
+        b.put(at(7,3),Side::O);
+        let mut p=Position::new(&b,geometry());let q=at(7,7);let t=p.threats(q)[side_idx(Side::X)];
+        assert_eq!(t.fours,1);let cancel=AtomicBool::new(false);
+        assert_eq!(proof_search(&cancel,false).prove_move(&mut p,Side::X,q,t,5),Some(Proof{pos:q,plies:5}));
+        assert_eq!(p.b,b);
+    }
+    #[test] fn vct_double_three_checks_every_defender_reply(){
+        let b=crossing_threes();let mut p=Position::new(&b,geometry());
+        let q=at(7,7);let t=p.threats(q)[side_idx(Side::X)];
+        assert_eq!(t.threes,2);assert_eq!(t.fours,0);
+        let cancel=AtomicBool::new(false);let mut solver=proof_search(&cancel,true);
+        assert_eq!(solver.prove_move(&mut p,Side::X,q,t,5),Some(Proof{pos:q,plies:5}));
+        assert!(solver.nodes>=(AREA-b.count()-1) as u64);assert_eq!(p.b,b);
+        assert!(proof_search(&cancel,false).prove_move(&mut p,Side::X,q,t,5).is_none());
+    }
+    #[test] fn vct_remote_counter_four_refutes_local_fork(){
+        let mut b=crossing_threes();for c in 3..6{b.put(at(0,c),Side::O);}
+        let mut p=Position::new(&b,geometry());let q=at(7,7);let t=p.threats(q)[side_idx(Side::X)];
+        assert_eq!(t.threes,2);let cancel=AtomicBool::new(false);
+        assert!(proof_search(&cancel,true).prove_move(&mut p,Side::X,q,t,5).is_none());assert_eq!(p.b,b);
+    }
+    #[test] fn opponent_immediate_win_refutes_four(){
+        let mut b=Board::default();for c in 3..6{b.put(at(7,c),Side::X);}
+        for c in 3..7{b.put(at(0,c),Side::O);}
+        let mut p=Position::new(&b,geometry());let q=at(7,6);let t=p.threats(q)[side_idx(Side::X)];
+        assert!(t.fours>=2);let cancel=AtomicBool::new(false);
+        assert!(proof_search(&cancel,false).prove_move(&mut p,Side::X,q,t,5).is_none());assert_eq!(p.b,b);
+    }
+    #[test] fn proof_cancellation_and_node_limit_never_claim_win(){
+        let b=crossing_threes();let mut p=Position::new(&b,geometry());let q=at(7,7);let t=p.threats(q)[side_idx(Side::X)];
+        let cancel=AtomicBool::new(true);assert!(proof_search(&cancel,true).prove_move(&mut p,Side::X,q,t,5).is_none());
+        cancel.store(false,Ordering::Relaxed);let mut solver=proof_search(&cancel,true);solver.cap=5;
+        assert!(solver.prove_move(&mut p,Side::X,q,t,5).is_none());assert_eq!(p.b,b);assert!(p.history.is_empty());
+    }
+    #[test] fn screenshot_forcing_counterattack_and_double_three(){
+        // Visible crop only, offset into 15x15 board. Outside cells assumed empty.
+        let cell=|r:usize,c:usize|at(r+2,c+1);let mut b=Board::default();
+        for (r,c) in [(3,6),(4,5),(5,4),(5,6),(6,3),(6,5),(6,7)]{b.put(cell(r,c),Side::X);}
+        for (r,c) in [(2,7),(3,4),(4,6),(4,7),(5,5),(6,6),(7,2)]{b.put(cell(r,c),Side::O);}
+        let mut p=Position::new(&b,geometry());let (g3,h7,i8)=(cell(3,7),cell(7,8),cell(8,9));
+        assert_eq!(p.threats(g3)[side_idx(Side::O)].threes,2);
+        assert_eq!(p.threats(h7)[side_idx(Side::X)].fours,1);
+        assert_eq!(p.threats(i8)[side_idx(Side::X)].fours,1);
+        let shortlisted=candidates(&b,Side::X,1);assert!(shortlisted.contains(&g3)&&shortlisted.contains(&h7)&&shortlisted.contains(&i8));
+        p.play(h7,Side::X);assert_eq!(p.winning_moves(Side::X),vec![i8]);assert!(!p.has_win(Side::O));
+        p.play(i8,Side::O);p.play(g3,Side::X);for q in [g3,i8,h7]{p.undo(q);}assert_eq!(p.b,b);
+    }
+    #[test] fn seed_filter_never_drops_a_forcing_move(){
+        let mut seed=0x81ab_77d3u32;
+        for count in [0,2,6,12,24,48,96,160]{for _ in 0..8{
+            let mut b=Board::default();while b.count()<count{
+                seed=seed.wrapping_mul(1664525).wrapping_add(1013904223);let q=(seed>>8) as usize%AREA;
+                let side=if b.count()%2==0{Side::X}else{Side::O};b.put(q,side);
+            }
+            let p=Position::new(&b,geometry());for side in [Side::X,Side::O]{
+                if (0..AREA).any(|q|b.empty(q)&&p.threats(q)[side_idx(side)].fours>0){assert!(p.can_make_four(side));}
+            }
+        }}
+    }
+    #[test] fn proof_result_is_not_reported_as_pvs_depth(){
+        let mut b=Board::default();for c in 6..9{b.put(at(7,c),Side::X);}
+        let _=Position::new(&b,geometry());
+        let r=best_move(&b,Side::X,&AtomicBool::new(false)).unwrap();
+        assert_eq!(r.kind,SearchKind::Vcf);assert_eq!(r.proven_plies,Some(3));assert_eq!(r.depth,0);assert!(r.tactical_nodes>0);
+    }
+    #[test] fn qsearch_respects_double_winning_holes(){
+        let mut b=Board::default();for c in 5..9{b.put(at(7,c),Side::O);}
+        let mut p=Position::new(&b,geometry());let cancel=AtomicBool::new(false);
+        let mut s=Search{deadline:Instant::now()+Duration::from_secs(5),cancel:&cancel,nodes:0,qnodes:0,tt:vec![None;TT_SIZE],
+            killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2]};
+        assert_eq!(s.quiescence(&mut p,Side::X,0,1,-INF,INF),Some(-WIN+3));assert_eq!(p.b,b);
     }
 }
