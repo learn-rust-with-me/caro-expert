@@ -10,12 +10,12 @@ This candidate branch is isolated from the P000 physical UAT gate on master. It 
 
 | Phase | Source implementation | Acceptance |
 |---|---|---|
-| P001 | VCF/VCT, defensive proof screen, threat quiescence | Pending exact-head CI |
-| P002 | Tactical regression corpus including screenshot and remote counters | Pending test results |
+| P001 | VCF/VCT, defensive proof screen, threat quiescence | Exact-head CI PASS; physical/strength gates remain |
+| P002 | Tactical regression corpus including screenshot and remote counters | Exact-head regression CI PASS; expand loss corpus |
 | P003 | Conservative quiet LMR, full aspiration retry, killer/history/countermove | Pending paired strength and latency comparison |
 | P004 | One reusable bounded TT allocation; old entries ordering-only (depth=0), no stale bound cutoff | Pending regression and profiling; warm-up/queue changes remain conditional |
 | P005 | Opt-in two-lane shared-deadline search, private TTs, no UI activation | Prototype only; not full shared-TT Lazy SMP, not approved to enable |
-| P006 | Color-swapped equal-budget self-play against pinned P000 engine, fixed seeded openings, cap distinct from draw, paired descriptive interval | Smoke and full tournament pending |
+| P006 | Color-swapped equal-budget self-play against pinned P000 engine, fixed seeded openings, cap distinct from draw, paired descriptive interval | 40 games complete, strength superiority not established |
 
 Candidate CI correction: run 49250789086 Windows passed 25/25 library + 11/11 application tests and release build, but benchmark failed on the newly added quiet-midgame fixture because move 9 already won. Replaced it with three independently checked nonterminal fixtures (16, 22, 28 stones), added a unit test validating every benchmark fixture and immediate-win absence in quiet cases. Exact-head CI must be rerun. Added an automatic Ubuntu-only P006 full-budget pilot (2 color-swapped pairs, 1700 ms, max 225 plies, seed 42) with evidence artifact; this is a small descriptive pilot, not strength acceptance. 
 
@@ -33,7 +33,7 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 ### P006.2 — Extended tournament / A-B evaluation
 
-**Checkpoint: P006.2 — TOOLING_IMPLEMENTED / EXACT_HEAD_CI_AND_40_GAMES_PENDING.** Engine and Cargo.lock frozen. New dedicated workflow runs four five-pair shards (40 full-budget games total) plus a same-run fixed-depth comparison with exact pre-cache source. Independent replay of every recorded move and per-move timings; aggregated result only after all four shards. [Protocol](docs/P006_2_EXTENDED_TOURNAMENT.md). Physical UAT still required; no promotion or default parallel activation.
+**Checkpoint: P006.3a — P006.2_CI_AND_TOURNAMENT_PASS / STRENGTH_REVIEW_DESCRIPTIVE_COMPLETE / DIAGNOSTIC_REPLAY_NEXT.** Engine and Cargo.lock frozen. New dedicated workflow runs four five-pair shards (40 full-budget games total) plus a same-run fixed-depth comparison with exact pre-cache source. Independent replay of every recorded move and per-move timings; aggregated result only after all four shards. [Protocol](docs/P006_2_EXTENDED_TOURNAMENT.md). Results: 19W/20L/1D, 48.75%, paired 95% interval 38.75–58.75%; no superiority established. Both engines 640 timed moves, zero >2s. Normal CI 174 test executions per OS, 80/80 benchmark samples <=2s. All six artifacts independently rehashed; all 40 games replayed. [Final evidence](docs/evidence/P006.2-final-ee023f6.md), [strength review](docs/P006_3_STRENGTH_REVIEW.md). P006.3a: diagnostic loss replay/telemetry before any engine patch. P006.4 targeted remediation only if justified; P006.5 consolidated acceptance; P007/P008/P009 provider/packaging/runtime. Physical UAT still required; no promotion or default parallel activation.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
