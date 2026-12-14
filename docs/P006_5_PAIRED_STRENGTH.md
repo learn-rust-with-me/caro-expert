@@ -1,6 +1,6 @@
 # P006.5 — Diverse Opening & Paired Strength Tournament
 
-Status: **IMPLEMENTATION_COMMITTED / EXACT_HEAD_CI_AND_STRENGTH_PENDING**. The P006.4b source performance screen passed at ac6feb3; its documentation/evidence commit 1de23fc is a separate CI gate (run 49317157292 was still in progress when this protocol was prepared). This branch may run measurements while that docs-only CI completes, but neither phase's final acceptance is waived.
+Status: **EXACT_HEAD_CI_PASS / EXECUTION_PASS / STRENGTH_NOT_ESTABLISHED**. The P006.4b source performance screen passed at ac6feb3; its documentation/evidence commit 1de23fc is a separate CI gate (run 49317157292 was still in progress when this protocol was prepared). This branch may run measurements while that docs-only CI completes, but neither phase's final acceptance is waived.
 
 ## Frozen provenance
 - Branch candidate/p0065-strength, parent 1de23fc12001a4a79b4272bb20b0baa39d3452ee. Candidate engine at ac6feb398c1d3580d5f0801d4ef320e15ba10caf, blob 9232adb759e11f45cf7f14b9d8b30aeae04d7b05.
@@ -18,3 +18,7 @@ Status: **IMPLEMENTATION_COMMITTED / EXACT_HEAD_CI_AND_STRENGTH_PENDING**. The P
 5. Summary uploaded before gate enforcement; distinguish failed strength screen from execution failure. Full exact-head attempts only, no mixing partial reruns. Artifact ZIP hash comparison and final human/desktop/Ollama UAT remain open. No merge/release or default parallel activation.
 
 Workflow: .github/workflows/p0065.yml. Raw artifacts p0065-games-{opponent}-{shard}-a{attempt}, p0065-summary-a{attempt}. No actual outcomes asserted until runs complete.
+
+## Final result
+
+See [P006.5b evidence](evidence/P006.5b-final-403b06b.md). All execution gates passed; P000 strength screen not established. No promotion or selective rerun. P006.6 controlled loss diagnostics next.
