@@ -19,6 +19,16 @@ Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Base
 - [ ] Desktop UAT release: 30+ lượt trung cuộc, hover liên tục, reset/undo trong khi AI nghĩ, resize, đổi chế độ và Ollama fallback. So sánh trên cùng máy/cùng thế cờ với baseline; ghi CPU/GPU, renderer, frame time p50/p95/p99, click-to-visible latency, cold/warm search latency. Mục tiêu p95 frame time ≤33 ms, click-to-visible p95 ≤50 ms, Expert wall-time mục tiêu ≤2 s. Đây là ngưỡng mục tiêu, chưa đo.
 - [ ] Nếu vẫn khựng: profile Tiny-Skia raster/composite, event loop, font, cold initialization, CPU/allocations; chỉ cân nhắc WGPU tùy chọn và bounded queue sau khi đo. Gate một công việc CPU không đồng nghĩa hàng đợi hữu hạn.
 
+### Nhánh thử nghiệm P001–P006 — phát triển song song, chưa promotion
+
+Theo yêu cầu tự động phát triển tới P006, đã push nguồn ứng viên lên [candidate/p001-p006-expert](https://github.com/learn-rust-with-me/caro-expert/tree/candidate/p001-p006-expert). Master giữ nguyên ứng viên P000 đã qua CI; không bỏ qua physical UAT gate.
+
+- P001/P002: `1e6774b063a594eb55ca52b4df8fce715897cde6` — tactical engine và regression corpus.
+- P003–P006: `3c9c10b5622d2995dde448f6903f9c6256b213a8` — LMR/aspiration/countermove, TT reuse ordering-only, optional private-TT parallel prototype, paired self-play.
+- Candidate exact-head hiện tại: `4fb87af40843996454664175e3bd39c3e5191863` — sửa fixture benchmark terminal, thêm validation test và full-budget P006 pilot tự động.
+- Candidate CI: [49251549824](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49251549824), pending final acceptance. P005 chưa phải shared-TT Lazy SMP hoàn chỉnh; chưa bật parallel trong UI. P006 full-budget pilot gồm 2 cặp đảo màu; không thay thế nghiệm thu sức mạnh dài hạn.
+- Kiểm tra candidate CI, đọc benchmark và tournament logs, tự sửa lỗi nếu có; cập nhật evidence. Chỉ xem xét đưa vào master khi P000 physical UAT và các gate hiệu năng/sức mạnh đạt yêu cầu. Cargo.lock giữ nguyên.
+
 ### Roadmap sau P000
 
 | Phase | Việc tiếp theo | Gate |
