@@ -1,0 +1,123 @@
+# Caro Iced v0.2.0 — Đấu AI
+
+Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Đây là mã nguồn chưa qua build/runtime acceptance tại thời điểm bàn giao.
+
+## Chế độ
+
+- **Bot Rust (offline)**: engine chuyên dụng, không cần mạng, chỉ có Expert (rất khó).
+- **AI Ollama**: model thực sự chọn một nước từ danh sách tối đa 12 ứng viên có xếp hạng (có thể có nhiều nước chiến thuật bắt buộc); engine Rust kiểm tra nước thắng/chặn duy nhất trước, kiểm tra tính hợp lệ của phản hồi và dự phòng khi lỗi/timeout.
+- **Hai người**: chơi X/O luân phiên trên cùng máy.
+
+Luật được chọn cho MVP: Freestyle Gomoku, 15 × 15, X đi trước, từ 5 quân liên tục trở lên là thắng; không áp dụng luật chặn hai đầu, Renju, Swap2 hay cấm overline. Không phải luật Caro Việt Nam chuẩn chặn hai đầu.
+
+## Windows — build và chạy
+
+Yêu cầu Rust stable mới nhất (rustup), MSVC toolchain, Visual Studio Build Tools với workload **Desktop development with C++** nếu máy chưa có compiler/linker. Kiểm tra bằng `rustc --version` và `cargo --version`. Lần đầu build cần mạng để tải dependency và đủ dung lượng đĩa.
+
+Trong PowerShell, mở thư mục chứa `Cargo.toml`:
+
+```powershell
+cargo test --all-targets
+cargo run --release
+```
+
+Hoặc dùng script build có kiểm tra exit code và SHA-256:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
+.\target\release\caro-iced.exe
+```
+
+`Run.ps1` có thể chạy app đã build, hoặc gọi Build.ps1 khi chưa có executable. Không cần quyền administrator để chạy app đã build. Không thay đổi chính sách execution policy của hệ thống; Bypass ở ví dụ trên chỉ có hiệu lực cho tiến trình gọi script. Có thể dùng trực tiếp lệnh cargo nếu không muốn dùng script.
+
+## Ubuntu/Linux có GUI
+
+```bash
+sudo apt update
+sudo apt install -y build-essential pkg-config libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev libx11-xcb-dev
+cargo test --all-targets
+cargo run --release
+```
+
+Cần Rust stable và phiên desktop X11/Wayland. Ubuntu Server không GUI phù hợp để chạy Ollama, không phải để hiển thị app này.
+
+## Kết nối AI Ollama
+
+1. Khởi động Ollama trên PC hoặc server đã cài Ollama.
+2. Tải model nhẹ: `ollama pull qwen2.5:1.5b`. Đây là cấu hình khởi đầu, không phải kết quả đo RAM/tốc độ trên máy của bạn.
+3. Nếu chạy trên PC: URL `http://127.0.0.1:11434`. Nếu chạy trên Ubuntu Server: ưu tiên tunnel SSH an toàn từ Windows (thay `user` và địa chỉ thật):
+
+   ```powershell
+   ssh -N -L 11435:127.0.0.1:11434 user@192.168.1.100
+   ```
+
+   Giữ phiên SSH mở, trong app nhập `http://127.0.0.1:11435`. Nếu có reverse proxy HTTPS/VPN/LAN riêng được bảo vệ, dùng URL gốc phù hợp. Không mở cổng Ollama trực tiếp ra Internet; API mặc định không xác thực. App không hỗ trợ header xác thực hoặc proxy URL có path prefix ở bản này.
+4. Trong app chọn **AI Ollama**, nhập URL và tên model rồi bấm **Kiểm tra kết nối**. Test gọi `/api/tags` để xác minh model. Chọn **Ván mới** nếu muốn chơi từ đầu. X luôn đi trước.
+5. Đánh X/O; sau mỗi nước hợp lệ app gửi thế cờ và danh sách ứng viên qua `/api/chat` với JSON schema `{ "row": 8, "col": 9 }`, tọa độ 1–15. Không gửi dữ liệu tài khoản. Khi endpoint lỗi, phản hồi sai hoặc timeout 25 giây, app chuyển sang engine Rust. Nguồn nước đi được hiển thị ở panel.
+
+Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp hiện chỉ là Ollama HTTP API. Có thể thay bằng model khác đã tải nếu hỗ trợ structured outputs. Model ngôn ngữ nhỏ không mặc định chơi mạnh hơn engine tìm kiếm.
+
+## Expert duy nhất — mục tiêu 1–2 giây
+
+| Cấp | Độ sâu tìm kiếm tối đa (ply) | Ngân sách mỗi lượt | Số ứng viên root tối đa thông thường |
+|---|---:|---:|---:|
+| **Expert** | **12** | **1700 ms** | **16** |
+
+Bỏ toàn bộ tùy chọn Dễ/Trung bình/Khó. Ngân sách engine Rust giảm từ 4000 xuống 1700 ms (57,5%); đây là thay đổi cấu hình, không phải tốc độ đo thực tế. Độ sâu thực tế phụ thuộc CPU và thế cờ. Tối đa 3 ply extension; không đảm bảo luôn hoàn thành 12 ply. Nước thắng/chặn duy nhất và khai cuộc có thể trả về gần như ngay lập tức. Khi hết hạn, dùng nước từ iteration đã hoàn tất gần nhất (hoặc ứng viên hợp lệ xếp hạng cao nhất nếu chưa hoàn thành iteration). Kiểm tra deadline tại từng node; đây là ngân sách mềm, không bảo đảm thời gian wall-clock tuyệt đối dưới 2 giây trên mọi CPU hoặc khi hệ thống quá tải. Chế độ Ollama giữ riêng timeout HTTP 25 giây; không áp dụng cam kết 1–2 giây cho model ngoại vi.
+
+### Tối ưu v0.2.0
+
+- Bảng lookup 65.536 mẫu 8 ô mã hóa 2 bit/ô; tính threat của X/O qua bốn đường packed, giảm việc quét cửa sổ lặp lại trong sắp xếp ứng viên.
+- Cache lân cận, điểm đường và nước thắng ngay, cập nhật chỉ vùng ảnh hưởng sau mỗi nước. Undo phục hồi snapshot của bốn đường thay vì tính lại.
+- Partial selection chỉ sắp xếp top-K, luôn giữ đủ các nước thắng/chặn ngay; TT chỉ đổi thứ tự trong tập ứng viên đã chọn.
+- Transposition table 65.536 slot cố định, kiểm tra hash/tag, chuẩn hóa khoảng cách mate; Principal Variation Search với full-window re-search khi cần.
+- Iterative deepening đến 12 ply, alpha-beta và extension tối đa 3 ply; nhận diện nước thắng ngay cả ở độ sâu 0. Giữ nguyên luật, renderer và worker nền. Engine vẫn là tìm kiếm heuristic chọn lọc, chưa chứng minh bất bại.
+
+### Kiểm tra tốc độ trên máy thật
+
+```powershell
+cargo test --all-targets
+cargo run --release --example expert_bench -- --strict
+cargo run --release
+```
+
+Benchmark gồm 4 thế cờ, mỗi thế chạy 2 lần, in độ sâu thực tế, node, engine ms, wall ms, node/giây và tọa độ. `--strict` yêu cầu mọi mẫu không vượt quá 2000 ms (bỏ cờ nếu chỉ muốn đo); thời gian biên dịch Cargo không tính vào kết quả. Chạy ở chế độ release để đánh giá tốc độ; không dùng debug. Mẫu này chưa đo trực tiếp độ trễ UI hoặc sức mạnh Elo, và không đại diện cho toàn bộ thế cờ. CI chạy benchmark release không strict để thu số liệu, tránh kết luận sai do tài nguyên runner dùng chung.
+
+## Điều khiển
+
+- Nhấn ô trống hoặc nhập `hàng,cột` (ví dụ 8,8), nhấn Enter/Đánh.
+- Ô gần nhất có chấm sáng; các quân thắng được tô xanh.
+- Hoàn tác một nước khi chơi hai người, hoặc về lượt người chơi gần nhất khi đấu AI (kể cả khi AI đang suy nghĩ).
+- Ván mới, đổi bên hoặc đổi chế độ sẽ reset bàn. Mỗi yêu cầu AI có ID riêng; bỏ kết quả cũ khi reset/undo, hủy tìm kiếm bằng atomic flag. Mô hình AI nhận bản sao bàn cờ; không thay đổi trực tiếp state.
+- Expert luôn cố định. Thay URL/model có hiệu lực ở yêu cầu kế tiếp.
+- App chạy tác vụ tìm kiếm trên worker Tokio `spawn_blocking` và HTTP async để tránh khóa UI; chưa có đo độ trễ GUI thực tế.
+
+## Cấu trúc
+
+```text
+src/
+  main.rs       State, Message, update, view, job lifecycle
+  board.rs      Luật và board 15x15, Zobrist hash
+  engine.rs     Expert-only, packed threat lookup và PVS
+  lib.rs        API dùng chung cho app và benchmark
+  ollama.rs     HTTP, schema JSON, validation, kết nối
+  ui_board.rs   Iced Canvas và hit-testing
+examples/expert_bench.rs  Benchmark release
+Build.ps1       Kiểm thử, build Windows và SHA-256
+Run.ps1         Chạy Windows
+.github/workflows/ci.yml  CI Windows/Linux khi đưa lên GitHub
+```
+
+## Kiểm thử và giới hạn bàn giao
+
+Đã viết các unit test cho 4 hướng thắng, overline, không wrap hàng, ô trùng/out-of-range, hòa, hash hoàn tác, thắng/chặn bắt buộc, open four, incremental evaluation, cancellation, tọa độ, stale response, hoàn tác cặp nước và JSON/URL guard. Bổ sung test so sánh threat lookup với bộ tính tham chiếu, cache play/undo, các nước bắt buộc không bị cắt, deadline và TT mate score. CI workflow được cung cấp nhưng chưa chạy.
+
+**Chưa nghiệm thu:** môi trường tạo source không có Rust/Cargo và không phân giải được crates.io/static.rust-lang.org; chưa thể compile, chạy unit tests, sinh Cargo.lock, build .exe, kết nối Ollama thật hoặc thực hiện Windows/Linux UAT. Không có số đo sức mạnh, RAM hoặc thời gian thực nghiệm. Sau khi build thành công, nên giữ Cargo.lock mới sinh để tái lập dependency graph; lần build kế tiếp dùng `cargo build --release --locked`.
+
+UAT đề xuất: chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, reset lúc AI đang nghĩ, đổi bên, nhập tọa độ, ngắt Ollama để kiểm tra fallback, thử model có và không có trên server, ghi lại độ sâu/thời gian Expert trong thế trung cuộc. Chỉ đánh dấu PASS sau khi chạy trên máy thật.
+
+## Tài liệu API tham chiếu
+
+- Iced 0.14 application, Canvas: https://docs.rs/iced/0.14.0/iced/
+- Ollama structured outputs: https://docs.ollama.com/capabilities/structured-outputs
+- Ollama chat: https://docs.ollama.com/api/chat
