@@ -212,3 +212,7 @@ UAT đề xuất: chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, rese
 - Iced 0.14 application, Canvas: https://docs.rs/iced/0.14.0/iced/
 - Ollama structured outputs: https://docs.ollama.com/capabilities/structured-outputs
 - Ollama chat: https://docs.ollama.com/api/chat
+
+### P006.6b independent verification
+
+[Independent audit](docs/evidence/P006.6b-independent.md) · [digests and flagged cases](docs/evidence/p0066-f4d55aa/independent.json). Run `python3 tools/check-p0066-proofs.py` from this checkout to verify the archived defense claims through five plies. Longer claims remain unverified. The [P006.7 A/B experiment](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49331872471) is isolated on `candidate/p0067-hole-scan` at `bfe556cc54385dece4c6b2fcf27286b420c4c1ca`. No speed or strength claim here.
