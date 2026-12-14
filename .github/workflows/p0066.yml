@@ -1,0 +1,111 @@
+name: P006.6 controlled loss replay and bounded threat diagnostics
+on:
+  push:
+    branches: [candidate/p0066-loss-diagnostics]
+    paths:
+      - 'src/**'
+      - 'examples/**'
+      - 'tools/verify-p0066.py'
+      - '.github/workflows/p0066.yml'
+      - 'Cargo.lock'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/candidate/p0066-loss-diagnostics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check frozen loss corpus and regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object src/engine.rs)" = "9232adb759e11f45cf7f14b9d8b30aeae04d7b05"
+          test "$(git hash-object src/board.rs)" = "0ae2d67fd24059df387801155d4df5136fa69e2d"
+          test "$(git hash-object Cargo.lock)" = "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8"
+          test "$(git hash-object docs/evidence/p0065-403b06b/summary.json)" = "90ac2c9af107aff810aa37723dfcdc8f7f0c1844"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-0.csv)" = "4308ef6c41c95b41da7e606ba328a269d178fabe"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-1.csv)" = "6a49e597be17950653da1af1376b91d367957ff2"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-2.csv)" = "237027fcd307dfdb49964df3b3d6043af03fe0bc"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-3.csv)" = "473ec6692693278895cb8738fef4dd6c00d4bf4c"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-4.csv)" = "2b3960013dd791fbf32cb8524dcba3675bf723e8"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-5.csv)" = "b4e123bc06cb07d3bcc371b5602d4449ed67097d"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-6.csv)" = "6d1e13f5c30336531c7f3416353953da29d02a8d"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-7.csv)" = "34afb2fb175e5edfb2f91e6e5981933d5bdbc72b"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-0.csv)" = "43e5de75a501649f124b721ebc962cd8eee552cf"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-1.csv)" = "86a833ee449ff58a1abf43530e54af9c12315bfb"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-2.csv)" = "2cfe37f753e516e576c496efab7ad8a601899d64"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-3.csv)" = "75764b4f5db53ac3fac6d2cd7caeef79e4cb19ae"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-4.csv)" = "b72800d7a5ad38f2b1095f3e8f4669a168eb0478"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-5.csv)" = "a4d73081560f901ad8dd5bc2171a1a79bcaf51a9"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-6.csv)" = "d1c3c2cb2c2d0da2e9e0724998393ab0869acee7"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-7.csv)" = "b55653a49cfdc5061406980c53103fcfb4b2917e"
+          python3 tools/verify-p0066.py --check-corpus
+          rustc --edition=2024 --test -C opt-level=2 examples/p0066_loss_diagnostics.rs -o /tmp/p0066-tests
+          /tmp/p0066-tests --test-threads=1
+  replay:
+    needs: regression
+    if: github.ref == 'refs/heads/candidate/p0066-loss-diagnostics'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build exact-head headless traced engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p evidence-replay
+          git rev-parse HEAD > evidence-replay/head.txt
+          printf '%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence-replay/run.txt
+          lscpu > evidence-replay/cpu.txt
+          rustc -Vv > evidence-replay/toolchain.txt
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 examples/p0066_loss_diagnostics.rs -o /tmp/p0066
+      - name: Two full-budget independent-cache trials of every loss decision
+        shell: bash
+        env:
+          SHARD: "${{ matrix.shard }}"
+        run: |
+          set -euo pipefail
+          /tmp/p0066 "$SHARD" | tee evidence-replay/replay.csv
+      - name: Record file manifest
+        if: always()
+        run: |
+          cd evidence-replay
+          sha256sum replay.csv head.txt run.txt toolchain.txt cpu.txt > manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0066-replay-${{ matrix.shard }}-a${{ github.run_attempt }}
+          path: evidence-replay/
+          if-no-files-found: error
+  summarize:
+    needs: [regression,replay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p0066-replay-*-a${{ github.run_attempt }}
+          path: evidence-input
+      - name: Validate all 2706 trials and bounded tactical evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/verify-p0066.py --root evidence-input --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output evidence-summary/summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0066-summary-a${{ github.run_attempt }}
+          path: evidence-summary/
+          if-no-files-found: error

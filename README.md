@@ -47,6 +47,10 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **Active checkpoint: P006.5b — EXACT_HEAD_CI_PASS / 160_GAME_EXECUTION_PASS / STRENGTH_NOT_ESTABLISHED / P006.6_LOSS_DIAGNOSTIC_NEXT.** Tested `403b06b904246d12cc046985e1b823a7b363964d`: normal CI 2/2, 310 tests per OS, 80/80 benchmark samples <=2s; tournament regression 105/105 and 16/16 shards, 160/160 games independently replayed, 17/17 ZIP hashes and manifests verified, 6587 timed turns <=2s, zero immediate tactical violations. P0063 43W/36L/1D, score 54.375%, interval 47.5–61.25%, PASS; P000 42W/36L/2D, score 53.75%, interval 46.25–61.875%, strength NOT_ESTABLISHED. Workflow intentionally failed only the preregistered strength assertion; no selective rerun. [Final evidence](docs/evidence/P006.5b-final-403b06b.md). P006.6: controlled replay of all 1353 decisions in 72 losses before any search policy change. No promotion, physical UAT, merge or release.
 
+### P006.6 — Controlled loss diagnostics
+
+**Active checkpoint: P006.6a — IMPLEMENTATION_COMMITTED / EXACT_HEAD_DIAGNOSTIC_PENDING.** Branch `candidate/p0066-loss-diagnostics`, parent `6590922111fa43d8fee3565b9c4ff208625b46cb`. P006.5b strength screen not established vs P000; 72 losses, 1353 historical decisions, no mandatory immediate violations. Preserve frozen engine and all archived games. Two full-budget traced trials per prefix (2706), 8 shards, independent bounded tactical oracle and root/proof/stage analysis; no policy patch or new tournament. [Protocol](docs/P006_6_LOSS_DIAGNOSTICS.md). P006.5b evidence-only CI [49321939244](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49321939244) still pending at preparation. No promotion, merge or release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
