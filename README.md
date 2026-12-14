@@ -39,6 +39,10 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **Active checkpoint: P006.3b — EXACT_HEAD_CI_PASS / 244_CASE_DIAGNOSTIC_PASS / P006.4_QSEARCH_EXPERIMENT_NEXT.** Branch `candidate/p0063a-diagnostics`, parent `614414570e8ee84cc8c82828e1356e751ed75926`. Parent documentation CI 49261236240 and master documentation CI 49261293338 both 2/2 PASS. Implemented all 244 historical loss decisions, independent short-proof/root/horizon checks, opt-in stage and root-probe telemetry, same-run full-turn A/B versus frozen source and equal-work PVS comparison. [Protocol and acceptance](docs/P006_3A_DIAGNOSTIC_REPLAY.md). No engine policy change. Exact-head CI 49262731978 and diagnostic run 49262732122 both PASS (2/2 and 6/6), 210 tests per OS, 80/80 benchmark samples <=2s; 244/244 cases, 174/174 exact fixed-work matches, 2828/2828 root probes, 1548 short claims independently verified, 146 longer claims unverified. PVS 96.30% aggregate traced time, qnodes 91.10% of strategic nodes (not time). [Final diagnostic evidence](docs/evidence/P006.3b-final-4455128.md). P006.4: isolated qsearch candidate-generation experiment; preserve scheduler, proof semantics, frozen source, physical UAT/strength gates. No merge or release.
 
+### P006.4 — Quiescence candidate-generation experiment
+
+**Active checkpoint: P006.4 — SOURCE_IMPLEMENTED / EXACT_HEAD_CI_AND_A_B_PENDING.** Branch `candidate/p0064-qsearch`, parent `bd0dceb787c433f11bac0b62462544018518ad78`. P006.3b accepted 244/244 cases and measured PVS 96.30% of aggregate traced time; qnodes 91.10% of counted strategic nodes, not elapsed share. This isolated experiment skips discarded quiet ranking/allocation, retains the same forcing and first-builder defensive candidates, and preserves deterministic ordering. [Protocol](docs/P006_4_QSEARCH_OPTIMIZATION.md). Require candidate differential tests, 522 exact fixed-work comparisons, predeclared performance screen, full-turn diagnostic replay and normal locked CI. No strength or physical UAT acceptance, no promotion or release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**

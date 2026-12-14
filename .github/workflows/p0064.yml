@@ -1,0 +1,92 @@
+name: P006.4 qsearch differential and paired optimization
+on:
+  push:
+    branches: [candidate/p0064-qsearch]
+    paths:
+      - 'src/**'
+      - 'examples/**'
+      - 'tools/verify-p0064.py'
+      - '.github/workflows/p0064.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/candidate/p0064-qsearch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Headless qsearch differential and loss-corpus regression
+        run: |
+          rustc --edition=2024 --test -C opt-level=2 examples/p0064_qsearch.rs -o /tmp/p0064-tests
+          /tmp/p0064-tests --test-threads=1
+  replay:
+    if: github.ref == 'refs/heads/candidate/p0064-qsearch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check pins and build single-worker headless replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object examples/support/engine_p0063.rs)" = "e8fe59a6cd95a7895a3755736978e58b6d3d0dfe"
+          test "$(git hash-object src/board.rs)" = "0ae2d67fd24059df387801155d4df5136fa69e2d"
+          test "$(git hash-object Cargo.lock)" = "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8"
+          test "$(git hash-object docs/evidence/p0062-ee023f6/games-0.csv)" = "27f0501f6ac56a9e939c9992efac82d07710278f"
+          test "$(git hash-object docs/evidence/p0062-ee023f6/games-1.csv)" = "ad325bfcca6842cefe43cf3f249bf7664f659d96"
+          test "$(git hash-object docs/evidence/p0062-ee023f6/games-2.csv)" = "42b22c35c11443691e9f6e33cb524fb5c407397e"
+          test "$(git hash-object docs/evidence/p0062-ee023f6/games-3.csv)" = "f81101ee65887bf6717dc03e2ace4c8c9247f0e4"
+          mkdir -p evidence-replay
+          git rev-parse HEAD > evidence-replay/head.txt
+          git hash-object src/engine.rs > evidence-replay/engine_blob.txt
+          git hash-object examples/support/engine_p0063.rs > evidence-replay/frozen_blob.txt
+          git hash-object src/board.rs > evidence-replay/board_blob.txt
+          git hash-object Cargo.lock > evidence-replay/lock_blob.txt
+          rustc -Vv > evidence-replay/toolchain.txt
+          lscpu > evidence-replay/cpu.txt
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 examples/p0064_qsearch.rs -o /tmp/p0064
+      - name: Paired traced full turns and three-repeat fixed-depth PVS
+        shell: bash
+        env:
+          SHARD: "${{ matrix.shard }}"
+        run: |
+          set -euo pipefail
+          /tmp/p0064 "$SHARD" | tee evidence-replay/replay.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0064-replay-${{ matrix.shard }}
+          path: evidence-replay/
+          if-no-files-found: error
+  summarize:
+    needs: [regression, replay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p0064-replay-*
+          path: evidence-input
+      - name: Validate all 244 cases and screen performance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/verify-p0064.py --root evidence-input --sha "$GITHUB_SHA" --engine-blob "$(git hash-object src/engine.rs)" --output evidence-summary/summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0064-summary
+          path: evidence-summary/
+          if-no-files-found: error

@@ -353,6 +353,39 @@ impl<'a> Position<'a> {
         if let Some(q)=preferred{if let Some(i)=critical.iter().position(|m|m.p==q){critical.swap(0,i);}}
         critical
     }
+    // Qsearch only consumes forcing moves, plus quiet moves on the four
+    // radius-four lines of the first opposing double-hole builder (if any).
+    // Avoid ranking/allocating every nearby quiet move before discarding it.
+    // None preserves the original immediate own double-hole shortcut.
+    fn q_candidates(&self,side:Side)->Option<(Vec<Candidate>,Vec<usize>)>{
+        let mut moves=Vec::new();let mut builders=Vec::new();
+        let own=side_idx(side);let opp=side_idx(side.other());
+        for q in 0..AREA{
+            if !self.b.empty(q)||self.nearby[q]==0{continue;}
+            let t=self.threats(q);let a=t[own];let d=t[opp];
+            if a.fours>=2{return None;}
+            if d.fours>=2{builders.push(q);}
+            if a.forcing(){moves.push(self.rank(q,a,d));}
+        }
+        if let Some(&first)=builders.first(){
+            // These four line slices are exactly affects_builder(q,first).
+            // Distinct directions intersect only at first; retain it once.
+            for (dir,r) in self.lines.by_cell[first].into_iter().enumerate(){
+                let line=&self.lines.cells[r.id];
+                let lo=r.offset.saturating_sub(4);
+                let hi=(r.offset+4).min(line.len()-1);
+                for &q in &line[lo..=hi]{
+                    if (dir!=0&&q==first)||!self.b.empty(q)||self.nearby[q]==0{continue;}
+                    debug_assert!(affects_builder(q,first));
+                    let t=self.threats(q);let a=t[own];
+                    if !a.forcing(){moves.push(self.rank(q,a,t[opp]));}
+                }
+            }
+        }
+        // Search::order has a total tie-break on board index, so collection
+        // order before that sort has no effect on search order.
+        Some((moves,builders))
+    }
     fn builders(&self,side:Side)->Vec<usize>{
         if !self.can_make_four(side){return Vec::new();}
         (0..AREA).filter(|&q|self.b.empty(q)&&self.nearby[q]>0&&self.threats(q)[side_idx(side)].fours>=2).collect()
@@ -527,23 +560,15 @@ impl Search<'_>{
         }
         let own_seed=p.can_make_four(side);let opp_seed=p.can_make_four(side.other());
         if !own_seed&&!opp_seed{return Some(p.eval(side));}
-        let mut moves=Vec::new();let mut builders=Vec::new();
-        for q in 0..AREA{
-            if !p.b.empty(q)||p.nearby[q]==0{continue;}
-            let t=p.threats(q);let a=t[side_idx(side)];let d=t[side_idx(side.other())];
-            if a.fours>=2{return Some(WIN-ply-3);}
-            if d.fours>=2{builders.push(q);}
-            moves.push(p.rank(q,a,d));
-        }
+        let Some((mut moves,builders))=p.q_candidates(side) else{return Some(WIN-ply-3);};
         if self.stopped(){return None;}
         let mut best;
-        if let Some(&first)=builders.first(){
-            moves.retain(|m|m.forcing||affects_builder(m.p,first));
+        if !builders.is_empty(){
             best=if moves.len()<AREA-p.b.count(){-WIN+ply+4}else{-INF};
         }else{
             best=p.eval(side);
             if best>=beta{return Some(best);}
-            alpha=alpha.max(best);moves.retain(|m|m.forcing);
+            alpha=alpha.max(best);
         }
         self.order(&mut moves,side,ply,None,p.history.last().map(|u|u.pos));
         for m in moves{
