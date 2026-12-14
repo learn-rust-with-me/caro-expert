@@ -19,15 +19,13 @@ Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Base
 - [ ] Desktop UAT release: 30+ lượt trung cuộc, hover liên tục, reset/undo trong khi AI nghĩ, resize, đổi chế độ và Ollama fallback. So sánh trên cùng máy/cùng thế cờ với baseline; ghi CPU/GPU, renderer, frame time p50/p95/p99, click-to-visible latency, cold/warm search latency. Mục tiêu p95 frame time ≤33 ms, click-to-visible p95 ≤50 ms, Expert wall-time mục tiêu ≤2 s. Đây là ngưỡng mục tiêu, chưa đo.
 - [ ] Nếu vẫn khựng: profile Tiny-Skia raster/composite, event loop, font, cold initialization, CPU/allocations; chỉ cân nhắc WGPU tùy chọn và bounded queue sau khi đo. Gate một công việc CPU không đồng nghĩa hàng đợi hữu hạn.
 
-### Nhánh thử nghiệm P001–P006 — phát triển song song, chưa promotion
+### Nhánh thử nghiệm P001–P006 — CI PASS, full-budget pilot hoàn thành
 
-Theo yêu cầu tự động phát triển tới P006, đã push nguồn ứng viên lên [candidate/p001-p006-expert](https://github.com/learn-rust-with-me/caro-expert/tree/candidate/p001-p006-expert). Master giữ nguyên ứng viên P000 đã qua CI; không bỏ qua physical UAT gate.
-
-- P001/P002: `1e6774b063a594eb55ca52b4df8fce715897cde6` — tactical engine và regression corpus.
-- P003–P006: `3c9c10b5622d2995dde448f6903f9c6256b213a8` — LMR/aspiration/countermove, TT reuse ordering-only, optional private-TT parallel prototype, paired self-play.
-- Candidate exact-head hiện tại: `4fb87af40843996454664175e3bd39c3e5191863` — sửa fixture benchmark terminal, thêm validation test và full-budget P006 pilot tự động.
-- Candidate CI: [49251549824](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49251549824), pending final acceptance. P005 chưa phải shared-TT Lazy SMP hoàn chỉnh; chưa bật parallel trong UI. P006 full-budget pilot gồm 2 cặp đảo màu; không thay thế nghiệm thu sức mạnh dài hạn.
-- Kiểm tra candidate CI, đọc benchmark và tournament logs, tự sửa lỗi nếu có; cập nhật evidence. Chỉ xem xét đưa vào master khi P000 physical UAT và các gate hiệu năng/sức mạnh đạt yêu cầu. Cargo.lock giữ nguyên.
+- Candidate [candidate/p001-p006-expert](https://github.com/learn-rust-with-me/caro-expert/tree/candidate/p001-p006-expert) exact SHA `4fb87af40843996454664175e3bd39c3e5191863`; [run 49251549824](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49251549824) 2/2 jobs PASS. 75 test executions mỗi OS (bao gồm test dùng chung được chạy lại trong example), 80/80 benchmark samples <=2000 ms trên Windows/Linux và hai chế độ; worst 1700 ms. [Evidence](docs/evidence/P006-pilot-ci-4fb87af.md).
+- P006 full-budget pilot Linux: 2 cặp đảo màu, 4 ván, seed 42, 1700 ms; 3 thắng/1 thua/0 hòa/0 cap, score 75%. Khoảng bootstrap mô tả [0.50,1.00], cỡ mẫu quá nhỏ để kết luận Elo hoặc sức mạnh vượt trội. [Artifact](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49251549824/artifacts/16734455996).
+- P005: hai lane private-TT không tăng depth nhất quán; giữ một worker mặc định. Chưa phải shared-TT Lazy SMP đầy đủ, chưa có UI latency comparison.
+- P006.1 hot-path experiment [candidate/p006-incremental-tactics](https://github.com/learn-rust-with-me/caro-expert/tree/candidate/p006-incremental-tactics), `fb17bc77cf5db40c1e754be76e0cc515cec20229`: cache four-seed counts và exact winning-hole masks theo 4 đường bị ảnh hưởng, thêm differential regression. CI và benchmark riêng bắt buộc; không gán pilot của candidate cũ cho engine mới.
+- **Checkpoint kế tiếp: P006.1 exact-head CI + paired performance/strength comparison; P000 physical UAT vẫn là promotion gate.** P001/P002/P003/P004/P005/P006 có source và CI thử nghiệm, chưa nghiệm thu toàn bộ strength/runtime. Không đưa ứng viên vào master cho tới khi đủ bằng chứng. Cargo.lock giữ nguyên.
 
 ### Roadmap sau P000
 
