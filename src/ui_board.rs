@@ -61,6 +61,20 @@ impl Grid {
         Rectangle::new(Point::new(self.x_edge(c),self.y_edge(r)),
             Size::new(self.x_edge(c+1)-self.x_edge(c),self.y_edge(r+1)-self.y_edge(r)))
     }
+    // Partition only the canvas area outside the opaque snapped grid. The
+    // strips cannot intersect board interior or one another. The container's
+    // 10px padding is a dark theme gutter; no full-panel background is needed.
+    fn panel_margins(self,size:Size)->[Rectangle;4] {
+        let w=size.width.max(0.0);let h=size.height.max(0.0);
+        let l=self.x_edge(0).clamp(0.0,w);let r=self.x_edge(N).clamp(l,w);
+        let t=self.y_edge(0).clamp(0.0,h);let b=self.y_edge(N).clamp(t,h);
+        [
+            Rectangle{x:0.0,y:0.0,width:w,height:t},
+            Rectangle{x:0.0,y:b,width:w,height:h-b},
+            Rectangle{x:0.0,y:t,width:l,height:b-t},
+            Rectangle{x:r,y:t,width:w-r,height:b-t},
+        ]
+    }
     fn hover_bounds(self,p:usize)->Option<Rectangle> {
         let r=self.raster_cell(p);
         (r.width>=8.0 && r.height>=8.0).then(||Rectangle {
@@ -120,6 +134,11 @@ impl canvas::Program<Message> for BoardView<'_> {
         let board_geometry=state.grid_geometry.draw(renderer,bounds.size(),|f|{
         let (left,top,right,bottom)=(g.x_edge(0),g.y_edge(0),g.x_edge(N),g.y_edge(N));
         let size=Size::new((right-left).max(1.0),(bottom-top).max(1.0));
+        for margin in g.panel_margins(bounds.size()) {
+            if margin.width>0.0 && margin.height>0.0 {
+                f.fill_rectangle(Point::new(margin.x,margin.y),margin.size(),a::PANEL);
+            }
+        }
         f.fill_rectangle(Point::new(left,top),size,a::GRID);
         // Opaque, whole-logical-pixel strips replace fractional lattice strokes.
         for i in 0..=N {
@@ -225,6 +244,29 @@ mod tests {
         assert_eq!(g.piece_bounds(&s),Some(g.cell_bounds(0).union(&g.cell_bounds(AREA-1))));
         s=BoardSnapshot{board:Board::default(),last:None,win:vec![]};
         assert!(g.piece_bounds(&s).is_none());
+    }
+    #[test]
+    fn panel_margins_partition_without_board_overdraw() {
+        fn area(r:Rectangle)->f32 {r.width*r.height}
+        for (width,height) in [(520.0,500.0),(900.0,680.0),(360.0,420.0),
+                               (780.0,440.0),(903.5,687.25)] {
+            let size=Size::new(width,height);
+            let g=Grid::new(Rectangle{x:0.0,y:0.0,width,height});
+            let board=Rectangle{x:g.x_edge(0),y:g.y_edge(0),
+                width:g.x_edge(N)-g.x_edge(0),height:g.y_edge(N)-g.y_edge(0)};
+            let margins=g.panel_margins(size);
+            let outer=Rectangle{x:0.0,y:0.0,width,height};
+            for (i,m) in margins.iter().enumerate() {
+                assert!(m.width>=0.0 && m.height>=0.0);
+                assert!(m.x>=outer.x && m.y>=outer.y &&
+                        m.x+m.width<=width+0.001 && m.y+m.height<=height+0.001);
+                assert!(m.intersection(&board).map_or(true,|r|area(r)==0.0));
+                for other in &margins[..i] {
+                    assert!(m.intersection(other).map_or(true,|r|area(r)==0.0));
+                }
+            }
+            assert!((margins.into_iter().map(area).sum::<f32>()+area(board)-width*height).abs()<0.25);
+        }
     }
     #[test]
     fn raster_lattice_and_hover_guard_are_integer_aligned() {

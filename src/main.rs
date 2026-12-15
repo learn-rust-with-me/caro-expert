@@ -174,7 +174,7 @@ impl Game {
             win:&self.win,interactive:self.human_turn(),
         }).width(Length::Fill).height(Length::Fill);
         let left=container(board).width(Length::Fill).height(Length::Fill)
-            .padding(10).style(a::panel);
+            .padding(10).style(a::board_panel);
 
         let undo=button(text("Hoàn tác").size(14)).padding([10,12]).width(Length::Fill)
             .style(a::secondary).on_press_maybe(self.can_undo().then_some(Message::Undo));

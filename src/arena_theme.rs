@@ -59,6 +59,11 @@ pub fn panel(_: &Theme)->container::Style {
         border:Border { width:1.5,..border(GRID_EDGE,RADIUS) },..Default::default()
     }
 }
+// The opaque board and its cached margin strips supply the board surface.
+// Do not paint the entire panel underneath them. Retain the perimeter.
+pub fn board_panel(t: &Theme)->container::Style {
+    container::Style { background:None,..panel(t) }
+}
 pub fn footer(_: &Theme)->container::Style {
     container::Style {
         background:Some(PANEL_BOTTOM.into()),border:border(EDGE,10.0),
@@ -136,9 +141,18 @@ mod tests {
         assert!(matches!(primary(&t,button::Status::Active).background,Some(Background::Gradient(_))));
     }
     #[test]
+    fn board_panel_does_not_duplicate_opaque_canvas_fill() {
+        let t=theme();
+        let outer=board_panel(&t);
+        assert_eq!(outer.background,None);
+        assert_eq!(outer.border,panel(&t).border);
+        assert_eq!(outer.text_color,panel(&t).text_color);
+        assert_eq!(outer.shadow.color.a,0.0);
+    }
+    #[test]
     fn arena_quads_do_not_use_unclipped_shadows() {
         let t=theme();
-        for style in [backdrop(&t),panel(&t),footer(&t),badge(&t),history(&t),info(&t),accent(&t)] {
+        for style in [backdrop(&t),panel(&t),board_panel(&t),footer(&t),badge(&t),history(&t),info(&t),accent(&t)] {
             assert_eq!(style.shadow.color.a,0.0);
         }
         for state in [button::Status::Active,button::Status::Hovered,button::Status::Pressed,button::Status::Disabled] {
