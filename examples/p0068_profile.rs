@@ -168,23 +168,58 @@ fn warm(cases: &[Case]) {
     assert_eq!(traced::TACTICAL_MAX_PLY, 24);
     let _ = traced::candidates(&cases[0].b, cases[0].side, 16);
 }
+// Linux perf --clockid mono uses the same clock domain as CLOCK_MONOTONIC.
+// This code is diagnostic only; the normal smoke protocol is unchanged.
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+fn clock_ns(id: std::ffi::c_int) -> u128 {
+    #[repr(C)]
+    struct Timespec { sec: i64, nsec: i64 }
+    unsafe extern "C" { fn clock_gettime(id: std::ffi::c_int, ts: *mut Timespec) -> std::ffi::c_int; }
+    let mut ts = Timespec { sec: 0, nsec: 0 };
+    // SAFETY: Linux 64-bit timespec layout; valid writable object.
+    assert_eq!(unsafe { clock_gettime(id, &mut ts) }, 0);
+    assert!(ts.sec >= 0 && (0..1_000_000_000).contains(&ts.nsec));
+    ts.sec as u128 * 1_000_000_000 + ts.nsec as u128
+}
+#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
+fn clock_ns(_: std::ffi::c_int) -> u128 { panic!("profiling requires 64-bit Linux") }
+
+struct Clock { wall: Instant, mono: u128, cpu: u128, enabled: bool }
+impl Clock {
+    fn start(enabled: bool) -> Self {
+        let mono = if enabled { clock_ns(1) } else { 0 };
+        let cpu = if enabled { clock_ns(2) } else { 0 };
+        Self { wall: Instant::now(), mono, cpu, enabled }
+    }
+    fn finish(self) -> (u128, String) {
+        let wall = self.wall.elapsed().as_nanos().max(1);
+        if !self.enabled { return (wall, String::new()); }
+        let cpu = clock_ns(2).checked_sub(self.cpu).expect("process CPU monotonic");
+        let end = clock_ns(1);
+        assert!(end > self.mono && cpu > 0);
+        (wall, format!(",{cpu},{},{end}", self.mono))
+    }
+}
 fn measure(cases: &[Case], mode: &str, id: usize) -> String {
+    measure_clocked(cases, mode, id, false)
+}
+fn measure_clocked(cases: &[Case], mode: &str, id: usize, clocks: bool) -> String {
     let c = &cases[id];
     traced::clear_order_cache();
     match mode {
         "fixed" => {
             assert!(eligible(c), "fixed case has immediate holes");
-            let start = Instant::now();
+            let start = Clock::start(clocks);
             let (score, pos, nodes, qnodes) = traced::fixed_depth(&c.b, c.side, 4);
-            let ns = start.elapsed().as_nanos().max(1);
+            let (ns, extra) = start.finish();
             mandatory(&c.b, c.side, pos);
-            format!("{id},fixed,{score},{pos},{nodes},{qnodes},{ns}")
+            format!("{id},fixed,{score},{pos},{nodes},{qnodes},{ns}{extra}")
         }
         "full" => {
             let cancel = AtomicBool::new(false);
-            let start = Instant::now();
+            let start = Clock::start(clocks);
             let r = traced::best_move_with_budget(&c.b, c.side, &cancel, Duration::from_millis(1700)).expect("full move");
-            let ns = start.elapsed().as_nanos().max(1);
+            let (ns, extra) = start.finish();
             mandatory(&c.b, c.side, r.pos);
             let danger = after_win3(&c.b, c.side, r.pos);
             let escape = if danger { bounded_escape_count(&c.b, c.side).to_string() } else { "-".into() };
@@ -192,7 +227,7 @@ fn measure(cases: &[Case], mode: &str, id: usize) -> String {
             if let Some(p) = r.proven_plies {
                 if p <= 5 { assert!(short_proof(&c.b, c.side, r.pos, p), "false short proof"); }
             }
-            format!("{id},full,{},{},{},{},{},{},{},{},{},{}", r.pos, r.kind.label(), r.depth, proof,
+            format!("{id},full,{},{},{},{},{},{},{},{},{},{}{extra}", r.pos, r.kind.label(), r.depth, proof,
                 r.nodes, r.qnodes, r.tactical_nodes, ns, danger as u8, escape)
         }
         _ => panic!("expected fixed or full"),
@@ -207,7 +242,8 @@ fn main() {
             println!("case,eligible");
             for (i, c) in cases.iter().enumerate() { println!("{i},{}", eligible(c) as u8); }
         }
-        Some("--serve") => {
+        Some(mode @ ("--serve" | "--serve-profile")) => {
+            let clocks = mode == "--serve-profile";
             assert!(args.next().is_none());
             warm(&cases);
             println!("ready");
@@ -219,11 +255,11 @@ fn main() {
                 let mode = fields.next().expect("mode");
                 let id: usize = fields.next().expect("case").parse().unwrap();
                 assert!(fields.next().is_none());
-                println!("{}", measure(&cases, mode, id));
+                println!("{}", measure_clocked(&cases, mode, id, clocks));
                 io::stdout().flush().unwrap();
             }
         }
-        _ => panic!("usage: --list | --serve"),
+        _ => panic!("usage: --list | --serve | --serve-profile"),
     }
 }
 #[cfg(test)]
