@@ -50,4 +50,8 @@ assert "ALTERNATIVE_SELECTION_UNRESOLVED" in m.obligations("MIT/Apache-2.0")
 assert "EXCEPTION_SCOPE_REVIEW" in m.obligations("Apache-2.0 WITH LLVM-exception")
 assert "COPYLEFT_AND_SOURCE_OBLIGATION_REVIEW" in m.obligations("Apache-2.0 OR GPL-2.0-only")
 assert m.parse_tree("fixture v1.0.0 (/tmp/fixture)|a,b\nlru v0.16.4| (*)\nlru v0.16.4|foo\n")[("lru","0.16.4")]=={"foo"}
-print("10/10 notice archive, obligation and feature parser assertion groups PASS")
+# Reproduced SGR sequence from the original Linux feature artifact.
+assert m.parse_tree("ttf-parser v0.25.1|variable-fonts \x1b[33m\x1b[2m(*)\x1b[39m\x1b[22m\n")=={("ttf-parser","0.25.1"):{"variable-fonts"}}
+assert m.parse_tree("foo v1.0.0| (*)\nfoo v1.0.0|\n")=={("foo","1.0.0"):set()}
+require_rejected(lambda:m.parse_tree("foo v1.0.0|a\x1b[2J"))
+print("13/13 notice archive, obligation and feature parser assertion groups PASS")

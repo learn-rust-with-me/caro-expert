@@ -227,13 +227,17 @@ def collect(args):
 
 
 def cargo_text(args):
-    result = subprocess.run(["cargo", *args],capture_output=True,encoding="utf-8",errors="strict",check=False)
+    result = subprocess.run(["cargo", "--color", "never", *args],capture_output=True,encoding="utf-8",errors="strict",check=False)
     require(result.returncode == 0, "cargo command failed: "+" ".join(args)+"\n"+result.stderr)
     return result.stdout, result.stderr
 
 
 def parse_tree(raw):
     rows = {}
+    # Cargo may color deduplication markers even when stdout is captured.
+    # Strip only SGR formatting; unknown escape sequences fail closed.
+    raw = re.sub(r"\x1b\[[0-?]*[ -/]*m", "", raw)
+    require("\x1b" not in raw, "unsupported ANSI escape in cargo tree")
     for line in raw.splitlines():
         if not line.strip():
             continue
@@ -241,10 +245,11 @@ def parse_tree(raw):
         require(sep == "|", "unexpected cargo tree format: "+line)
         m = re.match(r"^(\S+) v(\S+)(?:\s.*)?$", package)
         require(m is not None, "unexpected cargo package: "+package)
-        # Cargo appends (*) to deduplicated rows.
-        clean = features.removesuffix(" (*)").strip()
-        key = (m.group(1),m.group(2))
-        rows.setdefault(key,set()).update(s for s in clean.split(",") if s)
+        clean = features.strip()
+        clean = "" if clean == "(*)" else clean.removesuffix(" (*)").strip()
+        tokens = [s for s in clean.split(",") if s]
+        require(all(not re.search(r"\s|\(\*\)", s) for s in tokens), "invalid cargo feature token: "+clean)
+        rows.setdefault((m.group(1),m.group(2)),set()).update(tokens)
     return rows
 
 

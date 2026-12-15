@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "audit_head": "3c847d2b1ba3b47514a84b5819793c4255774b2a",
+  "disposition": "NOTICE_COLLECTION_TECHNICAL_PASS_FEATURE_REPORT_REMEDIATION_PENDING",
+  "ci": [
+    {
+      "run": 49594320363,
+      "attempt": 1,
+      "jobs": [
+        152720026857,
+        152720027906
+      ],
+      "tests_per_os": 392,
+      "worst_recorded_wall_ms": 1700
+    },
+    {
+      "run": 49594320475,
+      "attempt": 1,
+      "jobs": [
+        152720030736,
+        152720031338,
+        152720031740
+      ],
+      "assertion_groups": 10
+    }
+  ],
+  "logs_reviewed": 5,
+  "artifacts": [
+    {
+      "id": 16907130163,
+      "run": 49594320475,
+      "size": 788943,
+      "sha256": "e9328a662fe32005d6609fc24f44729432ec6ba421ff622b7f2839fc7686b26e",
+      "members": 500,
+      "member_hashes": {
+        "notice-index.json": "7e4d8a1722548bcc083ee627cd82f8572f713ef3519d5022135e89b7657b456b",
+        "license-obligation-matrix.csv": "04de7d5cd796f4ccb433d1cae005a407583c42a7b840ea68ae56d80d9317400f",
+        "workflow-audit.json": "a6e539c947d9010e2e270618ef77fd8a579725e70e2edd333aac07f52627d78e"
+      }
+    },
+    {
+      "id": 16907205573,
+      "run": 49594320475,
+      "size": 109072,
+      "sha256": "2338d752f38ed5bfbd45ae1d273f8afb0e2031baff947f7d39607993d85af180",
+      "members": 15,
+      "feature_report_sha256": "346f3923b5302f09e72f1a04eedbfa6ef5c572eb0789dfbf1a46cc8864f66788"
+    },
+    {
+      "id": 16904554666,
+      "run": 49594320475,
+      "size": 126800,
+      "sha256": "1b5666286ad92ac59de3ccb3d7f8c0ced8f64abde350a774152da68eaaccde22",
+      "members": 15,
+      "feature_report_sha256": "55cd6cecf354169118d571b50fdd344990c8bfe9f7e1d2cb32dcb0c4f1ec3721"
+    },
+    {
+      "id": 16857644345,
+      "run": 49496358146,
+      "sha256": "09c3a32900ad007128bc3acdb1276785e2d7846894ccb22f0d33dfb4dfd317a8"
+    },
+    {
+      "id": 16858296275,
+      "run": 49496358146,
+      "sha256": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568"
+    }
+  ],
+  "lock_sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0",
+  "registry_tuple_sha256": "61f75c27b17a61e9f7ecf527edfe141e64d49b1bf737779939deb23217a18398",
+  "frozen_blobs_match": 8,
+  "notice": {
+    "identities": 274,
+    "checksum_records_matched": 274,
+    "local_crate_archive_redownloads": 0,
+    "unique_blobs": 496,
+    "manifest_and_legal_references": 746,
+    "legal_memberships": 472,
+    "nonempty_named_legal_text": 254,
+    "missing_named_legal_text": 20,
+    "csv_rows": 274,
+    "resource_review_identities": 11,
+    "missing_text_queue": [
+      {
+        "name": "clipboard-win",
+        "version": "5.5.0",
+        "license": "BSL-1.0",
+        "repository": "https://github.com/DoumanAsh/clipboard-win",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "hexf-parse",
+        "version": "0.2.1",
+        "license": "CC0-1.0",
+        "repository": "https://github.com/lifthrasiir/hexf",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_core",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_debug",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_futures",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_graphics",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_program",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_renderer",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_runtime",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_tiny_skia",
+        "version": "0.14.1",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_wgpu",
+        "version": "0.14.0",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_widget",
+        "version": "0.14.2",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "iced_winit",
+        "version": "0.14.1",
+        "license": "MIT",
+        "repository": "https://github.com/iced-rs/iced",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "lyon",
+        "version": "1.0.19",
+        "license": "MIT OR Apache-2.0",
+        "repository": "https://github.com/nical/lyon",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "lyon_algorithms",
+        "version": "1.0.22",
+        "license": "MIT OR Apache-2.0",
+        "repository": "https://github.com/nical/lyon",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "lyon_geom",
+        "version": "1.0.20",
+        "license": "MIT OR Apache-2.0",
+        "repository": "https://github.com/nical/lyon",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "lyon_path",
+        "version": "1.0.19",
+        "license": "MIT OR Apache-2.0",
+        "repository": "https://github.com/nical/lyon",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "lyon_tessellation",
+        "version": "1.0.23",
+        "license": "MIT OR Apache-2.0",
+        "repository": "https://github.com/nical/lyon",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "profiling",
+        "version": "1.0.18",
+        "license": "MIT OR Apache-2.0",
+        "repository": "https://github.com/aclysma/profiling",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      },
+      {
+        "name": "svg_fmt",
+        "version": "0.4.5",
+        "license": "MIT/Apache-2.0",
+        "repository": "https://github.com/nical/rust_debug",
+        "source_revision": "NOT_VERIFIED",
+        "review": "OPEN"
+      }
+    ]
+  },
+  "features": {
+    "windows": {
+      "sizes": [
+        169,
+        175,
+        175
+      ],
+      "ttf_parser_features": 7,
+      "lru_present": false,
+      "ttf_parser_present": true
+    },
+    "linux": {
+      "sizes": [
+        213,
+        220,
+        220
+      ],
+      "ttf_parser_features": 8,
+      "lru_present": false,
+      "ttf_parser_present": true,
+      "original_spurious_ttf_token": "variable-fonts \u001b[33m\u001b[2m(*)\u001b[39m\u001b[22m"
+    },
+    "local_replay_archived_trees": 6,
+    "local_targeted_cases": 3,
+    "corrected_full_ci": "PENDING",
+    "historical_binary_reachability": "NOT_ESTABLISHED"
+  },
+  "actions": {
+    "workflows": 13,
+    "uses_refs": 74,
+    "mutable_literal_refs": 0,
+    "replacements": 58,
+    "legacy_files_only_pin_changes": 9
+  },
+  "root_license": "NOT_DECLARED",
+  "legal_clearance": "NOT_ESTABLISHED",
+  "security_review": "REQUIRED",
+  "distribution": "BLOCKED",
+  "actual_uat": "DEFERRED"
+}
