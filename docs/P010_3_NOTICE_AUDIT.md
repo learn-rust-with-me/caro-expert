@@ -1,6 +1,6 @@
 # P010.3 — Third-party license material and feature audit
 
-Status: NOTICE_COLLECTION_TECHNICAL_PASS / FEATURE_PARSER_REPAIR_CI_PENDING / NOTICE_CLEARANCE_NOT_ESTABLISHED / SECURITY_REVIEW_REQUIRED / DISTRIBUTION_BLOCKED.
+Status: NOTICE_COLLECTION_TECHNICAL_PASS / FEATURE_PARSER_TECHNICAL_PASS / NOTICE_CLEARANCE_NOT_ESTABLISHED / SECURITY_REVIEW_REQUIRED / DISTRIBUTION_BLOCKED.
 
 Base evidence commit `1e42d233a10b30776cf64fe01571e93626a0bacb`, previous audit exact `73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9`. P010.2 audit execution PASS, not a security clearance. Root license not declared; no selection of project license or license alternatives. Original packages 16857644345 and 16858296275 from 49496358146 attempt 1 and all eight frozen Git source pins stay unchanged.
 
@@ -24,3 +24,5 @@ P010.3b independent collection acceptance and manual license text/exception/asse
 ## P010.3b independent review
 
 [Audit evidence](evidence/P010.3b-audit-3c847d2.md): original exact head CI 5/5 PASS; 274 identities, 496 unique blobs, 274 CSV records independently reconciled; 20 missing-text and 11 resource-review identities. Native graph lru absent and ttf-parser present for both targets; actual Linux ANSI marker contamination repaired and replayed against six real archived trees. New full CI and independent fresh artifact review required. No P010.4 final readiness claim until corrected technical acceptance.
+
+P010.3c corrected artifact verification complete; see [P010.4a evidence](evidence/P010.4a-recovery.md).

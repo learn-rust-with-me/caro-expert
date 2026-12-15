@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3_NOTICE_COLLECTION_TECHNICAL_PASS_FEATURE_REPAIR_PENDING / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4A_RECOVERY_CI_PENDING / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -39,3 +39,7 @@ Internal audit may finish even while actual runtime and profiling are deferred; 
 [Local inventory evidence](evidence/P010.1-local-inventory.md)
 
 P010.3 initial workflow-definition repair: [evidence](evidence/P010.3-first-workflow-failure.md). No actual collection claim until corrected run is verified.
+
+## P010.4a recovery candidate
+
+See [evidence and scope](evidence/P010.4a-recovery.md). P010.3c technical acceptance complete; actual upstream recovery and resource obligations remain open. Distribution BLOCKED.
