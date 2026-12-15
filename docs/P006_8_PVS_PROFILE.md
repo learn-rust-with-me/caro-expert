@@ -1,6 +1,6 @@
 # P006.8a — Exclusive PVS / Quiescence cost attribution
 
-Status: **EXACT_HEAD_CI_PASS / NATIVE_SYMBOL_CALIBRATION_PASS / HOSTED_PERF_BLOCKED / OPERATOR_PROFILE_PENDING / NO_SUPPORTED_PATCH**.
+Status: **EVIDENCE_CI_PASS / NATIVE_SYMBOL_CALIBRATION_PASS / ACTUAL_OPERATOR_BLOCKED / LAUNCHER_READY / NO_SUPPORTED_PATCH**.
 
 P006.7 measured 1.00508x aggregate fixed-work speedup, below the 1.03x gate, despite isolated query improvements. Stop speculative hot-path patches. This phase measures exclusive CPU cost before choosing another optimization. It is not a P006.7 retry, strength tournament or promotion.
 
@@ -53,3 +53,18 @@ bash tools/p0068-operator.sh 3e728ccf4821164342ca7f84e5ac759e53e0839c "$HOME/p00
 ```
 
 The harness independently repeats native/symbol on the operator host; do not combine hosted CI measurements with operator sample arms. Keep all output, including failures, complete shard manifests, binaries and raw perf.data. No promotion until sampler overhead and attribution gates pass, both frequencies separately; if parser or stage resolution is inadequate, record NOT_ESTABLISHED. No supported engine patch at this checkpoint.
+
+
+## P006.8c — Simplified Ubuntu launcher and actual environment gate
+
+[Evidence CI and blocker report](evidence/P006.8c-operator-blocked.md). Evidence commit `4995a865aa4e4f1b1bc16f57c802e78cc7a43d80` run [49485871971](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49485871971) passed both OS jobs (383 tests each). Current Linux audit environment has no perf or rustc, cannot resolve github.com directly, and unprivileged x86_64 CPU-clock sampling-event opens at both frequencies returned errno 13 (EACCES). Earlier successful syscall-only observation must not be interpreted as sampling permission. Repository self-hosted runner inventory endpoint was not accessible; no authorized eligible remote host was confirmed. No sampling experiment started, no reruns and no host security changes.
+
+Download [P0068c-operator.sh](../tools/P0068c-operator.sh) to Ubuntu (or copy it out of a checkout). Run it as a normal user. Prerequisites: 64-bit Linux, Python >=3.11, a working perf, Git, Rust toolchain and standard shell utilities; no automatic installation or security changes. Use the quick probe before the full run:
+
+```bash
+bash P0068c-operator.sh --probe-only
+# Only if REAL_PERF_PROBE_PASS_ONLY:
+bash P0068c-operator.sh --full
+```
+
+The launcher checks real cpu-clock perf recordings at both frequencies, preserves raw probe data and logs, checks actual symbolized records, and in full mode checks parser/re-symbolization with the exact pinned verifier before launching the pinned existing eight-shard operator harness. No engine or profiler source changes; checkout is detached at 3e728ccf4821164342ca7f84e5ac759e53e0839c. All artifacts, including partial failure evidence, are packaged under HOME with a file manifest and tar.gz SHA-256 sidecar. The separate checkout and original evidence directory remain available for on-host re-symbolization. Send both printed archive and sidecar, even on failure; do not rerun only successful/failed shards to assemble acceptance. Review host metadata before sharing. The launcher passed bash syntax/help and the actual non-root missing-perf fail-closed packaging path; the successful recording and full engine profiling paths remain untested. A probe-only exit 0 is not calibration or attribution acceptance. P006.8b remains accepted only for native/symbol flag calibration; P006.8d awaits complete actual operator evidence and independent review.
