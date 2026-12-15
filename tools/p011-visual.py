@@ -83,6 +83,7 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes, strict_empty_tr
     env.pop("WAYLAND_DISPLAY",None)
     prefix=out/f"{variant}-{lane}"
     raw=[]; read_ms=[]; captures=[]; win=None; strict_checks=0
+    restore=None; empty_pixels=None
     with prefix.with_suffix(".stdout.txt").open("wb") as stdout,prefix.with_suffix(".stderr.txt").open("wb") as stderr:
         proc=subprocess.Popen([str(binary.resolve())],env=env,stdout=stdout,stderr=stderr)
         try:
@@ -154,8 +155,24 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes, strict_empty_tr
             move(w-3,h-3);wait_for(lambda:np.array_equal(pixels(win,b1),initial1),"hover leave")
             assert_empty_grid("full empty grid intact after hover leave")
             if strict_empty_trace:
-                wait_for(lambda:np.array_equal(board_pixels(pixels(win),grid),empty_pixels),
-                         "whole board pixels restored after hover leave")
+                # Preserve exact equality. Persist real pre/post ROI snapshots
+                # even when restoration fails; never synthesize success.
+                before_path=out/f"{variant}-{lane}-hover-before.png"
+                after_path=out/f"{variant}-{lane}-hover-after.png"
+                Image.fromarray(empty_pixels).save(before_path)
+                try:
+                    wait_for(lambda:np.array_equal(board_pixels(pixels(win),grid),empty_pixels),
+                             "whole board pixels restored after hover leave")
+                finally:
+                    after_pixels=board_pixels(pixels(win),grid)
+                    Image.fromarray(after_pixels).save(after_path)
+                    diff=np.abs(after_pixels.astype(np.int16)-empty_pixels.astype(np.int16))
+                    restore={"before":before_path.name,"after":after_path.name,
+                             "before_sha256":digest(before_path),"after_sha256":digest(after_path),
+                             "changed_pixels":int(np.any(diff!=0,axis=2).sum()),
+                             "max_channel_delta":int(diff.max())}
+                require(restore["changed_pixels"]==0 and restore["max_channel_delta"]==0,
+                        "full-board restoration snapshot mismatch")
             for index,(row,col) in enumerate([POSITIONS[0]]+positions):
                 box=region(grid,row,col)
                 require(not matches(pixels(win,box),pal["x"]),"sample begins occupied")
@@ -191,12 +208,14 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes, strict_empty_tr
             assert_empty_grid("reset after gameplay preserves exact grid colors")
             return {"variant":variant,"lane":lane,"binary_sha256":digest(binary),"captures":captures,"hover_transitions":3,
                     "warmup_excluded":1,"empty_grid_checks":empty_grid_checks,
-                    "strict_empty_trace_checks":strict_checks,"full_hover_restore":strict_empty_trace,"raw":raw,"roi_read_overhead":stats(read_ms),"actual_physical_uat":"NOT_RUN"}
+                    "strict_empty_trace_checks":strict_checks,"full_hover_restore":strict_empty_trace,
+                    "hover_restore_evidence":restore,"raw":raw,"roi_read_overhead":stats(read_ms),"actual_physical_uat":"NOT_RUN"}
         except Exception:
             if win is not None:
                 try: screenshot(win,out/f"{variant}-{lane}-failure.png")
                 except Exception: pass
-            (out/f"{variant}-{lane}-partial.json").write_text(json.dumps({"raw":raw,"captures":captures},indent=2)+"\n")
+            (out/f"{variant}-{lane}-partial.json").write_text(json.dumps({"raw":raw,"captures":captures,
+                "strict_empty_trace_checks":strict_checks,"hover_restore_evidence":restore},indent=2)+"\n")
             raise
         finally:
             if proc.poll() is None:

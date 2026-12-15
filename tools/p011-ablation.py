@@ -45,6 +45,9 @@ def main():
                            "ablation coverage mismatch")
             visual.require(row["strict_empty_trace_checks"]==(12 if label=="optimized" else 0)
                            and row["full_hover_restore"]==(label=="optimized"),"strict trace coverage mismatch")
+            r=row["hover_restore_evidence"]
+            visual.require((r is not None and r["changed_pixels"]==r["max_channel_delta"]==0)
+                           if label=="optimized" else r is None,"restoration evidence mismatch")
             visual.require(row["binary_sha256"] == (REFERENCE_SHA if label=="reference" else new_sha),
                            "ablation binary mismatch")
             rows.append({"label":label, **row})

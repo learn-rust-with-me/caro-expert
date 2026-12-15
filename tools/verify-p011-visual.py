@@ -15,6 +15,21 @@ def require(ok,msg):
     if not ok: raise ValueError(msg)
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def percentile(v,p):return round(sorted(v)[math.ceil(len(v)*p)-1],3)
+def verify_restore(root,lane,required):
+    r=lane["hover_restore_evidence"]
+    if not required:
+        require(r is None,"unexpected reference restoration evidence")
+        return
+    require(r is not None and r["changed_pixels"]==r["max_channel_delta"]==0,
+            "missing exact restoration evidence")
+    images=[]
+    for label in ("before","after"):
+        name=r[label]
+        require(Path(name).name==name and name.endswith(".png"),"unsafe restoration path")
+        path=root/name
+        require(sha(path)==r[label+"_sha256"],"restoration digest mismatch")
+        images.append(np.asarray(Image.open(path).convert("RGB")))
+    require(np.array_equal(*images),"restoration pixel mismatch")
 def main():
     p=argparse.ArgumentParser();p.add_argument("root",type=Path);p.add_argument("--head",required=True);p.add_argument("--run",required=True);p.add_argument("--attempt",required=True);a=p.parse_args()
     r=json.loads((a.root/"report.json").read_text())
@@ -32,6 +47,7 @@ def main():
         require(l["empty_grid_checks"]==18,"empty grid integrity coverage mismatch")
         require(l["strict_empty_trace_checks"]==(22 if v=="candidate" else 0) and
                 l["full_hover_restore"]==(v=="candidate"),"strict empty trace coverage mismatch")
+        verify_restore(a.root,l,v=="candidate")
         raw=l["raw"];positions.setdefault(v,[]).extend((s["row"],s["col"]) for s in raw)
         times.setdefault(v,[]).extend(s["click_to_x11_visible_ms"] for s in raw)
         require(len(l["captures"])==5,"screenshot coverage mismatch")

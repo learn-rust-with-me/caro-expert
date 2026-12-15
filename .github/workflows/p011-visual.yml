@@ -11,6 +11,7 @@ on:
       - 'tools/p011_grid.py'
       - 'tools/test-p011-grid.py'
       - 'tools/test-p011-hover.py'
+      - 'tools/test-p011-pixel-restore.py'
       - 'tools/verify-p011-visual.py'
       - '.github/workflows/p011-visual.yml'
   workflow_dispatch:
@@ -60,6 +61,8 @@ jobs:
           /usr/bin/python3 tools/test-p011-grid.py --replay "$RUNNER_TEMP/p011-detector-failure.zip" --resize-replay "$RUNNER_TEMP/p011-resize-failure.zip" | tee p011-evidence/grid-detector-regression.txt
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16904386462/zip" > "$RUNNER_TEMP/p011-solid-reference.zip"
           /usr/bin/python3 tools/test-p011-hover.py "$RUNNER_TEMP/p011-solid-reference.zip" | tee p011-evidence/hover-edge-replay.txt
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16904383704/zip" > "$RUNNER_TEMP/p011-pixel-failure.zip"
+          /usr/bin/python3 tools/test-p011-pixel-restore.py "$RUNNER_TEMP/p011-pixel-failure.zip" | tee p011-evidence/pixel-restore-replay.txt
       - name: Pin source and build candidate
         shell: bash
         run: |

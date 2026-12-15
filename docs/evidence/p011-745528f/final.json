@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "head": "745528f43631ed757ab0f05e3cd5020300616a5d",
+  "branch": "candidate/p011-neon-arena-ui",
+  "ordinary": {
+    "run": 49591972329,
+    "jobs": [
+      152711558660,
+      152711559170
+    ],
+    "tests_per_os": 397,
+    "status": "PASS"
+  },
+  "visual": {
+    "run": 49591972322,
+    "job": 152711558637,
+    "attempt": 1,
+    "status": "FAIL",
+    "error": "timeout: whole board pixels restored after hover leave"
+  },
+  "log_lines": 5130,
+  "artifact": {
+    "id": 16904383704,
+    "bytes": 5712883,
+    "sha256": "48be007076971ff3704968766e91e738feef1303b8de8ed08179aa1c083bafd8",
+    "entries": 31,
+    "report_sha256": "85fb469ff8f8474f0d22e3d594a510087fb0097bde5b9fa4048e4984e859398a",
+    "candidate_sha256": "3f5250bb17539bc573d68f02f8858b610bd0e87eda27a5599120bf16282d7fde",
+    "declared_png_verified": 8,
+    "empty_centers_verified": 1350
+  },
+  "replays": {
+    "previous": 7,
+    "hover_edge": 6,
+    "local_pixel_pair": 1
+  },
+  "acceptance": {
+    "baseline_n": 15,
+    "baseline_p50_ms": 10.5057,
+    "baseline_p95_ms": 13.3329,
+    "baseline_p99_ms": 13.3329,
+    "candidate_n": 0,
+    "ablation_n": 0,
+    "disposition": "INCOMPLETE"
+  },
+  "pixel_failure": {
+    "before_sha256": "93a6fb10c134685a44dead7a5f352579fa68c374a6ff3732195a1cade0c64586",
+    "after_sha256": "12bdf499150eef2614fe1897c507a4bee114c1f077683c99c38581ad2bae29fb",
+    "changed_pixels": 78,
+    "max_channel_delta": 2,
+    "bbox": [
+      461,
+      415,
+      462,
+      453
+    ]
+  },
+  "local_diagnostic": {
+    "scope": "different host; no pooling",
+    "isolated_restore_pass": 4,
+    "adjacent_failure_reproduced": 5,
+    "hover_ms": [
+      29.388,
+      28.757,
+      28.276,
+      38.637
+    ],
+    "click_ms": [
+      20.654,
+      18.907
+    ],
+    "local_raw_sha256": "45e3cced99a58042869995f2e4dd8ccfcade04a0549e7a0795cf8ecfb4807eba",
+    "adjacent_raw_sha256": "8e0b67978554b429de65396bce8b2019f97bff6d79c8a79486fb1f42aacb5228"
+  },
+  "p010_observed_head": "3c847d2b1ba3b47514a84b5819793c4255774b2a",
+  "physical_uat": "NOT_RUN",
+  "frame_intervals": "NOT_MEASURED",
+  "distribution": "BLOCKED"
+}

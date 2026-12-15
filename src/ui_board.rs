@@ -52,6 +52,21 @@ impl Grid {
     fn cell_bounds(self,p:usize)->Rectangle {
         Rectangle::new(self.origin(p),Size::new(self.cell,self.cell))
     }
+    // Snap paint edges independently of logical hit testing. This targets the
+    // observed 1x X11 fractional lattice repaint; other DPI factors need UAT.
+    fn x_edge(self,i:usize)->f32 {(self.x+i as f32*self.cell).round()}
+    fn y_edge(self,i:usize)->f32 {(self.y+i as f32*self.cell).round()}
+    fn raster_cell(self,p:usize)->Rectangle {
+        let (c,r)=(p%N,p/N);
+        Rectangle::new(Point::new(self.x_edge(c),self.y_edge(r)),
+            Size::new(self.x_edge(c+1)-self.x_edge(c),self.y_edge(r+1)-self.y_edge(r)))
+    }
+    fn hover_bounds(self,p:usize)->Option<Rectangle> {
+        let r=self.raster_cell(p);
+        (r.width>=8.0 && r.height>=8.0).then(||Rectangle {
+            x:r.x+3.0,y:r.y+3.0,width:r.width-6.0,height:r.height-6.0,
+        })
+    }
     fn piece_bounds(self, snapshot:&BoardSnapshot)->Option<Rectangle> {
         (0..AREA).filter(|&p| snapshot.board.at(p).is_some() ||
             snapshot.last==Some(p) || snapshot.win.contains(&p))
@@ -101,15 +116,18 @@ impl canvas::Program<Message> for BoardView<'_> {
         state.sync(self);
         let snapshot=state.snapshot.borrow();
         let snapshot=snapshot.as_ref().expect("synced board snapshot");
-        let g=Grid::new(bounds);let span=g.cell*N as f32;
+        let g=Grid::new(bounds);
         let board_geometry=state.grid_geometry.draw(renderer,bounds.size(),|f|{
-        let origin=Point::new(g.x,g.y);
-        f.fill_rectangle(origin,Size::new(span,span),a::GRID);
+        let (left,top,right,bottom)=(g.x_edge(0),g.y_edge(0),g.x_edge(N),g.y_edge(N));
+        let size=Size::new((right-left).max(1.0),(bottom-top).max(1.0));
+        f.fill_rectangle(Point::new(left,top),size,a::GRID);
+        // Opaque, whole-logical-pixel strips replace fractional lattice strokes.
         for i in 0..=N {
-            let d=i as f32*g.cell;
-            let (c,w)=if i==0||i==N {(a::GRID_EDGE,1.2)}else{(a::GRID_LINE,1.0)};
-            line(f,Point::new(g.x+d,g.y),Point::new(g.x+d,g.y+span),c,w);
-            line(f,Point::new(g.x,g.y+d),Point::new(g.x+span,g.y+d),c,w);
+            let c=if i==0||i==N {a::GRID_EDGE}else{a::GRID_LINE};
+            let x=if i==N {right-1.0}else{g.x_edge(i)};
+            let y=if i==N {bottom-1.0}else{g.y_edge(i)};
+            f.fill_rectangle(Point::new(x,top),Size::new(1.0,size.height),c);
+            f.fill_rectangle(Point::new(left,y),Size::new(size.width,1.0),c);
         }
         let label_size=(g.cell*0.36).clamp(10.0,15.0);
         for i in 0..N {
@@ -157,15 +175,14 @@ impl canvas::Program<Message> for BoardView<'_> {
         }
         let hover=self.hover(bounds,cursor);
         state.drawn_hover.set(hover);
-        if let Some(p)=hover.filter(|_|g.cell>5.0) {
-            let o=g.origin(p);
-            let mut overlay=Frame::with_bounds(renderer,g.cell_bounds(p));
-            // Filled outer/inner rectangles report the entire visible region;
-            // stroked paths can extend beyond Tiny-Skia's damage bounds.
-            overlay.fill_rectangle(Point::new(o.x+1.5,o.y+1.5),
-                Size::new(g.cell-3.0,g.cell-3.0),a::CYAN);
-            overlay.fill_rectangle(Point::new(o.x+2.7,o.y+2.7),
-                Size::new((g.cell-5.4).max(0.1),(g.cell-5.4).max(0.1)),
+        if let Some((p,r))=hover.and_then(|p|g.hover_bounds(p).map(|r|(p,r))) {
+            // Filled integer-aligned border with a three-pixel lattice guard.
+            // Merged adjacent damage may cross a grid line; the static opaque
+            // strips above are intended to restore the same coverage.
+            let mut overlay=Frame::with_bounds(renderer,r);
+            overlay.fill_rectangle(Point::new(r.x,r.y),r.size(),a::CYAN);
+            overlay.fill_rectangle(Point::new(r.x+1.0,r.y+1.0),
+                Size::new((r.width-2.0).max(0.1),(r.height-2.0).max(0.1)),
                 Color::from_rgb8(21,56,78));
             overlay.fill(&Path::circle(g.center(p),(g.cell*0.075).clamp(1.2,3.0)),a::CYAN);
             layers.push(overlay.into_geometry());
@@ -208,6 +225,30 @@ mod tests {
         assert_eq!(g.piece_bounds(&s),Some(g.cell_bounds(0).union(&g.cell_bounds(AREA-1))));
         s=BoardSnapshot{board:Board::default(),last:None,win:vec![]};
         assert!(g.piece_bounds(&s).is_none());
+    }
+    #[test]
+    fn raster_lattice_and_hover_guard_are_integer_aligned() {
+        for (width,height) in [(520.0,500.0),(900.0,680.0),(360.0,420.0),
+                               (780.0,440.0),(903.5,687.25)] {
+            let g=Grid::new(Rectangle{x:0.0,y:0.0,width,height});
+            for i in 0..=N {
+                assert!((g.x_edge(i)-(g.x+i as f32*g.cell)).abs()<=0.5);
+                assert!((g.y_edge(i)-(g.y+i as f32*g.cell)).abs()<=0.5);
+            }
+            for p in 0..AREA {
+                let cell=g.raster_cell(p);
+                let hover=g.hover_bounds(p).expect("desktop-size cell");
+                for v in [cell.x,cell.y,cell.width,cell.height,
+                          hover.x,hover.y,hover.width,hover.height] {
+                    assert_eq!(v.fract(),0.0);
+                }
+                assert_eq!(hover.x-cell.x,3.0);
+                assert_eq!(hover.y-cell.y,3.0);
+                assert_eq!(cell.x+cell.width-hover.x-hover.width,3.0);
+                assert_eq!(cell.y+cell.height-hover.y-hover.height,3.0);
+                assert_eq!(g.at(g.center(p)),Some(p));
+            }
+        }
     }
     #[test]
     fn hover_is_limited_to_interactive_empty_cells(){
