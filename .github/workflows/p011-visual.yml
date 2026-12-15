@@ -54,7 +54,8 @@ jobs:
           set -euo pipefail
           mkdir -p p011-evidence
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16868065738/zip" > "$RUNNER_TEMP/p011-detector-failure.zip"
-          /usr/bin/python3 tools/test-p011-grid.py --replay "$RUNNER_TEMP/p011-detector-failure.zip" | tee p011-evidence/grid-detector-regression.txt
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16868278441/zip" > "$RUNNER_TEMP/p011-resize-failure.zip"
+          /usr/bin/python3 tools/test-p011-grid.py --replay "$RUNNER_TEMP/p011-detector-failure.zip" --resize-replay "$RUNNER_TEMP/p011-resize-failure.zip" | tee p011-evidence/grid-detector-regression.txt
       - name: Pin source and build candidate
         shell: bash
         run: |
@@ -69,6 +70,21 @@ jobs:
           test "$(sha256sum Cargo.lock | cut -d' ' -f1)" = "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
           cargo build --locked --release
           sha256sum target/release/caro-iced > p011-evidence/candidate-sha256.txt
+          cp target/release/caro-iced p011-evidence/candidate-linux-x64
+          /usr/bin/python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          sources=list((Path(os.environ.get("CARGO_HOME",str(Path.home()/".cargo")))/"registry/src").glob("*/iced_tiny_skia-0.14.1/src/engine.rs"))
+          assert len(sources)==1, sources
+          source=sources[0].read_bytes()
+          text=source.decode()
+          start=text.index("let shadow = quad.shadow;")
+          end=text.index("pixels.fill_path(",start)
+          excerpt=text[start:end]
+          out=Path("p011-evidence")
+          (out/"tiny-skia-shadow-source.txt").write_text(excerpt)
+          (out/"tiny-skia-source.json").write_text(json.dumps({"crate":"iced_tiny_skia","version":"0.14.1","engine_rs_sha256":hashlib.sha256(source).hexdigest()},indent=2)+"\n")
+          PY
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - name: Download and independently verify original accepted Linux baseline
         env:

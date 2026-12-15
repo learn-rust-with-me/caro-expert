@@ -122,11 +122,23 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes):
                 grid=resize(w,h)
                 capture(f"{w}x{h}-empty",w,h,grid)
             grid=resize(*SIZES[0]); w,h=SIZES[0]
+            empty_grid_checks=0
+            def assert_empty_grid(label):
+                nonlocal empty_grid_checks
+                def check():
+                    img=pixels(win)
+                    observed=grid_box(img,pal["grid"])
+                    return (observed is not None
+                            and all(abs(a-b)<=1.0 for a,b in zip(observed,grid))
+                            and counts(img,grid,pal)=={"x":0,"o":0})
+                wait_for(check,label)
+                empty_grid_checks+=1
             b0=region(grid,7,7); b1=region(grid,7,8)
             initial0=pixels(win,b0).copy(); initial1=pixels(win,b1).copy()
             move(*center(grid,7,7)); wait_for(lambda:not np.array_equal(pixels(win,b0),initial0),"hover enter")
             move(*center(grid,7,8)); wait_for(lambda:np.array_equal(pixels(win,b0),initial0) and not np.array_equal(pixels(win,b1),initial1),"adjacent hover redraw")
             move(w-3,h-3);wait_for(lambda:np.array_equal(pixels(win,b1),initial1),"hover leave")
+            assert_empty_grid("full empty grid intact after hover leave")
             for index,(row,col) in enumerate([POSITIONS[0]]+positions):
                 box=region(grid,row,col)
                 require(not matches(pixels(win,box),pal["x"]),"sample begins occupied")
@@ -145,7 +157,7 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes):
                 if index==1: capture("played",w,h,grid,{"counts":c})
                 if index>0: raw.append({"row":row+1,"col":col+1,"click_to_x11_visible_ms":round(elapsed,4)})
                 click(w-66,42);move(w-3,h-3)
-                wait_for(lambda:counts(pixels(win),grid,pal)=={"x":0,"o":0},"new game clears visible pieces")
+                assert_empty_grid("new game clears pieces and preserves exact grid colors")
             # Four real human/AI pairs cannot have a five-in-a-row yet.
             for n in range(1,5):
                 img=pixels(win)
@@ -159,9 +171,9 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes):
                 wait_for(lambda:counts(pixels(win),grid,pal)=={"x":n,"o":n},f"real gameplay pair {n}",12)
             capture("eight-stones",w,h,grid,{"counts":{"x":4,"o":4}})
             click(w-66,42);move(w-3,h-3)
-            wait_for(lambda:counts(pixels(win),grid,pal)=={"x":0,"o":0},"reset after gameplay")
+            assert_empty_grid("reset after gameplay preserves exact grid colors")
             return {"variant":variant,"lane":lane,"binary_sha256":digest(binary),"captures":captures,"hover_transitions":3,
-                    "warmup_excluded":1,"raw":raw,"roi_read_overhead":stats(read_ms),"actual_physical_uat":"NOT_RUN"}
+                    "warmup_excluded":1,"empty_grid_checks":empty_grid_checks,"raw":raw,"roi_read_overhead":stats(read_ms),"actual_physical_uat":"NOT_RUN"}
         except Exception:
             if win is not None:
                 try: screenshot(win,out/f"{variant}-{lane}-failure.png")

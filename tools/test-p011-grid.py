@@ -41,6 +41,7 @@ if __name__ == '__main__':
     from PIL import Image
     p = argparse.ArgumentParser()
     p.add_argument('--replay', type=Path)
+    p.add_argument('--resize-replay', type=Path)
     args = p.parse_args()
     if args.replay:
         raw = args.replay.read_bytes()
@@ -59,3 +60,19 @@ if __name__ == '__main__':
                 assert got == expected, (name, got, expected)
                 print('Actual archived screenshot replay:', name, got)
         print('4/4 archived screenshot detector replays PASS (not live runtime)')
+    if args.resize_replay:
+        raw = args.resize_replay.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == '8b06bcd7fc0e95ce7ed69fb3227edf89ef763881c014ce99396cb68390c635fb'
+        fixtures = {
+            'candidate-0-1200x840-empty.png': (129,122,624.5),
+            'candidate-0-900x620-empty.png': (89,122,404.5),
+            'candidate-0-failure.png': None,
+        }
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            assert z.testzip() is None
+            for name, expected in fixtures.items():
+                img = np.asarray(Image.open(io.BytesIO(z.read(name))).convert('RGB'))
+                got = grid_box(img, COLOR)
+                assert got == expected, (name, got, expected)
+                print('Archived resize screenshot replay:', name, got)
+        print('3/3 resize screenshot detector replays PASS (corrupted framebuffer rejected)')

@@ -1,5 +1,5 @@
 //! Neon Arena visual tokens and widget styles. No engine or I/O code.
-use iced::{gradient, theme, Background, Border, Color, Font, Shadow, Theme, Vector};
+use iced::{gradient, theme, Background, Border, Color, Font, Theme};
 use iced::widget::{button, container, pick_list, rule, text_input};
 
 const fn rgb(r:u8,g:u8,b:u8)->Color {
@@ -44,9 +44,6 @@ pub fn side_color(side:caro_iced::board::Side)->Color {
 fn border(color:Color,r:f32)->Border {
     Border { color,width:1.0,radius:r.into() }
 }
-fn glow(color:Color,r:f32)->Shadow {
-    Shadow { color:alpha(color,0.22),offset:Vector::new(0.0,0.0),blur_radius:r }
-}
 fn fade(a:Color,b:Color)->Background {
     gradient::Linear::new(iced::Radians(0.0)).add_stop(0.0,a).add_stop(1.0,b).into()
 }
@@ -56,7 +53,9 @@ pub fn backdrop(_: &Theme)->container::Style {
 pub fn panel(_: &Theme)->container::Style {
     container::Style {
         background:Some(fade(PANEL,PANEL_BOTTOM)),text_color:Some(TEXT),
-        border:border(EDGE,RADIUS),shadow:glow(CYAN,10.0),..Default::default()
+        // CPU Tiny-Skia quad shadows can paint beyond the dirty-region clip.
+        // Use an opaque luminous edge; the board's cached stroke halos remain.
+        border:Border { width:1.5,..border(GRID_EDGE,RADIUS) },..Default::default()
     }
 }
 pub fn footer(_: &Theme)->container::Style {
@@ -85,13 +84,13 @@ pub fn divider(_: &Theme)->rule::Style {
     rule::Style { color:GRID_LINE,radius:0.0.into(),fill_mode:rule::FillMode::Full,snap:true }
 }
 pub fn primary(_: &Theme,status:button::Status)->button::Style {
-    let (background,text_color,edge,shadow)=match status {
-        button::Status::Active=>(fade(BUTTON_TOP,BUTTON_BOTTOM),BUTTON_INK,CYAN,glow(CYAN,10.0)),
-        button::Status::Hovered=>(BUTTON_HOVER.into(),BUTTON_INK,CYAN,glow(CYAN,14.0)),
-        button::Status::Pressed=>(BUTTON_PRESSED.into(),BUTTON_INK,CYAN,Shadow::default()),
-        button::Status::Disabled=>(FIELD.into(),DISABLED,GRID_LINE,Shadow::default()),
+    let (background,text_color,edge)=match status {
+        button::Status::Active=>(fade(BUTTON_TOP,BUTTON_BOTTOM),BUTTON_INK,CYAN),
+        button::Status::Hovered=>(BUTTON_HOVER.into(),BUTTON_INK,CYAN),
+        button::Status::Pressed=>(BUTTON_PRESSED.into(),BUTTON_INK,CYAN),
+        button::Status::Disabled=>(FIELD.into(),DISABLED,GRID_LINE),
     };
-    button::Style { background:Some(background),text_color,border:border(edge,9.0),shadow,..Default::default() }
+    button::Style { background:Some(background),text_color,border:border(edge,9.0),..Default::default() }
 }
 pub fn secondary(_: &Theme,status:button::Status)->button::Style {
     let (background,text_color,edge)=match status {
@@ -122,6 +121,17 @@ mod tests {
     fn contrast(a:Color,b:Color)->f32 {
         let (a,b)=(luminance(a),luminance(b));
         (a.max(b)+0.05)/(a.min(b)+0.05)
+    }
+    #[test]
+    fn arena_quads_do_not_use_unclipped_shadows() {
+        let t=theme();
+        for style in [backdrop(&t),panel(&t),footer(&t),badge(&t),history(&t),info(&t),accent(&t)] {
+            assert_eq!(style.shadow.color.a,0.0);
+        }
+        for state in [button::Status::Active,button::Status::Hovered,button::Status::Pressed,button::Status::Disabled] {
+            assert_eq!(primary(&t,state).shadow.color.a,0.0);
+            assert_eq!(secondary(&t,state).shadow.color.a,0.0);
+        }
     }
     #[test]
     fn text_and_board_palette_contrast() {

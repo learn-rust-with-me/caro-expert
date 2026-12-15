@@ -20,11 +20,13 @@ def main():
     expected=[("baseline",0),("candidate",0),("candidate",1),("baseline",1)]
     require([(l["variant"],l["lane"]) for l in r["lanes"]]==expected,"lane schedule mismatch")
     candidate=(a.root/"candidate-sha256.txt").read_text().split()[0]
+    require(sha(a.root/"candidate-linux-x64")==candidate,"candidate executable digest mismatch")
     positions={}; times={}; files=set()
     for l in r["lanes"]:
         v=l["variant"]
         require(l["binary_sha256"]==(BASELINE_SHA if v=="baseline" else candidate),"binary hash mismatch")
         require(l["actual_physical_uat"]=="NOT_RUN" and l["hover_transitions"]==3 and l["warmup_excluded"]==1 and len(l["raw"])==15,"lane coverage mismatch")
+        require(l["empty_grid_checks"]==18,"empty grid integrity coverage mismatch")
         raw=l["raw"];positions.setdefault(v,[]).extend((s["row"],s["col"]) for s in raw)
         times.setdefault(v,[]).extend(s["click_to_x11_visible_ms"] for s in raw)
         require(len(l["captures"])==5,"screenshot coverage mismatch")
