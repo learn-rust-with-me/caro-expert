@@ -1,0 +1,229 @@
+{
+  "tested_head": "3e728ccf4821164342ca7f84e5ac759e53e0839c",
+  "attempt": 1,
+  "workflow_runs": [
+    {
+      "id": 49478266155,
+      "jobs": [
+        152315107816,
+        152315108050
+      ],
+      "tests_per_os": 383,
+      "conclusion": "success"
+    },
+    {
+      "id": 49478266065,
+      "jobs": [
+        152315107660
+      ],
+      "tests": 35,
+      "conclusion": "success"
+    },
+    {
+      "id": 49478266181,
+      "jobs": [
+        152315108100,
+        152315108113,
+        152315108097,
+        152315107991,
+        152315107709,
+        152315108095,
+        152315108028,
+        152315108107,
+        152318340779
+      ],
+      "conclusion": "success"
+    }
+  ],
+  "independent_local_audit": {
+    "method": "Download and rehash 10 original ZIPs; compare API and producer digest; validate every ZIP CRC, manifest membership and file hash; reconstitute 72 loss games from 16 frozen corpus file reads using a distinct bitboard 5-window oracle; verify every archived identity, eligibility, fixed tuple, AB/BA order, monotonic clock sequence, mandatory move, bounded escape and overhead/latency; compare to CI independent verifier. Audit only, no benchmark rerun.",
+    "local_audit_json_sha256": "5bafc7a873b4700d615367a215ef7c5d41087416df04b663db2bf0d3746926cc",
+    "download_bundle_sha256": "bd0db96de31f45f76250427d68d20e1e426cdada4e9bbc1fa709677360537daa",
+    "zip_hashes_verified": 10,
+    "manifest_entries_verified": 173,
+    "binary_hashes_verified": 16,
+    "losses": 72,
+    "positions": 1353,
+    "fixed_positions": 1022,
+    "fixed_pairs": 3066,
+    "fixed_rows": 6132,
+    "full_calls": 2706,
+    "mandatory_unique_block_calls": 518,
+    "unavoidable_bounded_danger_calls": 288,
+    "avoidable_bounded_danger_calls": 0,
+    "illegal_moves": 0,
+    "missed_mandatory_moves": 0,
+    "positive_proof_claims": 0,
+    "same_full_move_pairs": 1350,
+    "preflight_fixed_pairs": 24,
+    "preflight_full_calls": 16,
+    "preflight_max_wall_ms": 1700.004598
+  },
+  "pins": {
+    "src/engine.rs": "9232adb759e11f45cf7f14b9d8b30aeae04d7b05",
+    "src/board.rs": "0ae2d67fd24059df387801155d4df5136fa69e2d",
+    "Cargo.lock": "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8",
+    "Cargo.toml": "cd0ef076810998195c2aade6ad77c8f2f268ae0f"
+  },
+  "budget_ms": 1700,
+  "worker_count": 1,
+  "binary_sha256": {
+    "native": "d1a78790467cab240408c899b071c0ec1995a7178275c13ab698f65097939906",
+    "symbol": "934a0a4d9a8512f85fe0cb18d4db6b3c8cbd7edffb94915442024209c17faf14"
+  },
+  "artifacts": [
+    {
+      "id": 16849719943,
+      "name": "p0068-preflight-a1",
+      "sha256": "e83ad3856e0b80ddd5bd8ce59bbad6209a11057ae06c354d253229f5a2fefdba",
+      "manifest_entries": 13
+    },
+    {
+      "id": 16851795378,
+      "name": "p0068-calibration-review-a1",
+      "sha256": "f25cb91ff0799a817437caf396d263df82636e82f25099189c3fd9bdb3dcaf44",
+      "entries": 2
+    },
+    {
+      "name": "p0068-0-a1",
+      "id": 16850896025,
+      "sha256": "e511bbdc30ec8baface744cf5352c22d95368c25ca8e76206db5278a50bd4555",
+      "manifest_entries": 20,
+      "manifest_sha256": "b1c84a42ec5a6b94796dd4af14c72c7cf8e98e67abcd085ab2025052fb62fb2b",
+      "archive_git_blob": "967bf9a7f231c89d5d68b41b716141516c5b1a7a"
+    },
+    {
+      "name": "p0068-1-a1",
+      "id": 16850850996,
+      "sha256": "f0ced1d5620b8e08eab94730ee1a8a629277a28ef734f90f1ec346b37f9e9fe1",
+      "manifest_entries": 20,
+      "manifest_sha256": "ee28654c561fe4346784073a88786ddd816418c021821319481d9749a0dad479",
+      "archive_git_blob": "129de79608a3f9d8d12016c2d6698bef3cec221d"
+    },
+    {
+      "name": "p0068-2-a1",
+      "id": 16851515498,
+      "sha256": "799616182c93b48aa8c890ddb10cb9c012015d2a0ea465f8e3f836e840493fb6",
+      "manifest_entries": 20,
+      "manifest_sha256": "595e3939dad296c06c07f1298101cc15562982d9112ae5114a75eed60ef14dd6",
+      "archive_git_blob": "2bb192b4f9d33c237cb313b694753327d807a7a4"
+    },
+    {
+      "name": "p0068-3-a1",
+      "id": 16850276680,
+      "sha256": "2a64bd8625d76d0c8131d380fa7e34322c6da3dad0161873f17f3f17eba341b2",
+      "manifest_entries": 20,
+      "manifest_sha256": "2044fbbe96c502a8b873ab9d0c1d310a88fa4bbd479e4c4809d62996ba18da12",
+      "archive_git_blob": "b2f0fd8243ee00f051cdc7599e87147ac39c6492"
+    },
+    {
+      "name": "p0068-4-a1",
+      "id": 16851735255,
+      "sha256": "2b7399cebf64ed608f6b662b261170529f305a822e1db5c25214117a541fa7e3",
+      "manifest_entries": 20,
+      "manifest_sha256": "346ff6ad46b197fb39b241d817fff14ada60e29d87ed7568209fb6e5342d57fc",
+      "archive_git_blob": "bfd3aa46502fb29b4bc31fa33238048beb704458"
+    },
+    {
+      "name": "p0068-5-a1",
+      "id": 16851530149,
+      "sha256": "11cbaa2087b0d909c1309fc64d07dc376bca6699bd2b648d292e9581fc6b2a9a",
+      "manifest_entries": 20,
+      "manifest_sha256": "f0da4a79ac686d5f8002b4e05ea3882a87f00eece4375ea83c7a1874f390f78b",
+      "archive_git_blob": "cb55379e3524684098127c10a5ba05f726f093b9"
+    },
+    {
+      "name": "p0068-6-a1",
+      "id": 16849609911,
+      "sha256": "b7cb80cf73b3e5e49219a5549eb7053ad4b41dd1dcfbc60c287931bc1761989b",
+      "manifest_entries": 20,
+      "manifest_sha256": "b81412fffcfac081f40cefcb023faf4d9fdb8e0ae0fd9ea40221bf5982748185",
+      "archive_git_blob": "cf5e0fb62de7c1768445a334d21b3c9f5a38322c"
+    },
+    {
+      "name": "p0068-7-a1",
+      "id": 16849754601,
+      "sha256": "9cb42147c60863184b41363a63fdfcd8a6e1e99f30a19a07db400b1ad5416386",
+      "manifest_entries": 20,
+      "manifest_sha256": "0d29b6c03c81851353f3b5e928609ddd2dd13aef95e3546adbf91448f457350a",
+      "archive_git_blob": "6aa34bdce21361472d31a1937f7cdd42d88802f3"
+    }
+  ],
+  "overhead": {
+    "aggregate_wall_ratio": 0.982886877189453,
+    "median_case_wall_ratio": 0.9902256370617083,
+    "aggregate_cpu_ratio": 0.9829571465145089,
+    "median_case_cpu_ratio": 0.990227733969236,
+    "shard_wall_ratios": [
+      0.9830615727533859,
+      0.9842716031939972,
+      0.9392763922705367,
+      1.0023502628532057,
+      0.9893554835204651,
+      0.9892261295322585,
+      0.9822333579370623,
+      1.0075177311162924
+    ],
+    "fixed_cases_per_shard": [
+      130,
+      123,
+      124,
+      134,
+      125,
+      129,
+      125,
+      132
+    ],
+    "full_positions_per_shard": [
+      170,
+      169,
+      169,
+      169,
+      169,
+      169,
+      169,
+      169
+    ]
+  },
+  "latency": {
+    "native": {
+      "calls": 1353,
+      "p50_ms": 1209.929823,
+      "p95_ms": 1700.004177,
+      "max_ms": 1700.038676,
+      "cpu_p50_ms": 1209.910179,
+      "over_2000_ms": 0
+    },
+    "symbol": {
+      "calls": 1353,
+      "p50_ms": 1186.534888,
+      "p95_ms": 1700.003998,
+      "max_ms": 1700.09005,
+      "cpu_p50_ms": 1186.455447,
+      "over_2000_ms": 0
+    }
+  },
+  "perf": {
+    "hosted_probe_blocked_shards": 8,
+    "hosted_preflight_blocked": true,
+    "hosted_perf_event_paranoid": 4,
+    "local_perf_executable": null,
+    "local_perf_event_paranoid": 2,
+    "local_perf_event_open": "AVAILABLE_SYSCALL_ONLY",
+    "samples_collected": 0,
+    "raw_sampling_evidence": false
+  },
+  "disposition": {
+    "exact_head_ci": "PASS",
+    "preflight": "PASS",
+    "native_symbol_calibration": "PASS",
+    "sampler_calibration": "BLOCKED",
+    "full_calibration": "PENDING_SAMPLER",
+    "attribution": "NOT_ESTABLISHED",
+    "remediation": "NO_SUPPORTED_PATCH",
+    "strength": "NOT_RETESTED",
+    "promotion": "PROHIBITED",
+    "physical_uat": "PENDING",
+    "next": "P006.8c — actual same-host operator profiling"
+  }
+}

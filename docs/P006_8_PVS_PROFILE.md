@@ -1,6 +1,6 @@
 # P006.8a — Exclusive PVS / Quiescence cost attribution
 
-Status: **PREFLIGHT_CI_PASS / HOSTED_PERF_BLOCKED / FULL_CALIBRATION_AND_OPERATOR_SOURCE_IMPLEMENTED / EXECUTION_PENDING / NO_ENGINE_PATCH**.
+Status: **EXACT_HEAD_CI_PASS / NATIVE_SYMBOL_CALIBRATION_PASS / HOSTED_PERF_BLOCKED / OPERATOR_PROFILE_PENDING / NO_SUPPORTED_PATCH**.
 
 P006.7 measured 1.00508x aggregate fixed-work speedup, below the 1.03x gate, despite isolated query improvements. Stop speculative hot-path patches. This phase measures exclusive CPU cost before choosing another optimization. It is not a P006.7 retry, strength tournament or promotion.
 
@@ -32,3 +32,24 @@ Run 49443357544 attempt 1, P006.7 evidence-only head a531119b5b1faad1a797295b1f4
 The full native-symbol CI now has eight shards, three repeats on all 1022 eligible cases and one full turn per arm on all 1353 cases. It records raw engine wall/process-CPU and monotonic windows; verifies the eight exact archived P006.7 old-tuple blobs without carrying its code; pins production files, same release flags and one CPU affinity per pair. The separate summary job downloads original ZIPs, checks advertised SHA-256, independently replays the corpus/oracle and exact archived tuple equality, and recomputes overhead from raw rows. No cherry-picked reruns. Median overhead is the median of per-position three-repeat total ratios; aggregate and per-shard gates use engine wall time, with process CPU ratios separately reported. This is the native-vs-symbol calibration stage only, not sampler acceptance.
 
 For a 64-bit Linux host that already permits unprivileged perf (no sudo/sysctl/setcap): checkout the exact candidate commit and run `bash tools/p0068-operator.sh EXPECTED_HEAD /absolute/new/evidence-directory`. The operator reruns native-symbol calibration on that same host, then pairs the same symbol binary with sampling off/on at 499 and 199 Hz, separately for fixed and full turns. Whole-worker perf recordings are kept; only samples inside the measured engine monotonic windows enter denominators, excluding setup outside calls and post-search oracle. Raw perf.data, symbolized stack text, binaries, manifest, clocks and host metadata retained. Unresolved leaf/context and tactical/setup stage ambiguity are reported, never filled from inclusive time; unresolved stages cannot support a target. Attribution uses count and period-weight gates, both frequencies separately; candidate selection uses a stated conservative 25% hypothetical bucket cost reduction (not a measured gain) and the smaller all-sample share across frequencies. Parser and operator path require real perf evidence before acceptance; unsupported stack formatting, missing raw frequency metadata, lost samples or denied permissions fail closed. The independent operator verifier re-symbolizes original perf.data and checks the stack digest on the recording host. Tactical samples are reported as a combined proof-search phase unless the context is resolved; ambiguous setup/stage samples remain unresolved. Full-turn decisions can vary under deadline; no engine change or promotion.
+
+
+## P006.8b — Final native/symbol disposition (tested 3e728ccf4821164342ca7f84e5ac759e53e0839c)
+
+Attempt 1 only. [Final evidence](evidence/P006.8b-final-3e728cc.md); [digests, independent audit and measurements](evidence/p0068-3e728cc/independent.json). All 12 jobs across 49478266155, 49478266065 and 49478266181 completed successfully. The independent audit rehashed 10 original ZIPs, verified 173 manifest entries and 16 recorded binary files, reconstituted all 72 lost games with a separate 5-window bitboard oracle and checked all 6132 fixed-work tuple rows against eight pinned archived blobs, plus 2706 full turns. Native/symbol fixed-work overhead gates PASS (aggregate 0.982886877, median 0.990225637, worst shard 1.007517731). Zero avoidable bounded losses, illegal/missed mandatory moves or wall times >2s. Full calibration remains PENDING_SAMPLER, not PASS. GitHub hosted cpu-clock permission blocked in preflight and all eight shards. The audit environment lacks a perf executable (an unprivileged x86_64 cpu-clock perf_event_open probe succeeded, but this is not a sampled recording). No permission changes; no sampler runs or attribution invented.
+
+## P006.8c — operator handoff
+
+On a separate 64-bit Linux host with pre-existing unprivileged perf capability, a working perf executable, Rust and Python, checkout **3e728ccf4821164342ca7f84e5ac759e53e0839c**. Do not use a documentation-only commit as the tested SHA. First check `command -v perf` and run the actual protocol probe below as the normal operator user. If the probe fails, retain its output as BLOCKED; do not run sudo or modify perf_event_paranoid, capabilities or host security. Only if it succeeds, run the existing harness on the same host, with a fresh output directory outside the repo:
+
+```bash
+git fetch origin candidate/p0068-pvs-profile
+git checkout --detach 3e728ccf4821164342ca7f84e5ac759e53e0839c
+command -v perf
+probe="$(mktemp -d)"
+perf record -e cpu-clock -F 499 --call-graph fp --clockid mono -o "$probe/probe.perf.data" -- python3 -c 'sum(range(20000000))' > "$probe/probe.log" 2>&1
+# Only proceed on exit code 0; preserve the probe log.
+bash tools/p0068-operator.sh 3e728ccf4821164342ca7f84e5ac759e53e0839c "$HOME/p0068-operator-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+The harness independently repeats native/symbol on the operator host; do not combine hosted CI measurements with operator sample arms. Keep all output, including failures, complete shard manifests, binaries and raw perf.data. No promotion until sampler overhead and attribution gates pass, both frequencies separately; if parser or stage resolution is inadequate, record NOT_ESTABLISHED. No supported engine patch at this checkpoint.
