@@ -1,6 +1,6 @@
 # P006.8a — Exclusive PVS / Quiescence cost attribution
 
-Status: **PROTOCOL_PREREGISTERED / PROFILER_IMPLEMENTATION_PENDING / NO_ENGINE_PATCH**.
+Status: **PROTOCOL_PREREGISTERED / DRIVER_PREFLIGHT_SOURCE_IMPLEMENTED / CI_PENDING / NO_ENGINE_PATCH**.
 
 P006.7 measured 1.00508x aggregate fixed-work speedup, below the 1.03x gate, despite isolated query improvements. Stop speculative hot-path patches. This phase measures exclusive CPU cost before choosing another optimization. It is not a P006.7 retry, strength tournament or promotion.
 
@@ -20,3 +20,7 @@ P006.7 measured 1.00508x aggregate fixed-work speedup, below the 1.03x gate, des
 Only propose a separate remediation branch when calibrated full-turn evidence identifies a hot bucket with >=10% of attributable PVS/qsearch samples overall, top-three in >=6/8 shards and supported by both frequencies. Also show its share of all samples, and an Amdahl-based conservative potential >=1.03x end-to-end gain; CPU sample shares are estimates, not exact causal wall time. If no bucket qualifies, report no supported patch.
 
 For a later candidate, keep independent tactical and exact fixed-work score/move/node/qnode gates, all 1353 paired positions, 1.03x aggregate / >=1.0 median / >=6/8 faster / no shard >5% slower, locked Windows/Linux CI and independent artifact hashes. Do not weaken thresholds, rerun strength selectively or promote. Physical UAT, strength and release gates remain pending. No master merge or release. Profiler code, calibration and execution remain pending until real evidence.
+
+## Staged implementation preflight (not an acceptance gate)
+
+`examples/p0068_profile.rs` reconstructs the frozen corpus and independent direct-window oracle, lists eligibility and accepts fixed/full requests over a persistent stdin/stdout worker. Native and symbol builds use the same release optimization flags. `tools/p0068-preflight.py` checks eight deterministic first-eligible cases (one per shard), three paired fixed-work repeats each and one full call per arm per case. `.github/workflows/p0068-preflight.yml` verifies production blobs, runs regression/driver tests and records an unprivileged perf availability probe, binary hashes, environment and evidence manifest. A blocked probe is explicitly recorded, not remedied by changing host permissions. This limited smoke only checks the driver path; it does not satisfy the preregistered coverage, archived tuple cross-check, full overhead or attribution gates. Full profiling and operator harness remain pending. No source engine change.

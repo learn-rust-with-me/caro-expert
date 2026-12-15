@@ -1,0 +1,75 @@
+name: P006.8 baseline profiler preflight
+on:
+  push:
+    branches: [candidate/p0068-pvs-profile]
+    paths:
+      - 'examples/p0068_profile.rs'
+      - 'tools/p0068-preflight.py'
+      - '.github/workflows/p0068-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/candidate/p0068-pvs-profile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Freeze production inputs and environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/head.txt
+          test "$(cat evidence/head.txt)" = "$GITHUB_SHA"
+          printf '%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/run.txt
+          test "$(git hash-object src/engine.rs)" = 9232adb759e11f45cf7f14b9d8b30aeae04d7b05
+          test "$(git hash-object src/board.rs)" = 0ae2d67fd24059df387801155d4df5136fa69e2d
+          test "$(git hash-object Cargo.lock)" = f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8
+          test "$(git hash-object Cargo.toml)" = cd0ef076810998195c2aade6ad77c8f2f268ae0f
+          python3 tools/verify-p0066.py --check-corpus
+          rustc -Vv > evidence/toolchain.txt
+          uname -a > evidence/kernel.txt
+          lscpu > evidence/cpu.txt
+          taskset -pc $$ > evidence/affinity.txt
+      - name: Probe perf availability without changing host permissions
+        shell: bash
+        run: |
+          set -u
+          if command -v perf >/dev/null; then
+            perf version > evidence/perf-version.txt 2>&1
+            if perf record -e cpu-clock -F 499 --call-graph fp -o /tmp/p0068-probe.data -- python3 -c 'sum(range(20000000))' > evidence/perf-probe.txt 2>&1; then
+              printf 'AVAILABLE_PROBE_ONLY\n' > evidence/perf-status.txt
+            else
+              printf 'BLOCKED\n' > evidence/perf-status.txt
+            fi
+          else
+            printf 'perf executable not installed\n' > evidence/perf-probe.txt
+            printf 'BLOCKED\n' > evidence/perf-status.txt
+          fi
+          cat evidence/perf-status.txt evidence/perf-probe.txt
+      - name: Compile and validate diagnostic driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --edition=2024 --test -C opt-level=2 examples/p0068_profile.rs -o /tmp/p0068-tests
+          /tmp/p0068-tests --test-threads=1 | tee evidence/tests.txt
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 examples/p0068_profile.rs -o /tmp/p0068-native
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 -C debuginfo=2 -C force-frame-pointers=yes examples/p0068_profile.rs -o /tmp/p0068-symbol
+          sha256sum /tmp/p0068-native /tmp/p0068-symbol > evidence/binaries.sha256
+      - name: Paired driver smoke (not calibration)
+        run: python3 tools/p0068-preflight.py /tmp/p0068-native /tmp/p0068-symbol evidence
+      - name: Manifest
+        if: always()
+        shell: bash
+        run: |
+          cd evidence
+          find . -maxdepth 1 -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0068-preflight-a${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
