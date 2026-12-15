@@ -51,6 +51,14 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **Active checkpoint: P006.6b — EXACT_HEAD_CI_PASS / LOSS_DIAGNOSTIC_PASS / NO_REPRODUCIBLE_BOUNDED_TACTICAL_DEFECT / P006.7_PVS_HOT_PATH_EXPERIMENT_NEXT.** Exact f4d55aa: 14/14 CI jobs, 348 test executions per OS, 38/38 dedicated regression, 1353 loss decisions and 2706/2706 traced replays, 9/9 ZIP hashes, 33230/33230 root probes, zero avoidable bounded losses, zero missed short opportunities, zero >2s. PVS 96.193% wall, qnodes 90.081% of strategic nodes; 1528 long claims unverified. [Final evidence](docs/evidence/P006.6b-final-f4d55aa.md). P006.7 controlled capped distinct-winning-hole query experiment; no strength retest or production promotion. No merge or release.
 
+### P006.7b — Final performance disposition
+
+**EXECUTION_PASS / PERFORMANCE_NOT_ESTABLISHED / NO_PROMOTION.** Exact bfe556cc54385dece4c6b2fcf27286b420c4c1ca: 1353 historical positions, 2706 full-turn calls, 3066/3066 identical fixed-work tuples, 9/9 original artifact ZIP hashes and manifests independently verified. Aggregate 1.0050776x < registered 1.03x; summary job intentionally failed performance assertion only. Preserve the rejected experiment at [independent final audit](https://github.com/learn-rust-with-me/caro-expert/blob/a531119b5b1faad1a797295b1f4422afbdbbe19b/docs/evidence/p0067-bfe556c/INDEPENDENT_REVIEW.md). Do not cherry-pick its engine patch.
+
+### P006.8a — Exclusive PVS / Quiescence cost attribution
+
+**Current active checkpoint: PROTOCOL_PREREGISTERED / PROFILER_IMPLEMENTATION_PENDING / NO_ENGINE_PATCH.** Branch `candidate/p0068-pvs-profile`, parent `a722e481a9ebca5658d616e54b5a68cf6a8db4da`. Production engine frozen at blob `9232adb759e11f45cf7f14b9d8b30aeae04d7b05`; board and Cargo.lock unchanged. [Profiling protocol and calibration/attribution gates](docs/P006_8_PVS_PROFILE.md). Implement diagnostic-only driver, verify fixed-work tuples and profiler overhead, then measure exclusive CPU sample cost across all eight shards before selecting a remediation. Perf availability and attribution remain unverified. No P006.7 retry, no strength retest, no physical UAT, merge or release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
 **Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
