@@ -7,6 +7,8 @@ on:
       - 'src/ui_board.rs'
       - 'src/arena_theme.rs'
       - 'tools/p011-visual.py'
+      - 'tools/p011_grid.py'
+      - 'tools/test-p011-grid.py'
       - 'tools/verify-p011-visual.py'
       - '.github/workflows/p011-visual.yml'
   workflow_dispatch:
@@ -44,6 +46,15 @@ jobs:
               getattr(x11, name)
               print("Loaded", name)
           PY
+      - name: Regression and exact failed-screenshot replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p011-evidence
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16868065738/zip" > "$RUNNER_TEMP/p011-detector-failure.zip"
+          /usr/bin/python3 tools/test-p011-grid.py --replay "$RUNNER_TEMP/p011-detector-failure.zip" | tee p011-evidence/grid-detector-regression.txt
       - name: Pin source and build candidate
         shell: bash
         run: |

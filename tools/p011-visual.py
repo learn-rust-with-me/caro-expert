@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 from Xlib import X, display
 from Xlib.ext import xtest
+from p011_grid import grid_box
 
 BASELINE_SHA = "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a"
 PALETTES = {"baseline": {"grid": (23,35,52), "x": (101,193,255), "o": (255,178,108)},
@@ -41,15 +42,6 @@ def pixels(win, box=None):
     image=win.get_image(x,y,w,h,X.ZPixmap,0xffffffff)
     require(image.depth==24 and len(image.data)==w*h*4,"unexpected X11 pixel format")
     return np.asarray(Image.frombytes("RGB",(w,h),image.data,"raw","BGRX"))
-
-def grid_box(img, color):
-    mask=np.all(img[:,:int(img.shape[1]*0.8)]==color,axis=2)
-    ys,xs=np.where(mask)
-    if len(xs)<2000: return None
-    left,right=int(xs.min()),int(xs.max()); top,bottom=int(ys.min()),int(ys.max())
-    w,h=right-left+1,bottom-top+1
-    if min(w,h)<180 or abs(w-h)>4 or len(xs)<w*h*0.7: return None
-    return (left-1,top-1,(w+h)/2+2)
 
 def center(grid, row, col):
     x,y,span=grid; c=span/15
