@@ -11,6 +11,7 @@ import struct
 import subprocess
 import tarfile
 import tempfile
+import tomllib
 import zipfile
 
 APP = "dfc26332c9934bc8fd761e3bb1a03fd6e092e85a"
@@ -35,6 +36,11 @@ def file_sha(path):
 
 def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
+
+def git_blob(ref, path, root=Path(".")):
+    # Use the repository object bytes, independent of the review host's checkout
+    # settings. Never normalize a producer's claimed checksum to make it pass.
+    return subprocess.check_output(["git", "-C", str(root), "cat-file", "blob", f"{ref}:{path}"])
 
 def pins(ref):
     result = {}
@@ -133,7 +139,11 @@ def verify(directory, platform, head, run, attempt):
     require(meta["run"] == run and meta["attempt"] == attempt, "wrong CI run/attempt")
     require(meta["platform"] == platform and meta["target"] == target and meta["version"] == "0.2.0", "wrong target/version")
     require(meta["package"] == "caro-iced" and meta["source_pins"] == pins(APP) == pins(head), "accepted app tree mismatch")
-    require(meta["lock_sha256"] == file_sha(Path("Cargo.lock")), "lock SHA-256 mismatch")
+    canonical = {path: sha(git_blob(head, path)) for path in meta["source_pins"]}
+    require(meta.get("checkout_bytes_verified") is True and meta.get("source_sha256") == canonical,
+            "producer raw source digest mismatch")
+    lock_bytes = git_blob(head, "Cargo.lock")
+    require(meta["lock_sha256"] == canonical["Cargo.lock"] == sha(lock_bytes), "lock SHA-256 mismatch")
     require(meta["engine"] == {"budget_ms":1700,"max_depth":12,"default_workers":1}, "engine config mismatch")
     require(meta["runtime_uat"] == "NOT_RUN" and meta["distribution"] == "INTERNAL_CANDIDATE_ONLY"
             and meta["license_clearance"] == "NOT_ESTABLISHED", "invalid acceptance claim")
@@ -142,7 +152,18 @@ def verify(directory, platform, head, run, attempt):
     require(inventory["schema"] == 1 and inventory["target"] == target and inventory["status"] == "METADATA_ONLY_NOT_LICENSE_CLEARANCE", "license metadata contract")
     require(isinstance(inventory["packages"], list) and len(inventory["packages"]) > 1
             and any(p["name"] == "caro-iced" and p["version"] == "0.2.0" for p in inventory["packages"]), "dependency inventory")
-    require(contents["QUICKSTART.md"] == Path("docs/P008_PACKAGE_QUICKSTART.md").read_bytes(), "quickstart source mismatch")
+    # Inventory is resolved metadata (not a binary linkage SBOM). Independently
+    # require each recorded package identity to exist in the exact frozen lock.
+    lock = tomllib.loads(lock_bytes.decode("utf-8"))
+    locked = {(p["name"], p["version"], p.get("source")) for p in lock["package"]}
+    recorded = set()
+    for p in inventory["packages"]:
+        identity = (p["name"], p["version"], p["source"])
+        require(identity in locked and identity not in recorded, "unlocked/duplicate dependency identity")
+        require((p["license"] is None or isinstance(p["license"], str))
+                and isinstance(p["license_file_declared"], bool), "dependency metadata schema")
+        recorded.add(identity)
+    require(contents["QUICKSTART.md"] == git_blob(head, "docs/P008_PACKAGE_QUICKSTART.md"), "quickstart source mismatch")
     require(b"NOT_RUN" in contents["RUNTIME.txt"], "runtime claim missing")
     if platform == "linux-x64":
         require(b"ldd:\n" in contents["RUNTIME.txt"] and b"not found" not in contents["RUNTIME.txt"], "missing loader evidence")
@@ -163,6 +184,7 @@ def verify(directory, platform, head, run, attempt):
     return {"platform":platform,"head":head,"run":run,"attempt":attempt,"archive":name,
             "archive_sha256":digest,"archive_size":archive.stat().st_size,"binary":meta["binary"],
             "architecture":architecture,"manifest_entries":len(found),"dependency_records":len(inventory["packages"]),
+            "lock_sha256":canonical["Cargo.lock"],"source_sha256":canonical,"dependency_lock_membership":"PASS",
             "root_license_present":inventory["root_license_present"],"rustc":meta["rustc"],
             "static_package_verification":"PASS","runtime_uat":"NOT_RUN","license_clearance":"NOT_ESTABLISHED"}
 

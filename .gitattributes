@@ -1,0 +1,5 @@
+# Exact frozen application/lock/packaging quickstart bytes on all runner OSes.
+Cargo.lock text eol=lf
+Cargo.toml text eol=lf
+src/** text eol=lf
+docs/P008_PACKAGE_QUICKSTART.md text eol=lf

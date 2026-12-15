@@ -1,6 +1,6 @@
 # P008 — Windows/Linux packaging and independent verification
 
-Status: P008_PACKAGE_IMPLEMENTED / PACKAGE_CI_PENDING / RUNTIME_UAT_PENDING.
+Status: P008_FIRST_ATTEMPT_INDEPENDENT_FAIL / EOL_FIX_CI_PENDING / RUNTIME_UAT_PENDING.
 
 ## Frozen acceptance and scope
 
@@ -23,3 +23,7 @@ Workflow .github/workflows/p008-packaging.yml triggers only on packaging candida
 ## P008.2
 
 Inspect both workflows and all job logs; download exact original artifact ZIPs (two native packages and independent summary), rehash independently and check actual member manifests/binary formats and pinned app source. Fix only evidenced packaging defects; retain failed attempts. Record final technical acceptance only if all package gates pass. Then P009 operator runtime acceptance and distribution/license decision; no automatic release.
+
+## P008.2 first attempt and targeted remediation
+
+Exact source 0b1c6bb2c98f10d7256bc5f917f7152f2d975380; ordinary CI 49494400775 attempt 1 passed 2/2 jobs, 392 tests per OS. Packaging run 49494400889 attempt 1 passed both native package jobs and seven verifier negative regression tests per OS, but independent cross-platform review failed at lock SHA-256 mismatch. [First-attempt evidence](evidence/P008.2-first-attempt-0b1c6bb.md). Both original archives remain immutable. Independently calculated committed LF lock SHA-256 0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0, exact CRLF transformation c12651f01437a3557f45a3b2f882eee710f2ed2f0252c0715d867d533992ad87; these match Linux and Windows recorded raw lock digests respectively. QUICKSTART likewise differs exactly by its 29 line endings. Git tree pins were identical but Git checkout transformed the bytes. Do not weaken the hash gate or retrofit old metadata. Added explicit eol=lf attributes for the pinned app, lock, and quickstart; producer compares every frozen application file and quickstart to raw Git blob bytes before building, rechecks app source after build and metadata, embeds per-file SHA-256 and exact lock digest. Independent verifier compares raw Git objects and checks dependency identities against frozen lock, not review-host checkout bytes. Added actual Git regression for autocrlf and rejection of a modified CRLF working file. Require complete new exact-head CI and both new packages plus independent review. No cherry-picking attempt 1 artifacts. Runtime and distribution/license clearance remain pending. P009 only after full package technical acceptance.

@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
+      - '.gitattributes'
       - 'tools/p008-*.py'
       - 'tools/verify-p008.py'
       - 'tools/test-p008.py'

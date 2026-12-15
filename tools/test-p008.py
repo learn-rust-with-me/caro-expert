@@ -2,6 +2,8 @@
 """Verifier-only regression fixtures, never package/runtime evidence."""
 import importlib.util
 import io
+import hashlib
+import subprocess
 from pathlib import Path
 import struct
 import tarfile
@@ -13,6 +15,10 @@ import zipfile
 spec = importlib.util.spec_from_file_location("v", Path(__file__).with_name("verify-p008.py"))
 v = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
+
+producer_spec = importlib.util.spec_from_file_location("producer", Path(__file__).with_name("p008-package.py"))
+producer = importlib.util.module_from_spec(producer_spec)
+producer_spec.loader.exec_module(producer)
 
 class ArchiveTests(unittest.TestCase):
     def test_traversal_and_duplicate_zip(self):
@@ -67,6 +73,34 @@ class ArchiveTests(unittest.TestCase):
             (root/(name+".sha256")).write_text("0"*64+"  "+name+"\n",encoding="ascii")
             with self.assertRaisesRegex(ValueError,"digest"):
                 v.verify(root,"linux-x64","a"*40,"1",1)
+    def test_raw_git_bytes_not_checkout_line_endings(self):
+        # Actual Git fixture, no global config or real Cargo.lock change.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(root), *args])
+            git("init", "-q")
+            git("config", "core.autocrlf", "true")
+            attrs = root / ".gitattributes"
+            attrs.write_bytes(b"Cargo.lock text eol=lf\n")
+            path = root / "Cargo.lock"
+            raw = b"version = 4\n\n[[package]]\nname = \"fixture\"\n"
+            path.write_bytes(raw)
+            git("add", ".gitattributes", "Cargo.lock")
+            tree = git("write-tree").decode().strip()
+            path.unlink()
+            git("checkout-index", "--", "Cargo.lock")
+            self.assertEqual(path.read_bytes(), raw)
+            expected = hashlib.sha256(raw).hexdigest()
+            self.assertEqual(producer.checkout_digests(tree, ["Cargo.lock"], root), {"Cargo.lock":expected})
+            self.assertEqual(v.git_blob(tree, "Cargo.lock", root), raw)
+            # A CRLF working file must NOT be silently accepted by producer.
+            path.write_bytes(raw.replace(b"\n", b"\r\n"))
+            self.assertEqual(v.git_blob(tree, "Cargo.lock", root), raw)
+            self.assertNotEqual(v.file_sha(path), expected)
+            with self.assertRaisesRegex(RuntimeError, "checkout bytes differ"):
+                producer.checkout_digests(tree, ["Cargo.lock"], root)
+
     def test_wrong_architecture_rejected(self):
         elf=bytearray(64)
         elf[:7]=b"\x7fELF\x02\x01\x01"

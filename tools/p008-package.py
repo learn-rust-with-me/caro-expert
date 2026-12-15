@@ -37,6 +37,19 @@ def source_pins(ref):
     lines = command("git", "ls-tree", "-r", ref, "--", "src", "Cargo.toml", "Cargo.lock").splitlines()
     return {line.split("\t", 1)[1]: line.split("\t", 1)[0].split()[2] for line in lines}
 
+def git_blob(ref, path, root=Path(".")):
+    return subprocess.check_output(["git", "-C", str(root), "cat-file", "blob", f"{ref}:{path}"])
+
+def checkout_digests(ref, paths, root=Path(".")):
+    result = {}
+    for path in sorted(paths):
+        data = git_blob(ref, path, root)
+        local = root / path
+        need(local.is_file() and not local.is_symlink() and local.read_bytes() == data,
+             f"checkout bytes differ from pinned Git blob: {path}")
+        result[path] = digest(data)
+    return result
+
 def archive(path, contents, exe):
     if path.suffix == ".zip":
         with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
@@ -74,6 +87,12 @@ def main():
     subprocess.run(["git", "diff", "--exit-code", "HEAD", "--"], check=True)
     pins = source_pins(a.head)
     need(pins == source_pins(APP), "accepted application source or dependencies changed")
+    # git diff can hide EOL conversion. Require the exact raw Git blob bytes
+    # before compiling, not merely the same index/normalized Git object ID.
+    source_sha256 = checkout_digests(a.head, pins)
+    quickstart_path = "docs/P008_PACKAGE_QUICKSTART.md"
+    quickstart = git_blob(a.head, quickstart_path)
+    need(Path(quickstart_path).read_bytes() == quickstart, "quickstart checkout bytes mismatch")
     need(a.attempt > 0 and a.run.isdigit(), "invalid CI identity")
     package = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]
     need(package["name"] == "caro-iced", "unexpected package")
@@ -98,6 +117,7 @@ def main():
                 "license": dep["license"], "license_file_declared": bool(dep["license_file"]),
             })
     packages.sort(key=lambda x: (x["name"], x["version"], x["source"] or ""))
+    need(checkout_digests(a.head, pins) == source_sha256, "source changed during build/metadata")
     inventory = {"schema": 1, "target": target, "status": "METADATA_ONLY_NOT_LICENSE_CLEARANCE",
                  "root_license_present": Path("LICENSE").is_file() or Path("LICENSE.md").is_file(),
                  "packages": packages}
@@ -115,14 +135,15 @@ def main():
         "version": version, "platform": a.platform, "target": target, "head": a.head,
         "accepted_app_head": APP, "source_pins": pins, "run": a.run, "attempt": a.attempt,
         "rustc": rustc, "cargo": command("cargo", "-V"), "host": platform.platform(),
-        "lock_sha256": digest(Path("Cargo.lock").read_bytes()),
+        "lock_sha256": source_sha256["Cargo.lock"],
+        "source_sha256": source_sha256, "checkout_bytes_verified": True,
         "binary": {"name": exe, "size": len(blob), "sha256": digest(blob)},
         "engine": {"budget_ms": 1700, "max_depth": 12, "default_workers": 1},
         "runtime_uat": "NOT_RUN", "license_clearance": "NOT_ESTABLISHED",
     }
     contents = {
         exe: blob,
-        "QUICKSTART.md": Path("docs/P008_PACKAGE_QUICKSTART.md").read_bytes(),
+        "QUICKSTART.md": quickstart,
         "BUILD.json": write_json(build),
         "DEPENDENCIES.json": write_json(inventory),
         "RUNTIME.txt": runtime.encode("utf-8"),
