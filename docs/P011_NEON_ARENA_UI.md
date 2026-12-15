@@ -1,6 +1,6 @@
 # Neon Arena UI — candidate P011.1
 
-Status: IMPLEMENTED / CI_PENDING / DESKTOP_VISUAL_UAT_NOT_RUN.
+Status: P011.1_TECHNICAL_CI_PASS / P011.2_X11_EVIDENCE_CI_PENDING / DESKTOP_VISUAL_UAT_NOT_RUN.
 
 The user supplied a dark neon CARO / AI ARENA screenshot on 2026-12-15. This candidate implements its visual direction in native Rust/Iced 0.14, not a screenshot or web wrapper. Isolated branch from P010 head `73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9`; the P010 distribution/security baseline and original packages remain frozen and must not be replaced by this candidate.
 
@@ -18,3 +18,7 @@ The user supplied a dark neon CARO / AI ARENA screenshot on 2026-12-15. This can
 3. Original P008 package technical acceptance remains bound to its original bytes. New packaging, runtime acceptance, signing or redistribution require separate authorization and evidence. No merge or release.
 
 The reference's sample count and skipped row label are not copied; the visible state is driven by Game. The sample threat/evaluation box is represented by real move history rather than a new engine capability.
+
+## P011.2 — Visual fidelity & performance acceptance
+
+[Preflight evidence](evidence/P011.2-preflight-e788730.md). Dedicated native Xvfb workflow observes actual app framebuffer on Linux, pairs original accepted baseline and candidate at the same size, records 30 first-move proxy samples each and 20 actual screenshots. New technical review target is explicitly not physical frame/display latency. Review exact-head ordinary CI plus visual workflow, download/hash and independently verify evidence with tools/verify-p011-visual.py; visually inspect the three window sizes and real played boards before accepting fidelity. Physical Windows/Linux desktop DPI, active-frame p95 <=33 ms, physical click-to-visible p95 <=50 ms and full gameplay/provider observations remain NOT_RUN. Do not overwrite P010 frozen source/packages or merge/release.

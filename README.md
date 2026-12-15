@@ -1,6 +1,8 @@
 ## P011.1 — Neon Arena UI candidate (isolated)
 
-**UI implementation candidate; CI and visual desktop UAT pending.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+**P011.1_TECHNICAL_CI_PASS; P011.2 native X11 evidence CI pending; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+
+P011.2: [preflight evidence](docs/evidence/P011.2-preflight-e788730.md). Added real X11 framebuffer screenshot/latency evidence on Linux with exact original accepted baseline, paired 30 positions per variant, three resize sizes, actual hover/move/reset and independent evidence verifier. No physical UAT, FPS or candidate visual acceptance until actual evidence is reviewed.
 
 # Caro Iced v0.2.0 — Đấu AI
 
