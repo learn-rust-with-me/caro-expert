@@ -1,3 +1,7 @@
+## P011.1 — Neon Arena UI candidate (isolated)
+
+**UI implementation candidate; CI and visual desktop UAT pending.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+
 # Caro Iced v0.2.0 — Đấu AI
 
 Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Bản P000 đã qua CI build/test Windows/Linux; kiểm thử desktop thực tế vẫn chưa thực hiện.

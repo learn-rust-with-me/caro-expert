@@ -1,4 +1,4 @@
-use crate::{Message, board::{Board, N, AREA, Side}};
+use crate::{arena_theme as a, Message, board::{Board, N, AREA, Side}};
 use iced::{Color, Point, Rectangle, Renderer, Size, Theme, Pixels, mouse};
 use iced::widget::canvas::{self, Path, Stroke, Frame, Geometry, Action, Event};
 use std::cell::{Cell, RefCell};
@@ -42,8 +42,10 @@ impl BoardView<'_> {
 struct Grid { x:f32,y:f32,cell:f32 }
 impl Grid {
     fn new(b:Rectangle)->Self {
-        let side=(b.width.min(b.height)-44.0).max(1.0);
-        Self{x:(b.width-side)/2.0,y:(b.height-side)/2.0,cell:side/N as f32}
+        let label_margin=28.0;
+        let edge_margin=8.0;
+        let side=(b.width.min(b.height)-label_margin-edge_margin).max(1.0);
+        Self{x:(b.width-side+label_margin-edge_margin)/2.0,y:(b.height-side+label_margin-edge_margin)/2.0,cell:side/N as f32}
     }
     fn origin(self,p:usize)->Point {Point::new(self.x+(p%N) as f32*self.cell,self.y+(p/N) as f32*self.cell)}
     fn center(self,p:usize)->Point {let o=self.origin(p);Point::new(o.x+self.cell/2.0,o.y+self.cell/2.0)}
@@ -52,17 +54,22 @@ impl Grid {
         if x>=0.0 && y>=0.0 && x<N as f32 && y<N as f32{Some(y.floor() as usize*N+x.floor() as usize)}else{None}
     }
 }
-fn rgb(r:u8,g:u8,b:u8)->Color{Color::from_rgb8(r,g,b)}
-fn line(frame:&mut Frame,a:Point,b:Point,color:Color,width:f32){frame.stroke(&Path::line(a,b),Stroke::default().with_color(color).with_width(width));}
-fn mark(frame:&mut Frame,center:Point,cell:f32,side:Side,color:Color){
-    let r=cell*0.27;let w=(cell*0.09).clamp(1.5,4.0);
-    let stroke=Stroke::default().with_color(color).with_width(w).with_line_cap(canvas::LineCap::Round);
-    match side {
-        Side::X=>{
-            frame.stroke(&Path::line(Point::new(center.x-r,center.y-r),Point::new(center.x+r,center.y+r)),stroke.clone());
-            frame.stroke(&Path::line(Point::new(center.x-r,center.y+r),Point::new(center.x+r,center.y-r)),stroke);
-        },
-        Side::O=>frame.stroke(&Path::circle(center,r),stroke),
+fn line(frame:&mut Frame,a:Point,b:Point,color:Color,width:f32){
+    frame.stroke(&Path::line(a,b),Stroke::default().with_color(color).with_width(width));
+}
+fn mark(frame:&mut Frame,center:Point,cell:f32,side:Side,color:Color) {
+    let r=cell*0.245;let w=(cell*0.083).clamp(1.4,4.6);
+    // Bounded, cached neon halos rather than per-frame blur or animation.
+    let paths=match side {
+        Side::X=>vec![
+            Path::line(Point::new(center.x-r,center.y-r),Point::new(center.x+r,center.y+r)),
+            Path::line(Point::new(center.x-r,center.y+r),Point::new(center.x+r,center.y-r)),
+        ],
+        Side::O=>vec![Path::circle(center,r)],
+    };
+    for (width,ink) in [(w+cell*0.16,a::alpha(color,0.07)),(w+cell*0.075,a::alpha(color,0.24)),(w,color)] {
+        let stroke=Stroke::default().with_color(ink).with_width(width).with_line_cap(canvas::LineCap::Round);
+        for path in &paths { frame.stroke(path,stroke.clone()); }
     }
 }
 impl canvas::Program<Message> for BoardView<'_> {
@@ -87,32 +94,42 @@ impl canvas::Program<Message> for BoardView<'_> {
         let g=Grid::new(bounds);let span=g.cell*N as f32;
         let board_geometry=state.geometry.draw(renderer,bounds.size(),|f|{
         let origin=Point::new(g.x,g.y);
-        f.fill_rectangle(origin,Size::new(span,span),rgb(23,35,52));
+        f.fill_rectangle(origin,Size::new(span,span),a::GRID);
         for p in 0..AREA {
-            let color=if self.win.contains(&p){Some(rgb(26,92,78))}else if Some(p)==self.last{Some(rgb(52,69,91))}else{None};
-            if let Some(c)=color{f.fill_rectangle(g.origin(p),Size::new(g.cell,g.cell),c);}
+            let c=if self.win.contains(&p) {Some(a::alpha(a::WIN,0.19))}
+                else if Some(p)==self.last {Some(a::alpha(a::GRID_EDGE,0.20))}
+                else {self.board.at(p).map(|s|a::alpha(a::side_color(s),if s==Side::O{0.10}else{0.04}))};
+            if let Some(c)=c {f.fill_rectangle(g.origin(p),Size::new(g.cell,g.cell),c);}
         }
         for i in 0..=N {
-            let d=i as f32*g.cell;let c=if i==0||i==N{rgb(99,121,147)}else{rgb(55,72,94)};
-            line(f,Point::new(g.x+d,g.y),Point::new(g.x+d,g.y+span),c,1.0);
-            line(f,Point::new(g.x,g.y+d),Point::new(g.x+span,g.y+d),c,1.0);
+            let d=i as f32*g.cell;
+            let (c,w)=if i==0||i==N {(a::GRID_EDGE,1.2)}else{(a::GRID_LINE,1.0)};
+            line(f,Point::new(g.x+d,g.y),Point::new(g.x+d,g.y+span),c,w);
+            line(f,Point::new(g.x,g.y+d),Point::new(g.x+span,g.y+d),c,w);
         }
+        let label_size=(g.cell*0.36).clamp(10.0,15.0);
         for i in 0..N {
-            let label=format!("{:02}",i+1);let c=rgb(169,187,209);
-            f.fill_text(canvas::Text{content:label.clone(),position:Point::new(g.x+(i as f32+0.5)*g.cell-7.0,g.y-20.0),color:c,size:Pixels(12.0),..Default::default()});
-            f.fill_text(canvas::Text{content:label,position:Point::new(g.x-19.0,g.y+(i as f32+0.5)*g.cell-7.0),color:c,size:Pixels(12.0),..Default::default()});
+            let label=format!("{:02}",i+1);
+            f.fill_text(canvas::Text{content:label.clone(),position:Point::new(g.x+(i as f32+0.5)*g.cell-label_size*0.54,g.y-label_size-6.0),color:a::MUTED,size:Pixels(label_size),..Default::default()});
+            f.fill_text(canvas::Text{content:label,position:Point::new(g.x-label_size*1.3-5.0,g.y+(i as f32+0.5)*g.cell-label_size*0.55),color:a::MUTED,size:Pixels(label_size),..Default::default()});
         }
         for p in 0..AREA {
-            if let Some(side)=self.board.at(p){
-                let c=if self.win.contains(&p){rgb(124,255,210)}else if side==Side::X{rgb(101,193,255)}else{rgb(255,178,108)};
+            if let Some(side)=self.board.at(p) {
+                let c=if self.win.contains(&p){a::WIN}else{a::side_color(side)};
                 mark(f,g.center(p),g.cell,side,c);
                 if Some(p)==self.last {
-                    let o=g.origin(p);f.fill(&Path::circle(Point::new(o.x+g.cell*0.84,o.y+g.cell*0.16),2.4),rgb(255,239,172));
+                    let o=g.origin(p);
+                    let inset=g.cell*0.06;
+                    f.stroke_rectangle(Point::new(o.x+inset,o.y+inset),
+                        Size::new(g.cell-2.0*inset,g.cell-2.0*inset),
+                        Stroke::default().with_color(a::AMBER).with_width(1.4));
+                    f.fill(&Path::circle(Point::new(o.x+g.cell*0.85,o.y+g.cell*0.15),(g.cell*0.06).clamp(1.4,2.6)),a::AMBER);
                 }
             }
         }
-        if let (Some(&a),Some(&b))=(self.win.first(),self.win.last()){
-            line(f,g.center(a),g.center(b),rgb(89,219,166),2.5);
+        if let (Some(&first),Some(&last))=(self.win.first(),self.win.last()) {
+            line(f,g.center(first),g.center(last),a::alpha(a::WIN,0.38),5.0);
+            line(f,g.center(first),g.center(last),a::WIN,2.0);
         }
         });
         let hover=self.hover(bounds,cursor);
@@ -121,7 +138,10 @@ impl canvas::Program<Message> for BoardView<'_> {
             let mut overlay=Frame::new(renderer,bounds.size());
             let o=g.origin(p);
             overlay.fill_rectangle(Point::new(o.x+1.0,o.y+1.0),
-                Size::new(g.cell-2.0,g.cell-2.0),rgb(42,65,83));
+                Size::new(g.cell-2.0,g.cell-2.0),a::alpha(a::CYAN,0.14));
+            overlay.stroke_rectangle(Point::new(o.x+1.0,o.y+1.0),Size::new(g.cell-2.0,g.cell-2.0),
+                Stroke::default().with_color(a::CYAN).with_width(1.2));
+            overlay.fill(&Path::circle(g.center(p),(g.cell*0.075).clamp(1.2,3.0)),a::CYAN);
             vec![board_geometry,overlay.into_geometry()]
         }else{
             vec![board_geometry]
@@ -162,6 +182,16 @@ mod tests {
         assert_eq!(view.hover(bounds,mouse::Cursor::Unavailable),None);
         view.interactive=false;
         assert_eq!(view.hover(bounds,cursor(111)),None);
+    }
+    #[test]
+    fn grid_stays_square_and_inside_canvas_after_resize() {
+        for (width,height) in [(520.0,500.0),(900.0,680.0),(360.0,420.0),(780.0,440.0)] {
+            let g=Grid::new(Rectangle{x:0.0,y:0.0,width,height});
+            let span=g.cell*N as f32;
+            assert!(g.x>=28.0-0.001 && g.y>=28.0-0.001);
+            assert!(g.x+span<=width-8.0+0.001 && g.y+span<=height-8.0+0.001);
+            for p in 0..AREA {assert_eq!(g.at(g.center(p)),Some(p));}
+        }
     }
     #[test] fn grid_center_and_boundary(){let g=Grid::new(Rectangle{x:0.0,y:0.0,width:600.0,height:560.0});for p in 0..AREA{assert_eq!(g.at(g.center(p)),Some(p));}assert_eq!(g.at(Point::new(g.x-1.0,g.y)),None);assert_eq!(g.at(Point::new(g.x+g.cell*N as f32+1.0,g.y)),None);}
 }

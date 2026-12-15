@@ -2,19 +2,20 @@
 use caro_iced::{board, engine};
 mod provider;
 mod ui_board;
+mod arena_theme;
 
 use board::{Board, N, Outcome, Side};
-use iced::{Element, Length, Task, Theme, Size, Color, Font};
+use iced::{Element, Length, Task, Size, Font};
 use iced::widget::{button, column, container, pick_list, row, scrollable, text, text_input, canvas};
 use std::{sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}, time::Duration};
 
 fn main() -> iced::Result {
     iced::application(Game::default, Game::update, Game::view)
-        .title("Caro Iced — Đấu AI")
-        .theme(Theme::Dark)
+        .title("CARO / AI ARENA — Đấu AI")
+        .theme(arena_theme::theme())
         .default_font(Font::with_name("Fira Sans"))
         .window(iced::window::Settings {
-            size: Size::new(1040.0, 760.0), min_size: Some(Size::new(780.0, 580.0)), ..Default::default()
+            size: Size::new(1200.0, 840.0), min_size: Some(Size::new(900.0, 620.0)), ..Default::default()
         }).centered().run()
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,44 +151,118 @@ impl Game {
         }
     }
     fn view(&self)->Element<'_,Message> {
-        let teal=Color::from_rgb8(82,215,187);
-        let muted=Color::from_rgb8(165,180,200);
-        let top=row![column![text("CARO  /  AI ARENA").size(28).color(teal),text("15 × 15  •  Freestyle Gomoku  •  v0.2").size(14).color(muted)].spacing(4).width(Length::Fill),
-            button("Ván mới").padding([10,18]).on_press(Message::New)].align_y(iced::Alignment::Center).spacing(14);
-        let board=canvas(ui_board::BoardView{board:&self.board,last:self.history.last().map(|x|x.0),win:&self.win,interactive:self.human_turn()})
-            .width(Length::Fill).height(Length::Fill);
-        let left=column![board, text("Chọn một ô trống. Đường thắng được tô xanh.").size(13).color(muted)].spacing(8).width(Length::Fill).height(Length::Fill);
-        let undo=button("Hoàn tác").padding(9).on_press_maybe(self.can_undo().then_some(Message::Undo));
-        let swap=button("Đổi bên · ván mới").padding(9).on_press_maybe((self.mode!=Mode::TwoPlayers).then_some(Message::SwapSide));
-        let mut settings=column![text("TRẬN ĐẤU").size(13).color(teal),text(self.heading()).size(24),
-            text(self.status.as_str()).size(14).color(muted),text(format!("{} / {} nước",self.board.count(),N*N)).size(13),
+        use arena_theme as a;
+        use iced::widget::{rule, space};
+
+        let brand=row![
+            text("CARO").size(28).font(a::bold()).color(a::CYAN),
+            text("/").size(25).font(a::bold()).color(a::GRID_EDGE),
+            text("AI ARENA").size(28).font(a::bold()).color(a::VIOLET)
+        ].spacing(9).align_y(iced::Alignment::Center);
+        let top=row![
+            brand,
+            text("15 × 15  ·  Freestyle Gomoku  ·  v0.2.0").size(13).color(a::MUTED),
+            space::horizontal(),
+            button(text("Ván mới").font(a::bold()).size(15))
+                .padding([10,20]).style(a::primary).on_press(Message::New)
+        ].spacing(18).align_y(iced::Alignment::Center).width(Length::Fill);
+        let header=column![top,container(space::horizontal()).width(Length::Fill)
+            .height(2).style(a::accent)].spacing(9);
+
+        let board=canvas(ui_board::BoardView {
+            board:&self.board,last:self.history.last().map(|x|x.0),
+            win:&self.win,interactive:self.human_turn(),
+        }).width(Length::Fill).height(Length::Fill);
+        let left=container(board).width(Length::Fill).height(Length::Fill)
+            .padding(10).style(a::panel);
+
+        let undo=button(text("Hoàn tác").size(14)).padding([10,12]).width(Length::Fill)
+            .style(a::secondary).on_press_maybe(self.can_undo().then_some(Message::Undo));
+        let swap=button(text("Đổi bên · ván mới").size(14)).padding([10,12]).width(Length::Fill)
+            .style(a::primary).on_press_maybe((self.mode!=Mode::TwoPlayers).then_some(Message::SwapSide));
+        let heading_color=match self.outcome {
+            Outcome::Won(_)=>a::WIN, Outcome::Draw=>a::AMBER,
+            Outcome::Playing=>a::side_color(self.turn),
+        };
+        let mut settings=column![
+            text("TRẬN ĐẤU").size(13).font(a::bold()).color(a::CYAN),
+            text(self.heading()).size(34).font(a::bold()).color(heading_color),
+            text(self.status.as_str()).size(14).color(a::MUTED),
+            text(format!("{} / {} nước",self.board.count(),N*N)).size(16).color(a::TEXT),
             row![undo,swap].spacing(8),
-            text("Đối thủ (đổi = ván mới)").size(14).color(muted),pick_list(Mode::ALL,Some(self.mode),Message::Mode).width(Length::Fill),
-        ].spacing(10);
+            rule::horizontal(1).style(a::divider),
+            text("Đối thủ (đổi = ván mới)").size(13).font(a::bold()).color(a::CYAN),
+            pick_list(Mode::ALL,Some(self.mode),Message::Mode)
+                .width(Length::Fill).padding(10).style(a::select),
+        ].spacing(9).width(Length::Fill);
         if self.mode!=Mode::TwoPlayers {
-            settings=settings.push(text(format!("Bạn: {}   |   AI: {}",self.human.mark(),self.human.other().mark())).size(15))
-                .push(text(if self.mode==Mode::AiProvider {"Bot dự phòng: Expert"}else{"Expert · Rất khó"}).size(16).color(teal))
-                .push(text(format!("Tối đa {} ply · ngân sách {:.1} giây",engine::MAX_DEPTH,engine::BUDGET_MS as f32/1000.0)).size(13).color(muted));
+            let sides=row![
+                text("Bạn:").size(14).color(a::MUTED),
+                text(self.human.mark()).size(19).font(a::bold()).color(a::side_color(self.human)),
+                text("|").size(14).color(a::GRID_EDGE),
+                text("AI:").size(14).color(a::MUTED),
+                text(self.human.other().mark()).size(19).font(a::bold()).color(a::side_color(self.human.other())),
+            ].spacing(8).align_y(iced::Alignment::Center);
+            settings=settings.push(sides)
+                .push(container(text(if self.mode==Mode::AiProvider {"Bot dự phòng: Expert"}else{"Expert · Rất khó"})
+                    .font(a::bold()).size(16).color(a::PINK)).padding([8,13]).style(a::badge))
+                .push(text(format!("Tối đa {} ply · ngân sách {:.1} giây",engine::MAX_DEPTH,
+                    engine::BUDGET_MS as f32/1000.0)).size(12).color(a::MUTED));
         }
         if self.mode==Mode::AiProvider {
-            settings=settings.push(text("KẾT NỐI AI CỤC BỘ").size(13).color(teal))
-                .push(pick_list(provider::Provider::ALL,Some(self.config.provider),Message::Provider).width(Length::Fill))
-                .push(text_input("http://127.0.0.1:port",&self.config.base).on_input(Message::Base).padding(8))
-                .push(text_input("Tên model",&self.config.model).on_input(Message::Model).padding(8))
-                .push(text("Timeout HTTP (không gồm Rust fallback)").size(12).color(muted))
-                .push(pick_list(provider::RequestTimeout::ALL,Some(self.config.timeout),Message::ProviderTimeout).width(Length::Fill))
-                .push(text("Chỉ dùng máy chủ tin cậy. Đổi provider đặt lại URL/model; cấu hình áp dụng lượt sau.").size(12).color(muted))
-                .push(button("Kiểm tra kết nối").padding(8).on_press(Message::Test))
-                .push(text(self.connection.as_str()).size(13).color(muted));
+            settings=settings.push(rule::horizontal(1).style(a::divider))
+                .push(text("KẾT NỐI AI CỤC BỘ").size(13).font(a::bold()).color(a::CYAN))
+                .push(pick_list(provider::Provider::ALL,Some(self.config.provider),Message::Provider)
+                    .width(Length::Fill).padding(10).style(a::select))
+                .push(text_input("http://127.0.0.1:port",&self.config.base).on_input(Message::Base).padding(9).style(a::input))
+                .push(text_input("Tên model",&self.config.model).on_input(Message::Model).padding(9).style(a::input))
+                .push(text("Timeout HTTP (không gồm Rust fallback)").size(12).color(a::MUTED))
+                .push(pick_list(provider::RequestTimeout::ALL,Some(self.config.timeout),Message::ProviderTimeout)
+                    .width(Length::Fill).padding(9).style(a::select))
+                .push(text("Chỉ dùng máy chủ tin cậy. Đổi provider đặt lại URL/model; cấu hình áp dụng lượt sau.").size(12).color(a::MUTED))
+                .push(button("Kiểm tra kết nối").padding(9).style(a::secondary).on_press(Message::Test))
+                .push(text(self.connection.as_str()).size(13).color(a::MUTED));
         }
-        if self.ai_turn() && !self.thinking {settings=settings.push(button("Thử lại AI").on_press(Message::Retry).padding(8));}
-        settings=settings.push(text("ĐÁNH BẰNG TỌA ĐỘ").size(13).color(teal))
-            .push(row![text_input("8,8",&self.coordinate).on_input(Message::Coordinate).on_submit(Message::PlayCoordinate).padding(8),button("Đánh").padding(8).on_press_maybe(self.human_turn().then_some(Message::PlayCoordinate))].spacing(6))
-            .push(text("Hàng, cột: 1–15 · X đi trước").size(12).color(muted));
-        let recent=self.history.iter().rev().take(6).enumerate().map(|(i,(p,s))|format!("#{:02}  {}  {}",self.history.len()-i,s.mark(),coordinate(*p))).collect::<Vec<_>>().join("\n");
-        settings=settings.push(text("NƯỚC GẦN ĐÂY").size(13).color(teal)).push(text(if recent.is_empty(){"Chưa có nước đi".into()}else{recent}).size(14).color(muted));
-        let panel=container(scrollable(settings).height(Length::Fill)).width(290).height(Length::Fill).padding(14).style(container::rounded_box);
-        container(column![top,row![left,panel].spacing(20).height(Length::Fill)].spacing(16)).padding(20).width(Length::Fill).height(Length::Fill).into()
+        if self.ai_turn() && !self.thinking {
+            settings=settings.push(button("Thử lại AI").on_press(Message::Retry).padding(9).style(a::primary));
+        }
+        settings=settings.push(rule::horizontal(1).style(a::divider))
+            .push(text("ĐÁNH BẰNG TỌA ĐỘ").size(13).font(a::bold()).color(a::CYAN))
+            .push(row![
+                text_input("8,8",&self.coordinate).on_input(Message::Coordinate)
+                    .on_submit(Message::PlayCoordinate).padding(10).style(a::input).width(Length::Fill),
+                button(text("Đánh").font(a::bold()).size(15)).padding([10,17]).style(a::primary)
+                    .on_press_maybe(self.human_turn().then_some(Message::PlayCoordinate))
+            ].spacing(8).align_y(iced::Alignment::Center))
+            .push(text("Hàng, cột: 1–15 · X đi trước").size(12).color(a::MUTED));
+
+        // Actual move history only. No simulated threat score or Elo.
+        let mut recent=column![text("NƯỚC GẦN ĐÂY").size(13).font(a::bold()).color(a::AMBER)].spacing(8);
+        if self.history.is_empty() {
+            recent=recent.push(text("Chưa có nước đi").size(14).color(a::MUTED));
+        } else {
+            for (i,(p,s)) in self.history.iter().rev().take(6).enumerate() {
+                recent=recent.push(row![
+                    text(format!("#{:02}",self.history.len()-i)).size(13).color(a::MUTED),
+                    text(s.mark()).size(15).font(a::bold()).color(a::side_color(*s)),
+                    text(coordinate(*p)).size(14).color(a::TEXT),
+                ].spacing(12).align_y(iced::Alignment::Center));
+            }
+        }
+        settings=settings.push(container(recent).padding(12).width(Length::Fill).style(a::history));
+        let panel=container(scrollable(settings).height(Length::Fill).width(Length::Fill))
+            .width(320).height(Length::Fill).padding(16).style(a::panel);
+        let footer=container(row![
+            container(text("i").font(a::bold()).size(15).color(a::CYAN)).padding([2,8]).style(a::info),
+            text("Chọn một ô trống. Đường thắng được tô xanh.").size(13).color(a::MUTED),
+            space::horizontal(),
+            text("X").font(a::bold()).size(15).color(a::CYAN),
+            text("·").size(13).color(a::MUTED),
+            text("O").font(a::bold()).size(15).color(a::PINK),
+        ].spacing(9).align_y(iced::Alignment::Center))
+            .width(Length::Fill).padding([9,14]).style(a::footer);
+        container(column![header,row![left,panel].spacing(18).height(Length::Fill),footer].spacing(14))
+            .padding(20).width(Length::Fill).height(Length::Fill).style(a::backdrop).into()
     }
 }
 // Serialize heavy CPU work across reset/undo/mode changes. The gate is
