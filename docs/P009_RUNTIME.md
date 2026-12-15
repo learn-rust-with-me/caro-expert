@@ -1,6 +1,6 @@
-# P009.1 — Package-pinned runtime operator acceptance
+# P009 — Package-pinned runtime operator acceptance
 
-Status: P008_PACKAGE_TECHNICAL_PASS / P009_ORIGINAL_CI_PASS / P009_EVIDENCE_STATUS_FIX_CI_PENDING / ACTUAL_RUNTIME_UAT_NOT_RUN.
+Status: P008_PACKAGE_TECHNICAL_PASS / P009_HARNESS_TECHNICAL_PASS / WINDOWS_OPERATOR_OBSERVATION_PENDING / LINUX_ACTUAL_UAT_NOT_RUN.
 
 P008 tested packaging head `53dbe31517e7b5b7e60859946e7fe6a073b27f91`, run 49496358146 attempt 1, accepted app `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a`. The operator harness only uses these immutable accepted original Actions ZIP bytes, never rebuilds or downloads a different candidate. Internal authorized testing only. No root LICENSE / redistribution clearance. No merge, release, or P006.8c re-run.
 
@@ -34,3 +34,7 @@ Use `--verify-only` to check bytes without launching. If `py` is missing, instal
 ## P009.2 audit
 
 Original CI 49499900487 and 49499900642 both PASS at `036e999e717d564c8a878d0995b03801885a7a2f`; expanded audit reproduced incorrect static PASS on extraction-directory failure. Tooling-only correction delays PASS until extraction and evidence copies are rehashed. Revised 4/4 regression cases passed locally with each original package; native exact-head Windows/Linux CI still required. See [audit evidence](evidence/P009.2-audit-036e999.md). Operator handoff remains pending until both revised workflows pass. Package pins and app source unchanged.
+
+## P009.2b final and P009.3 first submission
+
+[Final technical acceptance](evidence/P009.2b-final-51d00bc.md): exact `51d00bcb50033206243f59b283eddfd2703c304a`, both workflows complete PASS; no need to rebuild the accepted packages. [Initial Windows operator review](evidence/P009.3-windows-initial.md): package pins and five metadata files match, process exited zero, no manual observations yet. Do not equate process exit with rendering or gameplay. The Windows .cmd launcher may fail discovery even if Python is installed; use `py -3.12 .\\p009-operator.py .\\p008-windows-x64-a1.zip` from the extracted kit when Python 3.12 is available. Exact launcher failure cause unconfirmed. Complete existing checklist for observed cases and attach real evidence; test only missing cases. Linux desktop, providers, timings and clean-machine closure pending.

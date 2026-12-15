@@ -75,15 +75,23 @@ P007.1 adds a provider selector (Ollama and local OpenAI-compatible Chat Complet
 
 ### P009.1 — Runtime operator harness (candidate)
 
-**Current active checkpoint: P008_PACKAGE_TECHNICAL_PASS / P009_ORIGINAL_CI_PASS / P009_EVIDENCE_STATUS_FIX_CI_PENDING / ACTUAL_RUNTIME_UAT_NOT_RUN.** Isolated branch candidate/p009-runtime from P008 final evidence `9ba263008a842ab1e73549ab92cd2a0278b3534b`. Standalone Python standard-library [operator harness](tools/p009-operator.py) verifies accepted original Actions ZIP, inner archive and binary/manifests/frozen pins, extracts to a fresh temporary directory, optionally launches the native app and collects process logs and a manual checklist. No rebuild, no admin, no new Rust dependency. [Operator instructions](docs/P009_RUNTIME.md). Dedicated CI verifies actual pinned P008 artifacts and rejects tampered/missing inputs, never launches GUI. Physical desktop/provider/performance and distribution gates remain pending; no merge/release.
+**Historical P009.1 checkpoint: P008_PACKAGE_TECHNICAL_PASS / P009_ORIGINAL_CI_PASS / P009_EVIDENCE_STATUS_FIX_CI_PENDING / ACTUAL_RUNTIME_UAT_NOT_RUN.** Isolated branch candidate/p009-runtime from P008 final evidence `9ba263008a842ab1e73549ab92cd2a0278b3534b`. Standalone Python standard-library [operator harness](tools/p009-operator.py) verifies accepted original Actions ZIP, inner archive and binary/manifests/frozen pins, extracts to a fresh temporary directory, optionally launches the native app and collects process logs and a manual checklist. No rebuild, no admin, no new Rust dependency. [Operator instructions](docs/P009_RUNTIME.md). Dedicated CI verifies actual pinned P008 artifacts and rejects tampered/missing inputs, never launches GUI. Physical desktop/provider/performance and distribution gates remain pending; no merge/release.
 
 ### P009.2 — Exact-head audit and evidence-status fix
 
 Original exact `036e999e717d564c8a878d0995b03801885a7a2f`: [CI 49499900487](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49499900487) 2/2 PASS, 392 tests/OS; [harness 49499900642](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49499900642) 2/2 PASS, 3/3 cases/OS. Independent rehash of the same three P008 ZIPs and all eight frozen Git blob pins passed. Additional local technical I/O-failure injection exposed premature `static_verification=PASS` before extraction. Fixed tooling only; local Linux audit of both original packages with revised evidence and four-case suites passed 4/4 each. Full new exact-head ordinary CI and Windows/Linux harness CI required before final handoff. [Audit and remediation evidence](docs/evidence/P009.2-audit-036e999.md). No rebuild of accepted operator packages, no UAT simulation, no merge/release.
 
+### P009.2b — Final harness technical acceptance
+
+**P009_HARNESS_TECHNICAL_PASS.** Exact `51d00bcb50033206243f59b283eddfd2703c304a`: [CI 49502617874](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49502617874) 2/2 PASS, 392 tests/OS, locked release builds, recorded worst Expert wall 1700 ms; [harness 49502617962](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49502617962) 2/2 PASS, 4/4 cases/OS including extraction-failure status and retained evidence digest checks. All four full job logs reviewed. Frozen source and Cargo.lock unchanged, three original P008 ZIP hashes rechecked. [Final technical evidence](docs/evidence/P009.2b-final-51d00bc.md).
+
+### P009.3 — Actual Operator Testing
+
+**Current active checkpoint: WINDOWS_PROCESS_EXIT_ZERO_REPORTED / WINDOWS_OPERATOR_OBSERVATION_PENDING / LINUX_ACTUAL_UAT_NOT_RUN / NO_RELEASE.** Initial Windows operator evidence reports package verification PASS, actual process exit code 0 after 75.89 s, no stdout/stderr. Independently matched 5/5 metadata files to original accepted Windows package; no operator checklist entries completed. GUI, gameplay, provider and performance gates remain pending. [Initial Windows evidence review](docs/evidence/P009.3-windows-initial.md). Complete real observations, no package rebuild or P006.8c repeat. No merge/release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P009.2 evidence-status remediation acceptance on candidate/p009-runtime; full new exact-head CI pending, actual runtime NOT_RUN.**
+**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P009.3 actual operator testing on candidate/p009-runtime; P009.2b technical acceptance PASS, initial Windows process evidence received, full runtime UAT pending.**
 
 Nhánh P000 lịch sử: `master` (mã ứng dụng); P007 làm việc trên nhánh ứng viên riêng, không merge master/main. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 
