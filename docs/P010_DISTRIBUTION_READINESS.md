@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_LOCAL_INVENTORY_PASS / EXACT_HEAD_CI_PENDING / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_SECURITY_PROVENANCE_CI_PENDING / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -14,9 +14,13 @@ Scope: exact accepted application `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a`, pa
 - Produce a per-identity report with platform membership and review flags. All notice reviews remain NOT_RUN; release status must stay BLOCKED.
 - Dedicated Linux audit workflow plus ordinary locked Windows/Linux CI; inspect full exact-head logs and independently download/hash the inventory artifact. Local report uses the previously independently verified P008 lock identity extraction; CI will reparse raw canonical Git lock bytes.
 
+P010.1 exact-head final acceptance: [evidence](evidence/P010.1-final-ea66bd9.md) and [machine-readable summary](evidence/p010-ea66bd9/final.json). Both workflows and 3/3 jobs PASS; independently verified original artifact bytes and identities.
+
 ## P010.2: Security and provenance audit
 
 After P010.1 exact-head acceptance, run a dated RustSec advisory scan against the exact frozen lock; record scanner version, advisory DB revision, full machine-readable results, and separate affected, informational and unverified items. Check crate source provenance, native runtime dependency inventory and CI action pins. Do not silently ignore or fix findings by modifying the frozen dependency lock; isolate any justified remediation on a new candidate. An advisory scan is not a proof of absence of vulnerabilities.
+
+P010.2 candidate workflow: `.github/workflows/p010-security.yml`. Scanner cargo-audit 0.23.0 (upstream release 2026-11-10); RustSec advisory DB pinned to `e38d1f9528843c0beafa140dfd9f646e74728dec` (2026-12-15). No advisory ignores, target/severity filters, or lock changes. Verify all 370 downloaded registry crate archive SHA-256 values versus frozen Cargo.lock; static imports and ELF version requirements from exact original binaries, never launch. Preserve full scanner JSON, stderr, scanner version/digest, DB revision, source/registry and CI static reports; findings require disposition rather than an automatic security PASS. The scan is time-scoped; historical build attestations, clean-machine dynamic closure, system package vulnerability scan, license/notice review, complete yanked-status verification and all deferred actual UAT are unverified. No original package rebuild.
 
 ## P010.3: License and notice review
 

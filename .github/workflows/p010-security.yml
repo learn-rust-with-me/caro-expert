@@ -1,0 +1,88 @@
+name: P010 security and provenance
+on:
+  push:
+    branches: [candidate/p010-distribution-readiness]
+    paths:
+      - 'tools/p010-security.py'
+      - 'tools/test-p010-security.py'
+      - '.github/workflows/p010-security.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/candidate/p010-distribution-readiness'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # observed v4
+        with:
+          persist-credentials: false
+      - name: Initialize evidence and verify frozen inputs
+        run: |
+          set -euo pipefail
+          mkdir -p evidence-p010-security
+          git rev-parse HEAD > evidence-p010-security/audit-head.txt
+          date -u +%FT%TZ > evidence-p010-security/started-utc.txt
+          rustc -Vv > evidence-p010-security/rustc.txt
+          cargo -V > evidence-p010-security/cargo.txt
+          python3 --version > evidence-p010-security/python.txt
+          objdump --version > evidence-p010-security/objdump.txt
+          readelf --version > evidence-p010-security/readelf.txt
+          python3 tools/test-p010-security.py
+      - name: Reuse accepted original artifacts and inspect static native dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16857644345/zip" > "$RUNNER_TEMP/windows-original.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858296275/zip" > "$RUNNER_TEMP/linux-original.zip"
+          python3 tools/p010-security.py static --out evidence-p010-security --windows "$RUNNER_TEMP/windows-original.zip" --linux "$RUNNER_TEMP/linux-original.zip"
+      - name: Fetch all frozen crate archives without building application
+        env:
+          CARGO_HOME: ${{ runner.temp }}/p010-crates
+        run: |
+          set -euo pipefail
+          cargo fetch --locked
+          python3 tools/p010-security.py provenance --out evidence-p010-security --cache "$CARGO_HOME/registry/cache"
+      - name: Install version-pinned RustSec scanner and snapshot DB
+        env:
+          CARGO_HOME: ${{ runner.temp }}/p010-scanner-cargo
+        run: |
+          set -euo pipefail
+          cargo install cargo-audit --version '=0.23.0' --locked --root "$RUNNER_TEMP/p010-scanner"
+          "$RUNNER_TEMP/p010-scanner/bin/cargo-audit" audit --version > evidence-p010-security/scanner-version.txt
+          sha256sum "$RUNNER_TEMP/p010-scanner/bin/cargo-audit" > evidence-p010-security/scanner-sha256.txt
+          db="$RUNNER_TEMP/p010-rustsec-db"
+          git init "$db"
+          git -C "$db" remote add origin https://github.com/RustSec/advisory-db.git
+          git -C "$db" fetch --depth=1 origin e38d1f9528843c0beafa140dfd9f646e74728dec
+          git -C "$db" checkout --detach FETCH_HEAD
+          test "$(git -C "$db" rev-parse HEAD)" = "e38d1f9528843c0beafa140dfd9f646e74728dec"
+          git -C "$db" log -1 --format='%H%n%cI%n%s' > evidence-p010-security/rustsec-db.txt
+      - name: Run full-lock RustSec snapshot audit without ignoring findings
+        env:
+          CARGO_HOME: ${{ runner.temp }}/p010-crates
+        run: |
+          set -euo pipefail
+          out="$PWD/evidence-p010-security"
+          db="$RUNNER_TEMP/p010-rustsec-db"
+          set +e
+          "$RUNNER_TEMP/p010-scanner/bin/cargo-audit" audit --file "$PWD/Cargo.lock" --db "$db" --no-fetch --json > "$out/rustsec.json" 2> "$out/rustsec.stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$out/rustsec-exit.txt"
+          cat "$out/rustsec.stderr.txt"
+          python3 tools/p010-security.py scan --out "$out" --db "$db"
+          git diff --exit-code -- Cargo.lock Cargo.toml src
+      - name: Preserve actual audit outputs even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # observed v4
+        with:
+          name: p010-security-evidence
+          path: evidence-p010-security/
+          if-no-files-found: error
