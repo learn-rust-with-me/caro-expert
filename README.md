@@ -53,7 +53,7 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 ### P006.7 — PVS capped winning-hole experiment
 
-**P006.7b — EXECUTION_PASS / PERFORMANCE_NOT_ESTABLISHED / NO_PROMOTION.** Tested `bfe556cc54385dece4c6b2fcf27286b420c4c1ca`. 3066 fixed comparisons equivalent, 2706 full calls, aggregate 1.00508× below 1.03×. [Evidence and reproduction](docs/evidence/p0067-bfe556c/README.md). Next proposed checkpoint P006.8: measure exclusive PVS/qsearch costs on the frozen baseline. No selective rerun, merge or release.
+**P006.7b — FINAL_EXECUTION_ACCEPTED / PERFORMANCE_NOT_ESTABLISHED / NO_PROMOTION.** Tested `bfe556cc54385dece4c6b2fcf27286b420c4c1ca`. 3066/3066 fixed tuples equivalent, 2706/2706 full calls, 9/9 ZIPs independently rehashed, 18 job logs reviewed (17 success, one expected performance assertion failure); aggregate 1.0050776x < 1.03x. [Archive](docs/evidence/p0067-bfe556c/README.md) | [Independent audit](docs/evidence/p0067-bfe556c/INDEPENDENT_REVIEW.md). **Next P006.8a:** [preregistered profiling protocol](docs/P006_8_PVS_PROFILE.md), on `candidate/p0068-pvs-profile` from frozen baseline `a722e481a9ebca5658d616e54b5a68cf6a8db4da`. No P006.7 patch promotion, selective rerun, merge or release.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 

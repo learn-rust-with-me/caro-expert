@@ -10,3 +10,7 @@ Status: **EXECUTION_PASS / PERFORMANCE_NOT_ESTABLISHED**. Parent 628715b7aeab9cb
 - Artifact manifests and same run/attempt checks; final reviewer independently rehashes ZIP bytes and recomputes gates.
 
 Workflow .github/workflows/p0067.yml. [Final A/B evidence](evidence/p0067-bfe556c/README.md). No strength retest.
+
+## Independent final acceptance
+
+[Independent review](evidence/p0067-bfe556c/INDEPENDENT_REVIEW.md): execution gates verified, aggregate 1.0050775563x misses 1.03x. Archive commit CI passed. Preserve this branch as a rejected performance experiment. The [P006.8 protocol](P006_8_PVS_PROFILE.md) starts from the frozen baseline lineage, without the experimental classifier.
