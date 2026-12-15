@@ -7,7 +7,6 @@ const fn rgb(r:u8,g:u8,b:u8)->Color {
 }
 pub fn alpha(c:Color,a:f32)->Color { Color { a,..c } }
 pub const BG:Color=rgb(8,15,36);
-pub const BG_ALT:Color=rgb(18,19,51);
 pub const PANEL:Color=rgb(16,32,61);
 pub const PANEL_BOTTOM:Color=rgb(11,23,44);
 pub const EDGE:Color=rgb(53,108,164);
@@ -48,11 +47,13 @@ fn fade(a:Color,b:Color)->Background {
     gradient::Linear::new(iced::Radians(0.0)).add_stop(0.0,a).add_stop(1.0,b).into()
 }
 pub fn backdrop(_: &Theme)->container::Style {
-    container::Style { background:Some(fade(BG_ALT,BG)),text_color:Some(TEXT),..Default::default() }
+    // Full-window gradients dominated CPU raster work in the pinned P011 profile.
+    // Use a solid surface; keep small accent and button gradients.
+    container::Style { background:Some(BG.into()),text_color:Some(TEXT),..Default::default() }
 }
 pub fn panel(_: &Theme)->container::Style {
     container::Style {
-        background:Some(fade(PANEL,PANEL_BOTTOM)),text_color:Some(TEXT),
+        background:Some(PANEL.into()),text_color:Some(TEXT),
         // CPU Tiny-Skia quad shadows can paint beyond the dirty-region clip.
         // Use an opaque luminous edge; the board's cached stroke halos remain.
         border:Border { width:1.5,..border(GRID_EDGE,RADIUS) },..Default::default()
@@ -121,6 +122,16 @@ mod tests {
     fn contrast(a:Color,b:Color)->f32 {
         let (a,b)=(luminance(a),luminance(b));
         (a.max(b)+0.05)/(a.min(b)+0.05)
+    }
+    #[test]
+    fn large_arena_surfaces_use_solid_opaque_fills() {
+        let t=theme();
+        assert_eq!(backdrop(&t).background,Some(Background::Color(BG)));
+        assert_eq!(panel(&t).background,Some(Background::Color(PANEL)));
+        assert_eq!(BG.a,1.0);
+        assert_eq!(PANEL.a,1.0);
+        assert!(matches!(accent(&t).background,Some(Background::Gradient(_))));
+        assert!(matches!(primary(&t,button::Status::Active).background,Some(Background::Gradient(_))));
     }
     #[test]
     fn arena_quads_do_not_use_unclipped_shadows() {

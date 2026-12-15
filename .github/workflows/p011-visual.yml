@@ -7,6 +7,7 @@ on:
       - 'src/ui_board.rs'
       - 'src/arena_theme.rs'
       - 'tools/p011-visual.py'
+      - 'tools/p011-ablation.py'
       - 'tools/p011_grid.py'
       - 'tools/test-p011-grid.py'
       - 'tools/verify-p011-visual.py'
@@ -110,6 +111,29 @@ jobs:
           set -euo pipefail
           xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-visual.py --baseline "$RUNNER_TEMP/p011-baseline" --candidate target/release/caro-iced --out p011-evidence
           /usr/bin/python3 tools/verify-p011-visual.py p011-evidence --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" | tee p011-evidence/verification.txt
+      - name: Compare frozen gradient candidate with solid-surface candidate (diagnostic)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16870563760/zip" > "$RUNNER_TEMP/p011-gradient-reference.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-gradient-reference.zip" "$RUNNER_TEMP/p011-gradient-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="58c11db2855a27e55654170bb17a76d3aa6dfb1d33954647c0dc799b95e96efc"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("c346b4e0d4fff440111bd1dbfad2cad1e0ae043e","49524261707","1")
+              assert report["performance_proxy"]=="REVIEW_REQUIRED"
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="61e340fb0281044b5d69dfd8b221e93352ceba717bf6c373897dff5722acdaf7"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          sha256sum "$RUNNER_TEMP/p011-gradient-reference.zip" "$RUNNER_TEMP/p011-gradient-reference" > p011-evidence/gradient-reference-sha256.txt
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference "$RUNNER_TEMP/p011-gradient-reference" --optimized target/release/caro-iced --out p011-evidence/ablation
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
