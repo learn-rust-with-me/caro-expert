@@ -1,0 +1,388 @@
+{
+  "schema": 1,
+  "base_head": "1e42d233a10b30776cf64fe01571e93626a0bacb",
+  "scope": "candidate branch only; no historical workflow runs",
+  "source": "GitHub REST commit lookup of each exact mutable upstream ref on 2026-12-15; verified=true in all five commit responses",
+  "refs": [
+    {
+      "from": "actions/checkout@v4",
+      "to": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "upstream_commit": "https://github.com/actions/checkout/commit/11d5960a326750d5838078e36cf38b85af677262",
+      "github_verified": true
+    },
+    {
+      "from": "dtolnay/rust-toolchain@stable",
+      "to": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1",
+      "upstream_commit": "https://github.com/dtolnay/rust-toolchain/commit/e3de266d830a87de7ef0d2a8fd0427848d6e58f1",
+      "github_verified": true
+    },
+    {
+      "from": "actions/upload-artifact@v4",
+      "to": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "upstream_commit": "https://github.com/actions/upload-artifact/commit/ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "github_verified": true
+    },
+    {
+      "from": "actions/download-artifact@v4",
+      "to": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "upstream_commit": "https://github.com/actions/download-artifact/commit/d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "github_verified": true
+    },
+    {
+      "from": "actions/setup-python@v5",
+      "to": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+      "upstream_commit": "https://github.com/actions/setup-python/commit/a26af69be951a213d495a4c3e4e4022e16d87065",
+      "github_verified": true
+    }
+  ],
+  "changes": [
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 22,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 23,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 43,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 58,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 59,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 86,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 98,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 99,
+      "previous": "actions/download-artifact@v4",
+      "pinned": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "path": ".github/workflows/p0062.yml",
+      "line": 108,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 21,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 22,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 36,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 37,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 66,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 77,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 78,
+      "previous": "actions/download-artifact@v4",
+      "pinned": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "path": ".github/workflows/p0063.yml",
+      "line": 87,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 21,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 22,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 36,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 37,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 66,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 77,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 78,
+      "previous": "actions/download-artifact@v4",
+      "pinned": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "path": ".github/workflows/p0064.yml",
+      "line": 87,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 21,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 22,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 43,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 44,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 78,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 90,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 91,
+      "previous": "actions/download-artifact@v4",
+      "pinned": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "path": ".github/workflows/p0065.yml",
+      "line": 101,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 20,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 21,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 60,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 61,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 85,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 96,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 97,
+      "previous": "actions/download-artifact@v4",
+      "pinned": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "path": ".github/workflows/p0066.yml",
+      "line": 106,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0068-calibration.yml",
+      "line": 26,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0068-calibration.yml",
+      "line": 27,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0068-calibration.yml",
+      "line": 36,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0068-calibration.yml",
+      "line": 48,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0068-calibration.yml",
+      "line": 58,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p0068-preflight.yml",
+      "line": 18,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p0068-preflight.yml",
+      "line": 19,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p0068-preflight.yml",
+      "line": 70,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p008-packaging.yml",
+      "line": 33,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p008-packaging.yml",
+      "line": 36,
+      "previous": "dtolnay/rust-toolchain@stable",
+      "pinned": "dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1"
+    },
+    {
+      "path": ".github/workflows/p008-packaging.yml",
+      "line": 37,
+      "previous": "actions/setup-python@v5",
+      "pinned": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "path": ".github/workflows/p008-packaging.yml",
+      "line": 54,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p008-packaging.yml",
+      "line": 67,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p008-packaging.yml",
+      "line": 70,
+      "previous": "actions/setup-python@v5",
+      "pinned": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "path": ".github/workflows/p008-packaging.yml",
+      "line": 78,
+      "previous": "actions/upload-artifact@v4",
+      "pinned": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "path": ".github/workflows/p009-runtime.yml",
+      "line": 26,
+      "previous": "actions/checkout@v4",
+      "pinned": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "path": ".github/workflows/p009-runtime.yml",
+      "line": 29,
+      "previous": "actions/setup-python@v5",
+      "pinned": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3_NOTICE_REVIEW_NEXT / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3_IMPLEMENTED_CI_PENDING / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -27,6 +27,8 @@ P010.2 final exact-head acceptance: [final evidence](evidence/P010.2-final-73d8f
 ## P010.3: License and notice review
 
 Review actual upstream license/notice files and bundled resources for each potentially distributed dependency; decide and document applicable license branches and required notices. The project owner must choose the root project license or other distribution authorization. Do not invent a license, choose GPL alternatives automatically, or assume metadata alone proves clearance. Build a notice bundle only after verifying source material and scope.
+
+P010.3 implementation: [protocol](P010_3_NOTICE_AUDIT.md), tools/p010-notices.py and .github/workflows/p010-notices.yml. Collect original locked archive legal-text candidates (274 registry identities) and immutable content index, obligation-review matrix, native feature trees for two unresolved RustSec advisories; use P008 builder version, no app build. Full SHA ref hardening replaces 58 occurrences on candidate only. CI and independent verification pending. No legal clearance implied.
 
 ## P010.4: Readiness disposition
 
