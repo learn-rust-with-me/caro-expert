@@ -87,11 +87,11 @@ Original exact `036e999e717d564c8a878d0995b03801885a7a2f`: [CI 49499900487](http
 
 ### P009.3 — Actual Operator Testing
 
-**Current active checkpoint: WINDOWS_PROCESS_EXIT_ZERO_REPORTED / WINDOWS_OPERATOR_OBSERVATION_PENDING / LINUX_ACTUAL_UAT_NOT_RUN / NO_RELEASE.** Initial Windows operator evidence reports package verification PASS, actual process exit code 0 after 75.89 s, no stdout/stderr. Independently matched 5/5 metadata files to original accepted Windows package; no operator checklist entries completed. GUI, gameplay, provider and performance gates remain pending. [Initial Windows evidence review](docs/evidence/P009.3-windows-initial.md). Complete real observations, no package rebuild or P006.8c repeat. No merge/release.
+**P009 checkpoint (operator deferred 2026-12-15): WINDOWS_PROCESS_EXIT_ZERO_REPORTED / REMAINING_OPERATOR_UAT_DEFERRED / LINUX_ACTUAL_UAT_NOT_RUN / NO_RELEASE.** Initial Windows operator evidence reports package verification PASS, actual process exit code 0 after 75.89 s, no stdout/stderr. Independently matched 5/5 metadata files to original accepted Windows package; no operator checklist entries completed. GUI, gameplay, provider and performance gates remain pending. [Initial Windows evidence review](docs/evidence/P009.3-windows-initial.md). The operator explicitly deferred the remaining manual steps on 2026-12-15 to continue development. Preserve the initial Windows report; no unexecuted UAT or timing gate is PASS. Next independent technical work: P010 distribution-readiness audit on `candidate/p010-distribution-readiness`; no package rebuild or P006.8c repeat. No merge/release.
 
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P009.3 actual operator testing on candidate/p009-runtime; P009.2b technical acceptance PASS, initial Windows process evidence received, full runtime UAT pending.**
+**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P010 independent distribution-readiness audit (separate candidate branch). P009.2b technical acceptance PASS; P009.3 remaining operator observations explicitly DEFERRED, not PASS. Full runtime UAT remains unestablished.**
 
 Nhánh P000 lịch sử: `master` (mã ứng dụng); P007 làm việc trên nhánh ứng viên riêng, không merge master/main. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 
