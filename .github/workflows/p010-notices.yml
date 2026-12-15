@@ -19,8 +19,6 @@ jobs:
     if: github.ref == 'refs/heads/candidate/p010-distribution-readiness'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      CARGO_HOME: ${{ runner.temp }}/p0103-crates
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -32,6 +30,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Technical rejection tests and actual pinned crate archives
+        env:
+          CARGO_HOME: ${{ runner.temp }}/p0103-crates
         shell: bash
         run: |
           set -euo pipefail
@@ -39,6 +39,7 @@ jobs:
           cargo fetch --locked
       - name: Download original P008 packages and collect actual upstream text
         env:
+          CARGO_HOME: ${{ runner.temp }}/p0103-crates
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -69,8 +70,6 @@ jobs:
             artifact: 16858296275
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
-    env:
-      CARGO_HOME: ${{ runner.temp }}/p0103-features
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -83,6 +82,7 @@ jobs:
           python-version: '3.12'
       - name: Resolve native target with original builder toolchain (no build)
         env:
+          CARGO_HOME: ${{ runner.temp }}/p0103-features
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |

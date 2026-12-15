@@ -16,3 +16,7 @@ Base evidence commit `1e42d233a10b30776cf64fe01571e93626a0bacb`, previous audit 
 ## Next
 
 P010.3b independent collection acceptance and manual license text/exception/asset review. Do not modify frozen app or Cargo.lock, rebuild accepted packages, merge master, or release.
+
+## First workflow repair
+
+[Failure evidence](evidence/P010.3-first-workflow-failure.md): run 49594105493 failed before any job, identified unsupported runner context at job env; corrected step-local CARGO_HOME. Full new exact-head CI required. Previous evidence commit CI 49592403535 completed 2/2 PASS, 392 tests/OS.

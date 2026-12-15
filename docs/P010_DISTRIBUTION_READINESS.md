@@ -35,3 +35,5 @@ P010.3 implementation: [protocol](P010_3_NOTICE_AUDIT.md), tools/p010-notices.py
 Internal audit may finish even while actual runtime and profiling are deferred; public distribution, signing and release remain blocked until the outstanding gates and owner authorization are satisfied. Preserve all original evidence and distinguish PASS, BLOCKED, DEFERRED, and NOT_RUN. Do not merge master or release.
 
 [Local inventory evidence](evidence/P010.1-local-inventory.md)
+
+P010.3 initial workflow-definition repair: [evidence](evidence/P010.3-first-workflow-failure.md). No actual collection claim until corrected run is verified.
