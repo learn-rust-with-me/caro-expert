@@ -5,16 +5,17 @@ use std::cell::{Cell, RefCell};
 
 pub struct BoardView<'a> { pub board:&'a Board, pub last:Option<usize>, pub win:&'a [usize], pub interactive:bool }
 // Keep the immutable grid/labels cached across moves. A changed full-canvas
-// cached group causes full bounds damage on Tiny-Skia; live piece geometry
-// reports the actual painted paths. Snapshot comparison includes undo/swap/win.
+// cached group causes full bounds damage on Tiny-Skia; cache pieces only
+// within their occupied-cell union. Snapshot comparison includes undo/swap/win.
 pub struct BoardState {
     grid_geometry: canvas::Cache,
+    piece_geometry: canvas::Cache,
     snapshot: RefCell<Option<BoardSnapshot>>,
     drawn_hover: Cell<Option<usize>>,
 }
 impl Default for BoardState {
     fn default()->Self {
-        Self{grid_geometry:canvas::Cache::new(),snapshot:RefCell::new(None),drawn_hover:Cell::new(None)}
+        Self{grid_geometry:canvas::Cache::new(),piece_geometry:canvas::Cache::new(),snapshot:RefCell::new(None),drawn_hover:Cell::new(None)}
     }
 }
 struct BoardSnapshot { board: Board, last: Option<usize>, win: Vec<usize> }
@@ -24,6 +25,7 @@ impl BoardState {
         if snapshot.as_ref().is_some_and(|old|
             &old.board == view.board && old.last == view.last && old.win.as_slice() == view.win
         ) { return false; }
+        self.piece_geometry.clear();
         *snapshot = Some(BoardSnapshot {
             board: view.board.clone(), last: view.last, win: view.win.to_vec(),
         });
@@ -157,10 +159,10 @@ impl canvas::Program<Message> for BoardView<'_> {
         });
         let mut layers=vec![board_geometry];
         if let Some(damage_bounds)=g.piece_bounds(snapshot) {
-            // Live geometry instead of a freshly invalidated full-canvas cache.
-            // Cell interior fills include the stroke/halo extents in reported
-            // damage; leave the cached lattice lines unobscured.
-            let mut f=Frame::with_bounds(renderer,damage_bounds);
+            // Reuse unchanged pieces on hover/status redraws; invalidate only
+            // on visual snapshot changes. Bounds changes invalidate via Iced.
+            // This is an experiment: cached union damage may cost more on moves.
+            let piece_geometry=state.piece_geometry.draw_with_bounds(renderer,damage_bounds,|f| {
             let inset=1.25_f32.min(g.cell*0.15);
             let interior=Size::new(g.cell-2.0*inset,g.cell-2.0*inset);
             for p in 0..AREA {
@@ -175,7 +177,7 @@ impl canvas::Program<Message> for BoardView<'_> {
             for p in 0..AREA {
                 if let Some(side)=snapshot.board.at(p) {
                     let c=if snapshot.win.contains(&p){a::WIN}else{a::side_color(side)};
-                    mark(&mut f,g.center(p),g.cell,side,c);
+                    mark(f,g.center(p),g.cell,side,c);
                     if Some(p)==snapshot.last {
                         let o=g.origin(p);
                         let inset=g.cell*0.06;
@@ -187,10 +189,11 @@ impl canvas::Program<Message> for BoardView<'_> {
                 }
             }
             if let (Some(&first),Some(&last))=(snapshot.win.first(),snapshot.win.last()) {
-                line(&mut f,g.center(first),g.center(last),a::alpha(a::WIN,0.38),5.0);
+                line(f,g.center(first),g.center(last),a::alpha(a::WIN,0.38),5.0);
                 line(&mut f,g.center(first),g.center(last),a::WIN,2.0);
             }
-            layers.push(f.into_geometry());
+            });
+            layers.push(piece_geometry);
         }
         let hover=self.hover(bounds,cursor);
         state.drawn_hover.set(hover);
