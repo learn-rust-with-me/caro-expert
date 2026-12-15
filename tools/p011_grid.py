@@ -39,3 +39,15 @@ def grid_box(img, color):
             if not mask[int(y[len(y)//2]), int(x[len(x)//2])]:
                 return None
     return (left-1, top-1, (w+h)/2+2)
+
+def board_pixels(img, grid):
+    """Whole interior, including cell edges; exclude outside outer grid edge."""
+    x,y,span=grid
+    x,y,w=int(x)+1,int(y)+1,int(span)-2
+    return img[y:y+w,x:x+w]
+
+
+def cyan_trace_pixels(img, grid):
+    """Reject residual cyan hover marks in an expected empty Neon board."""
+    roi=board_pixels(img,grid).astype(np.int16)
+    return int(((roi[:,:,2]-roi[:,:,0]>60) & (roi[:,:,1]-roi[:,:,0]>65)).sum())

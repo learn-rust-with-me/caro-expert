@@ -1,0 +1,541 @@
+{
+  "schema": 1,
+  "head": "8171fc6ea3e19315582b92ca692c9cfea1081875",
+  "branch": "candidate/p011-neon-arena-ui",
+  "ci": {
+    "ordinary_run": 49588181756,
+    "visual_run": 49588181692,
+    "jobs": [
+      152697836170,
+      152697835405,
+      152697834918
+    ],
+    "tests_per_os": 396,
+    "job_logs_lines": 5179,
+    "conclusion": "SUCCESS"
+  },
+  "artifact": {
+    "id": 16904386462,
+    "bytes": 7937590,
+    "sha256": "47b281286e9c1d91a37da26bf5f97317ec34f1aa9ad084397a739330ed2b80ea",
+    "members": 73,
+    "report_sha256": "54d2e75ad68d92259bd63d40ee47b94aebf7b449287979513c12d8deb20e4aca",
+    "ablation_sha256": "751268d13a7bd7665de27fc57ae849b0609eb1ce5fa90aa8956767d4333b1f3f",
+    "independent_audit_sha256": "b6eeae7ee31b5dc1fda9e945087d72ae95911acdee0546c0a74b3de3a39244a4",
+    "candidate_sha256": "bd7240d8c1d6a8e5451b02143bd2ed5c600628d4baa23e16c5303f74e6724f3a",
+    "gradient_sha256": "61e340fb0281044b5d69dfd8b221e93352ceba717bf6c373897dff5722acdaf7",
+    "baseline_sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a"
+  },
+  "sample_columns": [
+    "row",
+    "col",
+    "click_to_x11_visible_ms"
+  ],
+  "acceptance": {
+    "raw": [
+      {
+        "variant": "baseline",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            13.2415
+          ],
+          [
+            7,
+            7,
+            13.641
+          ],
+          [
+            9,
+            9,
+            13.5039
+          ],
+          [
+            7,
+            9,
+            13.691
+          ],
+          [
+            9,
+            7,
+            13.6114
+          ],
+          [
+            6,
+            8,
+            13.431
+          ],
+          [
+            8,
+            6,
+            13.4269
+          ],
+          [
+            10,
+            8,
+            13.2788
+          ],
+          [
+            8,
+            10,
+            13.3169
+          ],
+          [
+            6,
+            6,
+            13.3299
+          ],
+          [
+            10,
+            10,
+            13.3569
+          ],
+          [
+            6,
+            10,
+            13.6357
+          ],
+          [
+            10,
+            6,
+            13.3853
+          ],
+          [
+            5,
+            8,
+            13.6015
+          ],
+          [
+            8,
+            5,
+            13.4286
+          ]
+        ]
+      },
+      {
+        "variant": "candidate",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            68.6247
+          ],
+          [
+            7,
+            7,
+            68.0087
+          ],
+          [
+            9,
+            9,
+            68.6581
+          ],
+          [
+            7,
+            9,
+            64.6801
+          ],
+          [
+            9,
+            7,
+            64.6675
+          ],
+          [
+            6,
+            8,
+            68.0722
+          ],
+          [
+            8,
+            6,
+            64.5629
+          ],
+          [
+            10,
+            8,
+            71.7382
+          ],
+          [
+            8,
+            10,
+            64.6684
+          ],
+          [
+            6,
+            6,
+            65.281
+          ],
+          [
+            10,
+            10,
+            68.5377
+          ],
+          [
+            6,
+            10,
+            64.8064
+          ],
+          [
+            10,
+            6,
+            65.5358
+          ],
+          [
+            5,
+            8,
+            68.5137
+          ],
+          [
+            8,
+            5,
+            67.7538
+          ]
+        ]
+      },
+      {
+        "variant": "candidate",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            64.6747
+          ],
+          [
+            8,
+            11,
+            65.0726
+          ],
+          [
+            5,
+            5,
+            65.0639
+          ],
+          [
+            11,
+            11,
+            61.963
+          ],
+          [
+            5,
+            11,
+            61.7846
+          ],
+          [
+            11,
+            5,
+            61.3895
+          ],
+          [
+            4,
+            8,
+            68.4372
+          ],
+          [
+            8,
+            4,
+            67.7345
+          ],
+          [
+            12,
+            8,
+            61.4894
+          ],
+          [
+            8,
+            12,
+            61.5395
+          ],
+          [
+            4,
+            4,
+            64.7261
+          ],
+          [
+            12,
+            12,
+            67.9504
+          ],
+          [
+            4,
+            12,
+            67.6436
+          ],
+          [
+            12,
+            4,
+            62.0073
+          ],
+          [
+            8,
+            9,
+            70.8233
+          ]
+        ]
+      },
+      {
+        "variant": "baseline",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            13.3232
+          ],
+          [
+            8,
+            11,
+            13.2841
+          ],
+          [
+            5,
+            5,
+            10.3842
+          ],
+          [
+            11,
+            11,
+            13.2996
+          ],
+          [
+            5,
+            11,
+            13.9095
+          ],
+          [
+            11,
+            5,
+            13.5572
+          ],
+          [
+            4,
+            8,
+            13.4189
+          ],
+          [
+            8,
+            4,
+            13.7488
+          ],
+          [
+            12,
+            8,
+            13.2127
+          ],
+          [
+            8,
+            12,
+            13.4206
+          ],
+          [
+            4,
+            4,
+            13.3882
+          ],
+          [
+            12,
+            12,
+            13.0019
+          ],
+          [
+            4,
+            12,
+            13.2412
+          ],
+          [
+            12,
+            4,
+            13.4402
+          ],
+          [
+            8,
+            9,
+            13.3896
+          ]
+        ]
+      }
+    ],
+    "baseline_p95_ms": 13.749,
+    "candidate_p95_ms": 70.823,
+    "absolute_gate_ms": 50,
+    "relative_gate_ms": 18.749,
+    "disposition": "FAIL",
+    "screenshots_verified": 20,
+    "empty_grid_checks": 72,
+    "hover_transitions": 12
+  },
+  "ablation": {
+    "raw": [
+      {
+        "variant": "reference",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            227.4837
+          ],
+          [
+            7,
+            7,
+            225.6918
+          ],
+          [
+            9,
+            9,
+            222.545
+          ],
+          [
+            7,
+            9,
+            228.779
+          ],
+          [
+            9,
+            7,
+            222.8516
+          ]
+        ]
+      },
+      {
+        "variant": "optimized",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            61.946
+          ],
+          [
+            7,
+            7,
+            65.5158
+          ],
+          [
+            9,
+            9,
+            65.4591
+          ],
+          [
+            7,
+            9,
+            64.9471
+          ],
+          [
+            9,
+            7,
+            68.2109
+          ]
+        ]
+      },
+      {
+        "variant": "optimized",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            64.9804
+          ],
+          [
+            8,
+            11,
+            62.1125
+          ],
+          [
+            5,
+            5,
+            65.3501
+          ],
+          [
+            11,
+            11,
+            64.5176
+          ],
+          [
+            5,
+            11,
+            62.0544
+          ]
+        ]
+      },
+      {
+        "variant": "reference",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            220.0387
+          ],
+          [
+            8,
+            11,
+            226.3532
+          ],
+          [
+            5,
+            5,
+            222.2692
+          ],
+          [
+            11,
+            11,
+            229.7119
+          ],
+          [
+            5,
+            11,
+            222.2514
+          ]
+        ]
+      }
+    ],
+    "reference_p95_ms": 229.712,
+    "optimized_p95_ms": 68.211,
+    "reduction_percent": 70.30586125235077,
+    "disposition": "DIAGNOSTIC_COMPLETE",
+    "screenshots_verified": 20,
+    "empty_grid_checks": 32,
+    "hover_transitions": 12
+  },
+  "rendering": {
+    "empty_centers_verified": 5400,
+    "full_frame_overpaint": "NOT_REPRODUCED",
+    "residual_cyan_edge_frames": 4,
+    "cyan_pixels_per_affected_frame": 164,
+    "affected_size": [
+      1408,
+      1056
+    ]
+  },
+  "local_diagnostic": {
+    "scope": "separate local diagnostic",
+    "baseline_hover_ms": [
+      36.189,
+      22.68
+    ],
+    "candidate_hover_ms": [
+      45.354,
+      50.573
+    ],
+    "baseline_click_ms": [
+      44.633,
+      24.403
+    ],
+    "candidate_click_ms": [
+      88.622,
+      109.386
+    ],
+    "ip_samples": 365,
+    "polling": 343,
+    "mask_u8": 6,
+    "raw_sha256": "720ef17198ec2b4f30bdece3b35b3451f34ff5c5a495e1e391364491ffd97384"
+  },
+  "physical_uat": "NOT_RUN",
+  "frame_intervals": "NOT_MEASURED",
+  "distribution": "BLOCKED"
+}

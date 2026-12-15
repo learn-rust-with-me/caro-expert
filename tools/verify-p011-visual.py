@@ -6,6 +6,9 @@ import json
 import math
 from pathlib import Path
 import struct
+from PIL import Image
+import numpy as np
+from p011_grid import cyan_trace_pixels
 
 BASELINE_SHA="9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a"
 def require(ok,msg):
@@ -27,6 +30,8 @@ def main():
         require(l["binary_sha256"]==(BASELINE_SHA if v=="baseline" else candidate),"binary hash mismatch")
         require(l["actual_physical_uat"]=="NOT_RUN" and l["hover_transitions"]==3 and l["warmup_excluded"]==1 and len(l["raw"])==15,"lane coverage mismatch")
         require(l["empty_grid_checks"]==18,"empty grid integrity coverage mismatch")
+        require(l["strict_empty_trace_checks"]==(22 if v=="candidate" else 0) and
+                l["full_hover_restore"]==(v=="candidate"),"strict empty trace coverage mismatch")
         raw=l["raw"];positions.setdefault(v,[]).extend((s["row"],s["col"]) for s in raw)
         times.setdefault(v,[]).extend(s["click_to_x11_visible_ms"] for s in raw)
         require(len(l["captures"])==5,"screenshot coverage mismatch")
@@ -38,6 +43,8 @@ def main():
             require(sha(path)==c["sha256"],"screenshot digest mismatch")
             raw=path.read_bytes();require(raw[:8]==b"\x89PNG\r\n\x1a\n" and raw[12:16]==b"IHDR","invalid PNG")
             require(tuple(c["size"])==struct.unpack(">II",raw[16:24]),"PNG size mismatch")
+            if v=="candidate" and name.endswith("-empty.png"):
+                require(cyan_trace_pixels(np.asarray(Image.open(path).convert("RGB")),c["grid"])==0,"residual cyan trace in candidate screenshot")
     require(positions["baseline"]==positions["candidate"] and len(set(positions["baseline"]))==30,"paired positions mismatch")
     for v,vals in times.items():
         require(len(vals)==30 and all(isinstance(x,(int,float)) and math.isfinite(x) and x>0 for x in vals),"invalid samples")

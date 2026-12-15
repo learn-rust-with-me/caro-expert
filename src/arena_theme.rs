@@ -47,9 +47,9 @@ fn fade(a:Color,b:Color)->Background {
     gradient::Linear::new(iced::Radians(0.0)).add_stop(0.0,a).add_stop(1.0,b).into()
 }
 pub fn backdrop(_: &Theme)->container::Style {
-    // Full-window gradients dominated CPU raster work in the pinned P011 profile.
-    // Use a solid surface; keep small accent and button gradients.
-    container::Style { background:Some(BG.into()),text_color:Some(TEXT),..Default::default() }
+    // The application theme already clears the framebuffer to BG. Do not
+    // rasterize a second full-window quad over the same opaque color.
+    container::Style { text_color:Some(TEXT),..Default::default() }
 }
 pub fn panel(_: &Theme)->container::Style {
     container::Style {
@@ -126,7 +126,9 @@ mod tests {
     #[test]
     fn large_arena_surfaces_use_solid_opaque_fills() {
         let t=theme();
-        assert_eq!(backdrop(&t).background,Some(Background::Color(BG)));
+        assert_eq!(backdrop(&t).background,None);
+        assert_eq!(backdrop(&t).border.width,0.0);
+        assert_eq!(t.palette().background,BG);
         assert_eq!(panel(&t).background,Some(Background::Color(PANEL)));
         assert_eq!(BG.a,1.0);
         assert_eq!(PANEL.a,1.0);

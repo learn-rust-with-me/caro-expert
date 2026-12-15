@@ -4,16 +4,17 @@ use iced::widget::canvas::{self, Path, Stroke, Frame, Geometry, Action, Event};
 use std::cell::{Cell, RefCell};
 
 pub struct BoardView<'a> { pub board:&'a Board, pub last:Option<usize>, pub win:&'a [usize], pub interactive:bool }
-// Canvas state survives Game::view rebuilds. Cache board visuals separately
-// from hover, and compare the full board rather than only the stone count.
+// Keep the immutable grid/labels cached across moves. A changed full-canvas
+// cached group causes full bounds damage on Tiny-Skia; live piece geometry
+// reports the actual painted paths. Snapshot comparison includes undo/swap/win.
 pub struct BoardState {
-    geometry: canvas::Cache,
+    grid_geometry: canvas::Cache,
     snapshot: RefCell<Option<BoardSnapshot>>,
     drawn_hover: Cell<Option<usize>>,
 }
 impl Default for BoardState {
     fn default()->Self {
-        Self{geometry:canvas::Cache::new(),snapshot:RefCell::new(None),drawn_hover:Cell::new(None)}
+        Self{grid_geometry:canvas::Cache::new(),snapshot:RefCell::new(None),drawn_hover:Cell::new(None)}
     }
 }
 struct BoardSnapshot { board: Board, last: Option<usize>, win: Vec<usize> }
@@ -23,7 +24,6 @@ impl BoardState {
         if snapshot.as_ref().is_some_and(|old|
             &old.board == view.board && old.last == view.last && old.win.as_slice() == view.win
         ) { return false; }
-        self.geometry.clear();
         *snapshot = Some(BoardSnapshot {
             board: view.board.clone(), last: view.last, win: view.win.to_vec(),
         });
@@ -49,6 +49,14 @@ impl Grid {
     }
     fn origin(self,p:usize)->Point {Point::new(self.x+(p%N) as f32*self.cell,self.y+(p/N) as f32*self.cell)}
     fn center(self,p:usize)->Point {let o=self.origin(p);Point::new(o.x+self.cell/2.0,o.y+self.cell/2.0)}
+    fn cell_bounds(self,p:usize)->Rectangle {
+        Rectangle::new(self.origin(p),Size::new(self.cell,self.cell))
+    }
+    fn piece_bounds(self, snapshot:&BoardSnapshot)->Option<Rectangle> {
+        (0..AREA).filter(|&p| snapshot.board.at(p).is_some() ||
+            snapshot.last==Some(p) || snapshot.win.contains(&p))
+            .map(|p| self.cell_bounds(p)).reduce(|a,b|a.union(&b))
+    }
     fn at(self,p:Point)->Option<usize>{
         let x=(p.x-self.x)/self.cell;let y=(p.y-self.y)/self.cell;
         if x>=0.0 && y>=0.0 && x<N as f32 && y<N as f32{Some(y.floor() as usize*N+x.floor() as usize)}else{None}
@@ -91,16 +99,12 @@ impl canvas::Program<Message> for BoardView<'_> {
     }
     fn draw(&self,state:&BoardState,renderer:&Renderer,_theme:&Theme,bounds:Rectangle,cursor:mouse::Cursor)->Vec<Geometry>{
         state.sync(self);
+        let snapshot=state.snapshot.borrow();
+        let snapshot=snapshot.as_ref().expect("synced board snapshot");
         let g=Grid::new(bounds);let span=g.cell*N as f32;
-        let board_geometry=state.geometry.draw(renderer,bounds.size(),|f|{
+        let board_geometry=state.grid_geometry.draw(renderer,bounds.size(),|f|{
         let origin=Point::new(g.x,g.y);
         f.fill_rectangle(origin,Size::new(span,span),a::GRID);
-        for p in 0..AREA {
-            let c=if self.win.contains(&p) {Some(a::alpha(a::WIN,0.19))}
-                else if Some(p)==self.last {Some(a::alpha(a::GRID_EDGE,0.20))}
-                else {self.board.at(p).map(|s|a::alpha(a::side_color(s),if s==Side::O{0.10}else{0.04}))};
-            if let Some(c)=c {f.fill_rectangle(g.origin(p),Size::new(g.cell,g.cell),c);}
-        }
         for i in 0..=N {
             let d=i as f32*g.cell;
             let (c,w)=if i==0||i==N {(a::GRID_EDGE,1.2)}else{(a::GRID_LINE,1.0)};
@@ -113,46 +117,67 @@ impl canvas::Program<Message> for BoardView<'_> {
             f.fill_text(canvas::Text{content:label.clone(),position:Point::new(g.x+(i as f32+0.5)*g.cell-label_size*0.54,g.y-label_size-6.0),color:a::MUTED,size:Pixels(label_size),..Default::default()});
             f.fill_text(canvas::Text{content:label,position:Point::new(g.x-label_size*1.3-5.0,g.y+(i as f32+0.5)*g.cell-label_size*0.55),color:a::MUTED,size:Pixels(label_size),..Default::default()});
         }
-        for p in 0..AREA {
-            if let Some(side)=self.board.at(p) {
-                let c=if self.win.contains(&p){a::WIN}else{a::side_color(side)};
-                mark(f,g.center(p),g.cell,side,c);
-                if Some(p)==self.last {
+        });
+        let mut layers=vec![board_geometry];
+        if let Some(damage_bounds)=g.piece_bounds(snapshot) {
+            // Live geometry instead of a freshly invalidated full-canvas cache.
+            // Cell interior fills include the stroke/halo extents in reported
+            // damage; leave the cached lattice lines unobscured.
+            let mut f=Frame::with_bounds(renderer,damage_bounds);
+            let inset=1.25_f32.min(g.cell*0.15);
+            let interior=Size::new(g.cell-2.0*inset,g.cell-2.0*inset);
+            for p in 0..AREA {
+                let c=if snapshot.win.contains(&p) {Some(a::alpha(a::WIN,0.19))}
+                    else if Some(p)==snapshot.last {Some(a::alpha(a::GRID_EDGE,0.20))}
+                    else {snapshot.board.at(p).map(|s|a::alpha(a::side_color(s),if s==Side::O{0.10}else{0.04}))};
+                if let Some(c)=c {
                     let o=g.origin(p);
-                    let inset=g.cell*0.06;
-                    f.stroke_rectangle(Point::new(o.x+inset,o.y+inset),
-                        Size::new(g.cell-2.0*inset,g.cell-2.0*inset),
-                        Stroke::default().with_color(a::AMBER).with_width(1.4));
-                    f.fill(&Path::circle(Point::new(o.x+g.cell*0.85,o.y+g.cell*0.15),(g.cell*0.06).clamp(1.4,2.6)),a::AMBER);
+                    f.fill_rectangle(Point::new(o.x+inset,o.y+inset),interior,c);
                 }
             }
+            for p in 0..AREA {
+                if let Some(side)=snapshot.board.at(p) {
+                    let c=if snapshot.win.contains(&p){a::WIN}else{a::side_color(side)};
+                    mark(&mut f,g.center(p),g.cell,side,c);
+                    if Some(p)==snapshot.last {
+                        let o=g.origin(p);
+                        let inset=g.cell*0.06;
+                        f.stroke_rectangle(Point::new(o.x+inset,o.y+inset),
+                            Size::new(g.cell-2.0*inset,g.cell-2.0*inset),
+                            Stroke::default().with_color(a::AMBER).with_width(1.4));
+                        f.fill(&Path::circle(Point::new(o.x+g.cell*0.85,o.y+g.cell*0.15),(g.cell*0.06).clamp(1.4,2.6)),a::AMBER);
+                    }
+                }
+            }
+            if let (Some(&first),Some(&last))=(snapshot.win.first(),snapshot.win.last()) {
+                line(&mut f,g.center(first),g.center(last),a::alpha(a::WIN,0.38),5.0);
+                line(&mut f,g.center(first),g.center(last),a::WIN,2.0);
+            }
+            layers.push(f.into_geometry());
         }
-        if let (Some(&first),Some(&last))=(self.win.first(),self.win.last()) {
-            line(f,g.center(first),g.center(last),a::alpha(a::WIN,0.38),5.0);
-            line(f,g.center(first),g.center(last),a::WIN,2.0);
-        }
-        });
         let hover=self.hover(bounds,cursor);
         state.drawn_hover.set(hover);
-        if let Some(p)=hover.filter(|_|g.cell>2.0){
-            let mut overlay=Frame::new(renderer,bounds.size());
+        if let Some(p)=hover.filter(|_|g.cell>5.0) {
             let o=g.origin(p);
-            overlay.fill_rectangle(Point::new(o.x+1.0,o.y+1.0),
-                Size::new(g.cell-2.0,g.cell-2.0),a::alpha(a::CYAN,0.14));
-            overlay.stroke_rectangle(Point::new(o.x+1.0,o.y+1.0),Size::new(g.cell-2.0,g.cell-2.0),
-                Stroke::default().with_color(a::CYAN).with_width(1.2));
+            let mut overlay=Frame::with_bounds(renderer,g.cell_bounds(p));
+            // Filled outer/inner rectangles report the entire visible region;
+            // stroked paths can extend beyond Tiny-Skia's damage bounds.
+            overlay.fill_rectangle(Point::new(o.x+1.5,o.y+1.5),
+                Size::new(g.cell-3.0,g.cell-3.0),a::CYAN);
+            overlay.fill_rectangle(Point::new(o.x+2.7,o.y+2.7),
+                Size::new((g.cell-5.4).max(0.1),(g.cell-5.4).max(0.1)),
+                Color::from_rgb8(21,56,78));
             overlay.fill(&Path::circle(g.center(p),(g.cell*0.075).clamp(1.2,3.0)),a::CYAN);
-            vec![board_geometry,overlay.into_geometry()]
-        }else{
-            vec![board_geometry]
+            layers.push(overlay.into_geometry());
         }
+        layers
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn cache_invalidates_on_board_visual_changes(){
+    fn snapshot_invalidates_on_board_visual_changes(){
         fn view<'a>(board:&'a Board,last:Option<usize>,win:&'a [usize],interactive:bool)->BoardView<'a>{
             BoardView{board,last,win,interactive}
         }
@@ -169,6 +194,20 @@ mod tests {
         b.put(113,Side::X);
         assert!(state.sync(&view(&b,None,&[112],true)));
         assert!(state.sync(&view(&Board::default(),None,&[],true)));
+    }
+    #[test]
+    fn live_piece_damage_stays_within_occupied_cell_bounds() {
+        let g=Grid::new(Rectangle{x:0.0,y:0.0,width:600.0,height:560.0});
+        let mut s=BoardSnapshot{board:Board::default(),last:None,win:vec![]};
+        assert!(g.piece_bounds(&s).is_none());
+        s.board.put(112,Side::X);s.last=Some(112);
+        assert_eq!(g.piece_bounds(&s),Some(g.cell_bounds(112)));
+        s.board.put(113,Side::O);s.last=Some(113);
+        assert_eq!(g.piece_bounds(&s),Some(g.cell_bounds(112).union(&g.cell_bounds(113))));
+        s.win=vec![0,AREA-1];
+        assert_eq!(g.piece_bounds(&s),Some(g.cell_bounds(0).union(&g.cell_bounds(AREA-1))));
+        s=BoardSnapshot{board:Board::default(),last:None,win:vec![]};
+        assert!(g.piece_bounds(&s).is_none());
     }
     #[test]
     fn hover_is_limited_to_interactive_empty_cells(){

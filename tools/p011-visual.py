@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 from Xlib import X, display
 from Xlib.ext import xtest
-from p011_grid import grid_box
+from p011_grid import grid_box, board_pixels, cyan_trace_pixels
 
 BASELINE_SHA = "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a"
 PALETTES = {"baseline": {"grid": (23,35,52), "x": (101,193,255), "o": (255,178,108)},
@@ -76,13 +76,13 @@ def stats(values):
             "p95_ms":round(percentile(values,.95),3),"p99_ms":round(percentile(values,.99),3),
             "max_ms":round(max(values),3)}
 
-def run_lane(conn, variant, binary, out, lane, positions, sizes):
+def run_lane(conn, variant, binary, out, lane, positions, sizes, strict_empty_trace=False):
     pal=PALETTES[variant]; root=conn.screen().root
     before={w.id for w in root.query_tree().children}
     env={**os.environ,"WINIT_UNIX_BACKEND":"x11","WINIT_X11_SCALE_FACTOR":"1"}
     env.pop("WAYLAND_DISPLAY",None)
     prefix=out/f"{variant}-{lane}"
-    raw=[]; read_ms=[]; captures=[]; win=None
+    raw=[]; read_ms=[]; captures=[]; win=None; strict_checks=0
     with prefix.with_suffix(".stdout.txt").open("wb") as stdout,prefix.with_suffix(".stderr.txt").open("wb") as stderr:
         proc=subprocess.Popen([str(binary.resolve())],env=env,stdout=stdout,stderr=stderr)
         try:
@@ -108,13 +108,24 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes):
                 xtest.fake_input(conn,X.ButtonPress,detail=1);conn.sync();time.sleep(.02)
                 xtest.fake_input(conn,X.ButtonRelease,detail=1);conn.sync();time.sleep(.08)
             def resize(w,h):
+                nonlocal strict_checks
                 win.configure(x=20,y=20,width=w,height=h);conn.sync()
                 wait_for(lambda: (win.get_geometry().width,win.get_geometry().height)==(w,h),"resize")
                 move(w-3,h-3);time.sleep(.25)
-                return wait_for(lambda:grid_box(pixels(win),pal["grid"]),"square rendered grid")
+                def clean_grid():
+                    img=pixels(win)
+                    box=grid_box(img,pal["grid"])
+                    if box is None or (strict_empty_trace and cyan_trace_pixels(img,box)):
+                        return None
+                    return box
+                box=wait_for(clean_grid,"square rendered grid without cyan residual")
+                if strict_empty_trace: strict_checks+=1
+                return box
             def capture(label,w,h,grid,extra=None):
                 path=out/f"{variant}-{lane}-{label}.png"
-                screenshot(win,path)
+                img=screenshot(win,path)
+                if strict_empty_trace and label.endswith("-empty"):
+                    require(cyan_trace_pixels(img,grid)==0,"captured empty board has cyan residual")
                 entry={"size":[w,h],"grid":grid,"file":path.name,"sha256":digest(path)}
                 if extra: entry.update(extra)
                 captures.append(entry)
@@ -124,21 +135,27 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes):
             grid=resize(*SIZES[0]); w,h=SIZES[0]
             empty_grid_checks=0
             def assert_empty_grid(label):
-                nonlocal empty_grid_checks
+                nonlocal empty_grid_checks, strict_checks
                 def check():
                     img=pixels(win)
                     observed=grid_box(img,pal["grid"])
                     return (observed is not None
                             and all(abs(a-b)<=1.0 for a,b in zip(observed,grid))
-                            and counts(img,grid,pal)=={"x":0,"o":0})
+                            and counts(img,grid,pal)=={"x":0,"o":0}
+                            and (not strict_empty_trace or cyan_trace_pixels(img,grid)==0))
                 wait_for(check,label)
                 empty_grid_checks+=1
+                if strict_empty_trace: strict_checks+=1
+            empty_pixels=board_pixels(pixels(win),grid).copy() if strict_empty_trace else None
             b0=region(grid,7,7); b1=region(grid,7,8)
             initial0=pixels(win,b0).copy(); initial1=pixels(win,b1).copy()
             move(*center(grid,7,7)); wait_for(lambda:not np.array_equal(pixels(win,b0),initial0),"hover enter")
             move(*center(grid,7,8)); wait_for(lambda:np.array_equal(pixels(win,b0),initial0) and not np.array_equal(pixels(win,b1),initial1),"adjacent hover redraw")
             move(w-3,h-3);wait_for(lambda:np.array_equal(pixels(win,b1),initial1),"hover leave")
             assert_empty_grid("full empty grid intact after hover leave")
+            if strict_empty_trace:
+                wait_for(lambda:np.array_equal(board_pixels(pixels(win),grid),empty_pixels),
+                         "whole board pixels restored after hover leave")
             for index,(row,col) in enumerate([POSITIONS[0]]+positions):
                 box=region(grid,row,col)
                 require(not matches(pixels(win,box),pal["x"]),"sample begins occupied")
@@ -173,7 +190,8 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes):
             click(w-66,42);move(w-3,h-3)
             assert_empty_grid("reset after gameplay preserves exact grid colors")
             return {"variant":variant,"lane":lane,"binary_sha256":digest(binary),"captures":captures,"hover_transitions":3,
-                    "warmup_excluded":1,"empty_grid_checks":empty_grid_checks,"raw":raw,"roi_read_overhead":stats(read_ms),"actual_physical_uat":"NOT_RUN"}
+                    "warmup_excluded":1,"empty_grid_checks":empty_grid_checks,
+                    "strict_empty_trace_checks":strict_checks,"full_hover_restore":strict_empty_trace,"raw":raw,"roi_read_overhead":stats(read_ms),"actual_physical_uat":"NOT_RUN"}
         except Exception:
             if win is not None:
                 try: screenshot(win,out/f"{variant}-{lane}-failure.png")
@@ -207,7 +225,7 @@ def main():
             "display":{"resolution":[1600,1200],"scale":1,"depth":24}}
     try:
         for v,b,l,positions in schedule:
-            print("Lane",v,l,flush=True);results.append(run_lane(conn,v,b,a.out,l,positions,SIZES))
+            print("Lane",v,l,flush=True);results.append(run_lane(conn,v,b,a.out,l,positions,SIZES,strict_empty_trace=(v=="candidate")))
         summary={}
         for v in {r["variant"] for r in results}:
             values=[s["click_to_x11_visible_ms"] for r in results if r["variant"]==v for s in r["raw"]]
