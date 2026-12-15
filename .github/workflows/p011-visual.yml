@@ -28,7 +28,22 @@ jobs:
       - name: Install technical display and build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev libx11-xcb-dev
+          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+      - name: Verify dynamically loaded XKB X11 runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p011-evidence
+          dpkg-query -W libxkbcommon0 libxkbcommon-x11-0 libxcb-xkb1 > p011-evidence/xkb-runtime-packages.txt
+          /usr/bin/python3 - <<'PY' | tee p011-evidence/xkb-runtime-preflight.txt
+          import ctypes
+          ctypes.CDLL("libxkbcommon.so.0")
+          x11=ctypes.CDLL("libxkbcommon-x11.so.0")
+          for name in ("xkb_x11_setup_xkb_extension", "xkb_x11_get_core_keyboard_device_id",
+                       "xkb_x11_keymap_new_from_device", "xkb_x11_state_new_from_device"):
+              getattr(x11, name)
+              print("Loaded", name)
+          PY
       - name: Pin source and build candidate
         shell: bash
         run: |

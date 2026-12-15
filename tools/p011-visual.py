@@ -95,7 +95,11 @@ def run_lane(conn, variant, binary, out, lane, positions, sizes):
         proc=subprocess.Popen([str(binary.resolve())],env=env,stdout=stdout,stderr=stderr)
         try:
             def find_window():
-                require(proc.poll() is None,"app exited before window mapped")
+                exit_code=proc.poll()
+                if exit_code is not None:
+                    stderr.flush()
+                    tail=prefix.with_suffix(".stderr.txt").read_text(encoding="utf-8",errors="replace")[-4000:]
+                    raise RuntimeError(f"app exited before window mapped (exit {exit_code}): {tail}")
                 for w in root.query_tree().children:
                     if w.id not in before:
                         g=w.get_geometry()

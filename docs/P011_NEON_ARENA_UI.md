@@ -1,6 +1,6 @@
 # Neon Arena UI — candidate P011.1
 
-Status: P011.1_TECHNICAL_CI_PASS / P011.2_X11_EVIDENCE_CI_PENDING / DESKTOP_VISUAL_UAT_NOT_RUN.
+Status: P011.2b_ORDINARY_CI_PASS / X11_RUNTIME_REMEDIATION_CI_PENDING / VISUAL_ACCEPTANCE_NOT_RUN / DESKTOP_VISUAL_UAT_NOT_RUN.
 
 The user supplied a dark neon CARO / AI ARENA screenshot on 2026-12-15. This candidate implements its visual direction in native Rust/Iced 0.14, not a screenshot or web wrapper. Isolated branch from P010 head `73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9`; the P010 distribution/security baseline and original packages remain frozen and must not be replaced by this candidate.
 
@@ -22,3 +22,7 @@ The reference's sample count and skipped row label are not copied; the visible s
 ## P011.2 — Visual fidelity & performance acceptance
 
 [Preflight evidence](evidence/P011.2-preflight-e788730.md). Dedicated native Xvfb workflow observes actual app framebuffer on Linux, pairs original accepted baseline and candidate at the same size, records 30 first-move proxy samples each and 20 actual screenshots. New technical review target is explicitly not physical frame/display latency. Review exact-head ordinary CI plus visual workflow, download/hash and independently verify evidence with tools/verify-p011-visual.py; visually inspect the three window sizes and real played boards before accepting fidelity. Physical Windows/Linux desktop DPI, active-frame p95 <=33 ms, physical click-to-visible p95 <=50 ms and full gameplay/provider observations remain NOT_RUN. Do not overwrite P010 frozen source/packages or merge/release.
+
+## P011.2b — first attempt disposition and targeted runner repair
+
+Ordinary CI [49516235149](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49516235149) PASS (2/2, 394 tests per OS). Visual run [49516235330](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49516235330) failed before baseline window mapped, with zero completed lanes. Independent download and SHA-256 check of failure evidence identifies the `xkbcommon-dl 0.4.2` X11 loader panic, not a candidate-rendering regression. See [first-attempt evidence](evidence/P011.2b-first-attempt-5a9b1fc.md). Install `libxkbcommon-x11-0` on the Xvfb CI runner, capture package versions, and require successful dlopen of the SONAME and four loader symbols before testing. This also establishes a dynamic Linux runtime dependency for later distribution documentation, not a modification to the frozen P010 audit or packages. Re-evaluate both workflows at the remediation exact-head; require complete A/B/B/A, all screenshot digests, 60 raw observations, independent verifier and visual review. Do not weaken original gates or substitute a rerun for the recorded first-attempt failure.

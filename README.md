@@ -1,8 +1,10 @@
 ## P011.1 — Neon Arena UI candidate (isolated)
 
-**P011.1_TECHNICAL_CI_PASS; P011.2 native X11 evidence CI pending; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+**P011.2b_ORDINARY_CI_PASS / X11_RUNTIME_REMEDIATION_CI_PENDING / VISUAL_ACCEPTANCE_NOT_RUN; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
 
 P011.2: [preflight evidence](docs/evidence/P011.2-preflight-e788730.md). Added real X11 framebuffer screenshot/latency evidence on Linux with exact original accepted baseline, paired 30 positions per variant, three resize sizes, actual hover/move/reset and independent evidence verifier. No physical UAT, FPS or candidate visual acceptance until actual evidence is reviewed.
+
+P011.2b: [first-attempt failure and remediation evidence](docs/evidence/P011.2b-first-attempt-5a9b1fc.md). Ordinary exact-head CI 2/2 PASS, 394 tests per OS. Visual run 49516235330 failed at baseline startup: dynamically loaded XKB X11 library missing/unloadable. Add `libxkbcommon-x11-0` to the technical runner, verify SONAME and required symbols before build, and retain complete startup stderr on failure. New exact-head workflow pending; no screenshot or paired latency acceptance yet. Original packages, UI application source, engine and Cargo.lock unchanged in this remediation.
 
 # Caro Iced v0.2.0 — Đấu AI
 
