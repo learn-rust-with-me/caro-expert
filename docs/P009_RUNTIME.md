@@ -1,6 +1,6 @@
 # P009.1 — Package-pinned runtime operator acceptance
 
-Status: P008_PACKAGE_TECHNICAL_PASS / P009_HARNESS_CI_PENDING / ACTUAL_RUNTIME_UAT_NOT_RUN.
+Status: P008_PACKAGE_TECHNICAL_PASS / P009_ORIGINAL_CI_PASS / P009_EVIDENCE_STATUS_FIX_CI_PENDING / ACTUAL_RUNTIME_UAT_NOT_RUN.
 
 P008 tested packaging head `53dbe31517e7b5b7e60859946e7fe6a073b27f91`, run 49496358146 attempt 1, accepted app `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a`. The operator harness only uses these immutable accepted original Actions ZIP bytes, never rebuilds or downloads a different candidate. Internal authorized testing only. No root LICENSE / redistribution clearance. No merge, release, or P006.8c re-run.
 
@@ -30,3 +30,7 @@ Use `--verify-only` to check bytes without launching. If `py` is missing, instal
 - CI downloads original artifacts using explicit IDs, tests verify-only on Windows/Linux and rejection of byte-tampered and missing input; these are technical regression checks only. CI must pass exact head before operator handoff. Artifacts expire 2027-01-14 UTC; preserve originals for authorized testing. No silent fallback to new artifact.
 - Actual Windows/Linux clean-machine GUI, loader dependency closure, real provider success/fallback/cancellation, responsiveness and baseline comparison remain NOT_RUN until operator evidence and independent review. No simulated UAT.
 - License/third-party notices, redistribution and signing are separate gates. No release.
+
+## P009.2 audit
+
+Original CI 49499900487 and 49499900642 both PASS at `036e999e717d564c8a878d0995b03801885a7a2f`; expanded audit reproduced incorrect static PASS on extraction-directory failure. Tooling-only correction delays PASS until extraction and evidence copies are rehashed. Revised 4/4 regression cases passed locally with each original package; native exact-head Windows/Linux CI still required. See [audit evidence](evidence/P009.2-audit-036e999.md). Operator handoff remains pending until both revised workflows pass. Package pins and app source unchanged.

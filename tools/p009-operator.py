@@ -205,7 +205,7 @@ def main():
     try:
         name,p,data = verified_package(args.original_zip)
         report.update({"package_platform":name,"artifact_id":p["artifact_id"],"original_sha256":p["outer_sha"],
-                       "archive_sha256":p["archive_sha"],"binary_sha256":p["binary_sha"],"static_verification":"PASS"})
+                       "archive_sha256":p["archive_sha"],"binary_sha256":p["binary_sha"]})
         with tempfile.TemporaryDirectory(prefix="caro-p009-") as tmp:
             app = Path(tmp)
             for filename, contents in data.items():
@@ -215,7 +215,10 @@ def main():
                     target.chmod(0o755)
                 else:
                     (out/filename).write_bytes(contents)
+                    require(digest((out/filename).read_bytes()) == digest(contents), "evidence copy rehash mismatch")
                 require(digest(target.read_bytes()) == digest(contents), "extraction rehash mismatch")
+            # Report PASS only after fresh extraction and retained evidence copies are rehashed.
+            report["static_verification"] = "PASS"
             if args.verify_only:
                 rc=0
             else:
@@ -240,6 +243,7 @@ def main():
                     rc=0 if report["exit_code"] == 0 else 1
                 report["runtime_uat"]="OPERATOR_OBSERVATION_PENDING"
     except (Exception, KeyboardInterrupt) as exc:
+        rc = 1
         report["error"]=str(exc) or type(exc).__name__
         if report["static_verification"] == "NOT_RUN":
             report["static_verification"]="FAIL"
