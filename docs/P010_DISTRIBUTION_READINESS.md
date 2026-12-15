@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_SECURITY_PROVENANCE_CI_PENDING / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3_NOTICE_REVIEW_NEXT / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -21,6 +21,8 @@ P010.1 exact-head final acceptance: [evidence](evidence/P010.1-final-ea66bd9.md)
 After P010.1 exact-head acceptance, run a dated RustSec advisory scan against the exact frozen lock; record scanner version, advisory DB revision, full machine-readable results, and separate affected, informational and unverified items. Check crate source provenance, native runtime dependency inventory and CI action pins. Do not silently ignore or fix findings by modifying the frozen dependency lock; isolate any justified remediation on a new candidate. An advisory scan is not a proof of absence of vulnerabilities.
 
 P010.2 candidate workflow: `.github/workflows/p010-security.yml`. Scanner cargo-audit 0.23.0 (upstream release 2026-11-10); RustSec advisory DB pinned to `e38d1f9528843c0beafa140dfd9f646e74728dec` (2026-12-15). No advisory ignores, target/severity filters, or lock changes. Verify all 370 downloaded registry crate archive SHA-256 values versus frozen Cargo.lock; static imports and ELF version requirements from exact original binaries, never launch. Preserve full scanner JSON, stderr, scanner version/digest, DB revision, source/registry and CI static reports; findings require disposition rather than an automatic security PASS. The scan is time-scoped; historical build attestations, clean-machine dynamic closure, system package vulnerability scan, license/notice review, complete yanked-status verification and all deferred actual UAT are unverified. No original package rebuild.
+
+P010.2 final exact-head acceptance: [final evidence](evidence/P010.2-final-73d8fdf.md) and [machine-readable summary](evidence/p010-73d8fdf/final.json). Audit execution PASS, all 370 registry checksums matched in CI, independent full lock/report and package verification PASS. RustSec snapshot: zero vulnerability-class entries, two unresolved informational findings (ttf-parser unmaintained, lru unsound); both are present in the two inventories, actual compiled feature reachability is NOT_ESTABLISHED. Preserve frozen application, lock and package bytes. Follow-up: feature-specific dependency graph and remediation feasibility, remaining 58 mutable workflow refs, registry yank and native-system advisory checks. No unverified security clearance. P010.3 may independently collect and review notice material without claiming distribution eligibility.
 
 ## P010.3: License and notice review
 
