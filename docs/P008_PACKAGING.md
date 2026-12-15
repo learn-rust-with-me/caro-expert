@@ -1,0 +1,25 @@
+# P008 — Windows/Linux packaging and independent verification
+
+Status: P008_PACKAGE_IMPLEMENTED / PACKAGE_CI_PENDING / RUNTIME_UAT_PENDING.
+
+## Frozen acceptance and scope
+
+P007.2 technical PASS at dfc26332c9934bc8fd761e3bb1a03fd6e092e85a, CI 49489477219 attempt 1 (2/2 Windows/Linux, 392 test executions each including 11 provider tests). Final evidence parent 6e1682db82fbe16ee6444a1f6f5aab94cb6fe9ce. P008 branch candidate/p008-packaging. All src/ files, Cargo.toml and Cargo.lock must be byte-identical to the tested application tree. Expert remains 12 ply, 1700 ms, one worker. P006.8c deferred by user; no attribution or strength promotion. No merge or release.
+
+P008.1 creates native x86-64 portable candidate archives: Windows MSVC ZIP and Ubuntu 24.04 GNU/Linux tar.gz, not installers. No new Rust dependency or app behavior. Use Python 3.12 stdlib packaging, explicit native release target with cargo --locked, exact HEAD and source pin checks. Include app binary, BUILD.json, DEPENDENCIES.json, RUNTIME.txt, QUICKSTART.md, MANIFEST.json and external SHA-256 sidecar. Fixed archive entry metadata reduces avoidable variance; no reproducible binary-build claim. Dependency inventory is Cargo resolved metadata, not a complete notice/SBOM or license clearance. Repo has no root LICENSE; public distribution, signing and release are blocked pending owner decision and complete license/notice review. Internal CI artifacts for authorized testing only. No bundled Ollama/model/installer.
+
+## Acceptance gates
+
+- [ ] Exact packaging head ordinary Windows/Linux CI passes, all target tests and locked release build. 
+- [ ] Two native package jobs pass; verify exact source tree and lock, artifact membership and manifest, archive SHA-256, binary SHA-256, native architecture (PE32+ AMD64 GUI / ELF64 x86-64), permission bits, fresh extraction and rehash.
+- [ ] Negative verifier regressions for traversal/duplicate/link/missing members, malformed metadata, bad archive digest and wrong architecture pass on both OS.
+- [ ] Independent Linux review downloads original Actions artifact ZIP bytes for both platforms, compares GitHub SHA-256 and run/head/attempt metadata, rejects unsafe outer paths and verifies both inner packages. Keep both original artifacts and summary. No mixing attempts.
+- [ ] Native Linux loader dependency report (ldd, readelf version info) has no missing libs on the builder. This is not older distro compatibility. Windows clean-machine DLL closure remains unverified.
+- [ ] Review and store final exact-head package evidence with original artifact IDs/digests, package and binary hashes, size, architecture and frozen pins. 
+- [ ] Actual clean-machine Windows/Linux GUI and real provider UAT, existing performance gates and license/notice clearance remain separate. No release without evidence/authorization.
+
+Workflow .github/workflows/p008-packaging.yml triggers only on packaging candidate changes; ordinary locked CI remains separate. Artifacts are per-attempt (30-day retention). CI verifier extracts only known files, rejects links/duplicates/traversal, checks SHA-256 and headers without launching the GUI. Independent verifier does not import packaging producer. Unit fixtures only exercise rejection paths and are not package/runtime evidence. The CI build produces actual binaries. A real physical launch and interaction is not covered by this phase. Packaging workflow unverified until its exact-head logs and artifacts are reviewed.
+
+## P008.2
+
+Inspect both workflows and all job logs; download exact original artifact ZIPs (two native packages and independent summary), rehash independently and check actual member manifests/binary formats and pinned app source. Fix only evidenced packaging defects; retain failed attempts. Record final technical acceptance only if all package gates pass. Then P009 operator runtime acceptance and distribution/license decision; no automatic release.

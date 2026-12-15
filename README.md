@@ -65,9 +65,13 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 P007.1 adds a provider selector (Ollama and local OpenAI-compatible Chat Completions), HTTP timeout presets 5/10/25 s (default 25), strict candidate validation, safe URL guard, fallback and socket-based contract tests. The three gameplay modes remain; default offline Rust Expert remains single-worker 12 ply / 1700 ms. Endpoint authentication and hosted OpenAI service integration are explicitly out of scope. No real Ollama or compatible-server UAT has run. See [P007 AI Provider](docs/P007_AI_PROVIDER.md). Exact-head `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a`: [CI 49489477219](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49489477219), attempt 1, 2/2 jobs PASS, 392 test executions per OS (11 provider tests per OS, 9 net new), both locked builds PASS and recorded benchmark maximum 1700 ms. Full logs reviewed; no CI repair or rerun. [Final acceptance](docs/evidence/P007.2-final-dfc2633.md) · [Machine-readable evidence](docs/evidence/p007-dfc2633/technical.json). P008 candidate packaging may proceed separately; real model and desktop UAT remain NOT_RUN.
 
+### P008.1 — Windows/Linux candidate packaging
+
+**Current active checkpoint: P007_TECHNICAL_PASS / P008_PACKAGE_IMPLEMENTED / PACKAGE_CI_PENDING / RUNTIME_UAT_PENDING.** Separate branch `candidate/p008-packaging`, based on P007 final evidence `6e1682db82fbe16ee6444a1f6f5aab94cb6fe9ce`; accepted application source `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a` remains byte-identical. [P008 packaging plan](docs/P008_PACKAGING.md). Produce native x64 Windows ZIP and Ubuntu 24.04 GNU/Linux tar.gz, exact source/run metadata, SHA-256, per-file manifests, dependency metadata, native loader report and independent archive audit. GitHub Actions internal candidate artifacts only, not installer/public release. Project root LICENSE is absent and third-party redistribution clearance is not established; do not redistribute. Real provider and desktop UAT remain NOT_RUN. P006 profiling deferred by user; no engine remediation/merge/release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P007.1 on the isolated candidate branch above.**
+**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P008.1 on the isolated candidate branch above.**
 
 Nhánh P000 lịch sử: `master` (mã ứng dụng); P007 làm việc trên nhánh ứng viên riêng, không merge master/main. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 
