@@ -1,0 +1,29 @@
+# P010 — Independent distribution-readiness audit
+
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_LOCAL_INVENTORY_PASS / EXACT_HEAD_CI_PENDING / DISTRIBUTION_BLOCKED.
+
+The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
+
+## P010.1: Frozen dependency inventory
+
+Scope: exact accepted application `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a`, package run 49496358146 attempt 1, packaging head `53dbe31517e7b5b7e60859946e7fe6a073b27f91`. No changes to application, Cargo.lock, package bytes, master or release. Reuse original artifacts 16857644345 and 16858296275.
+
+- Verify both original packages using the previously accepted P009 package verifier; no binary launch.
+- Parse raw canonical Cargo.lock, verify all eight frozen source digests, compare exact dependency identities (name/version/source), reject inconsistent shared metadata and duplicate rows. Inventory includes root app and is not a complete binary SBOM.
+- Preserve exact reported license strings without silently selecting OR branches, interpreting legacy slash expressions as valid SPDX, or claiming obligations satisfied.
+- Produce a per-identity report with platform membership and review flags. All notice reviews remain NOT_RUN; release status must stay BLOCKED.
+- Dedicated Linux audit workflow plus ordinary locked Windows/Linux CI; inspect full exact-head logs and independently download/hash the inventory artifact. Local report uses the previously independently verified P008 lock identity extraction; CI will reparse raw canonical Git lock bytes.
+
+## P010.2: Security and provenance audit
+
+After P010.1 exact-head acceptance, run a dated RustSec advisory scan against the exact frozen lock; record scanner version, advisory DB revision, full machine-readable results, and separate affected, informational and unverified items. Check crate source provenance, native runtime dependency inventory and CI action pins. Do not silently ignore or fix findings by modifying the frozen dependency lock; isolate any justified remediation on a new candidate. An advisory scan is not a proof of absence of vulnerabilities.
+
+## P010.3: License and notice review
+
+Review actual upstream license/notice files and bundled resources for each potentially distributed dependency; decide and document applicable license branches and required notices. The project owner must choose the root project license or other distribution authorization. Do not invent a license, choose GPL alternatives automatically, or assume metadata alone proves clearance. Build a notice bundle only after verifying source material and scope.
+
+## P010.4: Readiness disposition
+
+Internal audit may finish even while actual runtime and profiling are deferred; public distribution, signing and release remain blocked until the outstanding gates and owner authorization are satisfied. Preserve all original evidence and distinguish PASS, BLOCKED, DEFERRED, and NOT_RUN. Do not merge master or release.
+
+[Local inventory evidence](evidence/P010.1-local-inventory.md)

@@ -1,0 +1,41 @@
+name: P010 pinned dependency inventory
+on:
+  push:
+    branches: [candidate/p010-distribution-readiness]
+    paths:
+      - 'tools/p010-inventory.py'
+      - 'tools/test-p010.py'
+      - 'tools/p009-operator.py'
+      - '.github/workflows/p010-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/candidate/p010-distribution-readiness'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download the two accepted original Actions ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16857644345/zip" > windows-original.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858296275/zip" > linux-original.zip
+      - name: Audit frozen package and dependency metadata
+        run: python tools/p010-inventory.py windows-original.zip linux-original.zip --output p010-inventory.json
+      - name: Technical rejection regressions
+        run: python tools/test-p010.py p010-inventory.json windows-original.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p010-inventory
+          path: p010-inventory.json
+          if-no-files-found: error
