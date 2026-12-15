@@ -1,6 +1,6 @@
 ## P011.1 — Neon Arena UI candidate (isolated)
 
-**P011.2b_BOARD_OVERDRAW_TECHNICAL_PASS / RELATIVE_LATENCY_FAIL / BOUNDED_CACHE_EXPERIMENT_CI_PENDING; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+**P011.2b_BOARD_OVERDRAW_TECHNICAL_PASS / RELATIVE_LATENCY_FAIL / BOUNDED_CACHE_BUILD_REMEDIATION_CI_PENDING; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
 
 P011.2: [preflight evidence](docs/evidence/P011.2-preflight-e788730.md). Added real X11 framebuffer screenshot/latency evidence on Linux with exact original accepted baseline, paired 30 positions per variant, three resize sizes, actual hover/move/reset and independent evidence verifier. No physical UAT, FPS or candidate visual acceptance until actual evidence is reviewed.
 
@@ -288,3 +288,6 @@ UAT đề xuất: chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, rese
 ### P006.6b independent verification
 
 [Independent audit](docs/evidence/P006.6b-independent.md) · [digests and flagged cases](docs/evidence/p0066-f4d55aa/independent.json). Run `python3 tools/check-p0066-proofs.py` from this checkout to verify the archived defense claims through five plies. Longer claims remain unverified. The [P006.7 A/B experiment](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49331872471) is isolated on `candidate/p0067-hole-scan` at `bfe556cc54385dece4c6b2fcf27286b420c4c1ca`. No speed or strength claim here.
+
+
+P011.2b bounded cache build failure: [exact-head evidence](docs/evidence/P011.2b-cache-build-6d30f8d.md). All three jobs failed E0596 at the second winning-line stroke: closure already receives &mut Frame. Pass it directly, retaining cache experiment and unchanged gates. No fresh latency or screenshots produced; runtime profiling and acceptance pending fresh CI.

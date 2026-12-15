@@ -190,7 +190,7 @@ impl canvas::Program<Message> for BoardView<'_> {
             }
             if let (Some(&first),Some(&last))=(snapshot.win.first(),snapshot.win.last()) {
                 line(f,g.center(first),g.center(last),a::alpha(a::WIN,0.38),5.0);
-                line(&mut f,g.center(first),g.center(last),a::WIN,2.0);
+                line(f,g.center(first),g.center(last),a::WIN,2.0);
             }
             });
             layers.push(piece_geometry);

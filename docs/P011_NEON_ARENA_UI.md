@@ -54,3 +54,6 @@ Exact head `291ddcf6a26cca076a2c2d00f84b4e3eddb31814`: [ordinary CI 49517496831]
 ## P011.2b — bounded cache experiment
 
 [Board overdraw evidence](evidence/P011.2b-overdraw-50f920f.md). Original numeric gate still fails. Independently audited 100 samples, 60 screenshot hashes and dimensions, 16 restoration images, eight exact pairs and 8100 empty centers. Source inspection identifies repeated construction of unchanged piece geometry on redraw. Experiment: cache the occupied-cell union using Iced draw_with_bounds, clear on snapshot changes, retain existing static grid and hover paths. This is not a measured bottleneck attribution: cached union damage may increase move cost. Retain all original acceptance/replay gates and existing diagnostic groups; add separate 20-sample pinned overdraw reference A/B/B/A. No local Rust compile or new profiling measurement claimed. Physical UAT, dense-board performance and DPI remain unverified. No merge or release.
+
+
+P011.2b bounded cache build failure: [exact-head evidence](evidence/P011.2b-cache-build-6d30f8d.md). All three jobs failed E0596 at the second winning-line stroke: closure already receives &mut Frame. Pass it directly, retaining cache experiment and unchanged gates. No fresh latency or screenshots produced; runtime profiling and acceptance pending fresh CI.
