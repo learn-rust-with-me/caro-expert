@@ -1,6 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 use caro_iced::{board, engine};
-mod ollama;
+mod provider;
 mod ui_board;
 
 use board::{Board, N, Outcome, Side};
@@ -18,13 +18,13 @@ fn main() -> iced::Result {
         }).centered().run()
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Mode { Engine, Ollama, TwoPlayers }
+enum Mode { Engine, AiProvider, TwoPlayers }
 impl Mode {
-    const ALL: [Self;3] = [Self::Engine, Self::Ollama, Self::TwoPlayers];
+    const ALL: [Self;3] = [Self::Engine, Self::AiProvider, Self::TwoPlayers];
 }
 impl std::fmt::Display for Mode {
     fn fmt(&self,f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self { Self::Engine=>"Bot Rust (offline)",Self::Ollama=>"AI Ollama",Self::TwoPlayers=>"Hai người" })
+        f.write_str(match self { Self::Engine=>"Bot Rust (offline)",Self::AiProvider=>"AI Provider (local)",Self::TwoPlayers=>"Hai người" })
     }
 }
 #[derive(Debug,Clone)]
@@ -32,19 +32,20 @@ struct BotReply { pos:usize, source:String }
 #[derive(Debug,Clone)]
 enum Message {
     Play(usize), New, Undo, SwapSide, Mode(Mode),
+    Provider(provider::Provider), ProviderTimeout(provider::RequestTimeout),
     Base(String), Model(String), Test, TestDone(u64,Result<String,String>),
     Done(u64, Option<BotReply>), Retry, Coordinate(String), PlayCoordinate,
 }
 struct Game {
     board:Board, history:Vec<(usize,Side)>, turn:Side, human:Side, mode:Mode,
     outcome:Outcome, win:Vec<usize>, thinking:bool, generation:u64, cancel:Arc<AtomicBool>,
-    config:ollama::Config, status:String, connection:String, test_revision:u64, coordinate:String,
+    config:provider::Config, status:String, connection:String, test_revision:u64, coordinate:String,
 }
 impl Default for Game {
     fn default()->Self { Self {
         board:Board::default(),history:Vec::new(),turn:Side::X,human:Side::X,mode:Mode::Engine,
         outcome:Outcome::Playing,win:Vec::new(),thinking:false,generation:0,cancel:Arc::new(AtomicBool::new(false)),
-        config:ollama::Config::default(),status:"Sẵn sàng. Bạn đi trước.".into(),connection:"Chưa kiểm tra".into(),test_revision:0,coordinate:String::new(),
+        config:provider::Config::default(),status:"Sẵn sàng. Bạn đi trước.".into(),connection:"Chưa kiểm tra".into(),test_revision:0,coordinate:String::new(),
     }}
 }
 fn coordinate(p:usize)->String { format!("{:02}, {:02}",p/N+1,p%N+1) }
@@ -95,7 +96,7 @@ impl Game {
         self.thinking=true; self.generation=self.generation.wrapping_add(1);
         self.cancel=Arc::new(AtomicBool::new(false));
         let (board,side,mode,config,cancel,id)=(self.board.clone(),self.turn,self.mode,self.config.clone(),self.cancel.clone(),self.generation);
-        self.status=if mode==Mode::Ollama {"AI Ollama đang xử lý…".into()} else {"Bot Rust đang suy nghĩ…".into()};
+        self.status=if mode==Mode::AiProvider {format!("{} đang xử lý…", config.provider)} else {"Bot Rust đang suy nghĩ…".into()};
         Task::perform(async move { run_bot(board,side,mode,config,cancel).await },move |reply|Message::Done(id,reply))
     }
     fn invalidate_connection(&mut self) { self.test_revision=self.test_revision.wrapping_add(1); self.connection="Chưa kiểm tra".into(); }
@@ -104,6 +105,15 @@ impl Game {
             Message::Play(p)=>self.play(p), Message::New=>self.reset(), Message::Undo=>self.undo(),
             Message::SwapSide=>{self.human=self.human.other();self.reset()},
             Message::Mode(m)=>{if m==self.mode {Task::none()}else{self.mode=m;self.reset()}},
+            Message::Provider(p)=>{
+                if p!=self.config.provider {
+                    // Never silently carry another dialect's endpoint/model.
+                    self.config=provider::Config::for_provider(p);
+                    self.invalidate_connection();
+                }
+                Task::none()
+            },
+            Message::ProviderTimeout(t)=>{self.config.timeout=t;self.invalidate_connection();Task::none()},
             Message::Base(s)=>{self.config.base=s;self.invalidate_connection();Task::none()},
             Message::Model(s)=>{self.config.model=s;self.invalidate_connection();Task::none()},
             Message::Coordinate(s)=>{self.coordinate=s;Task::none()},
@@ -113,7 +123,7 @@ impl Game {
             Message::Test=>{
                 self.test_revision=self.test_revision.wrapping_add(1);let id=self.test_revision;let config=self.config.clone();
                 self.connection="Đang kiểm tra…".into();
-                Task::perform(async move {ollama::test(&config).await},move |r|Message::TestDone(id,r))
+                Task::perform(async move {provider::test(&config).await},move |r|Message::TestDone(id,r))
             },
             Message::TestDone(id,r)=>{if id==self.test_revision {self.connection=match r{Ok(s)=>s,Err(s)=>format!("Lỗi: {s}")};}Task::none()},
             Message::Retry=>self.start_ai(),
@@ -156,13 +166,17 @@ impl Game {
         ].spacing(10);
         if self.mode!=Mode::TwoPlayers {
             settings=settings.push(text(format!("Bạn: {}   |   AI: {}",self.human.mark(),self.human.other().mark())).size(15))
-                .push(text(if self.mode==Mode::Ollama {"Bot dự phòng: Expert"}else{"Expert · Rất khó"}).size(16).color(teal))
+                .push(text(if self.mode==Mode::AiProvider {"Bot dự phòng: Expert"}else{"Expert · Rất khó"}).size(16).color(teal))
                 .push(text(format!("Tối đa {} ply · ngân sách {:.1} giây",engine::MAX_DEPTH,engine::BUDGET_MS as f32/1000.0)).size(13).color(muted));
         }
-        if self.mode==Mode::Ollama {
-            settings=settings.push(text("KẾT NỐI OLLAMA").size(13).color(teal))
-                .push(text_input("http://127.0.0.1:11434",&self.config.base).on_input(Message::Base).padding(8))
+        if self.mode==Mode::AiProvider {
+            settings=settings.push(text("KẾT NỐI AI CỤC BỘ").size(13).color(teal))
+                .push(pick_list(provider::Provider::ALL,Some(self.config.provider),Message::Provider).width(Length::Fill))
+                .push(text_input("http://127.0.0.1:port",&self.config.base).on_input(Message::Base).padding(8))
                 .push(text_input("Tên model",&self.config.model).on_input(Message::Model).padding(8))
+                .push(text("Timeout HTTP (không gồm Rust fallback)").size(12).color(muted))
+                .push(pick_list(provider::RequestTimeout::ALL,Some(self.config.timeout),Message::ProviderTimeout).width(Length::Fill))
+                .push(text("Chỉ dùng máy chủ tin cậy. Đổi provider đặt lại URL/model; cấu hình áp dụng lượt sau.").size(12).color(muted))
                 .push(button("Kiểm tra kết nối").padding(8).on_press(Message::Test))
                 .push(text(self.connection.as_str()).size(13).color(muted));
         }
@@ -189,10 +203,10 @@ async fn run_cpu<T:Send+'static>(cancel:Arc<AtomicBool>,work:impl FnOnce(&Atomic
     }).await.ok().flatten()
 }
 
-async fn run_bot(board:Board,side:Side,mode:Mode,config:ollama::Config,cancel:Arc<AtomicBool>)->Option<BotReply> {
+async fn run_bot(board:Board,side:Side,mode:Mode,config:provider::Config,cancel:Arc<AtomicBool>)->Option<BotReply> {
     if cancel.load(Ordering::Relaxed){return None;}
     let mut fallback=String::new();
-    if mode==Mode::Ollama {
+    if mode==Mode::AiProvider {
         let snapshot=board.clone();
         let (forced,allowed)=run_cpu(cancel.clone(),move|flag|{
             let forced=engine::forced(&snapshot,side);
@@ -204,9 +218,11 @@ async fn run_bot(board:Board,side:Side,mode:Mode,config:ollama::Config,cancel:Ar
         if let Some(pos)=forced {return Some(BotReply{pos,source:"Rust · thắng/chặn bắt buộc".into()});}
         if cancel.load(Ordering::Relaxed){return None;}
         let cancel_wait=async {while !cancel.load(Ordering::Relaxed){tokio::time::sleep(Duration::from_millis(80)).await;}};
-        match tokio::select!{result=ollama::choose(&config,&board,side,&allowed)=>result, _=cancel_wait=>return None} {
-            Ok(pos)=>return Some(BotReply{pos,source:format!("Ollama · {}",config.model.trim())}),
-            Err(e)=>fallback=format!("{e} → "),
+        let reply=tokio::select!{biased; _=cancel_wait=>return None, result=provider::choose(&config,&board,side,&allowed)=>result};
+        if cancel.load(Ordering::Relaxed){return None;}
+        match reply {
+            Ok(pos)=>return Some(BotReply{pos,source:format!("{} · {}",config.provider,config.model.trim())}),
+            Err(e)=>fallback=format!("{}: {e} → ",config.provider),
         }
     }
     let result=run_cpu(cancel,move|flag|engine::best_move(&board,side,flag)).await.flatten()?;
@@ -244,4 +260,56 @@ mod tests {
     #[test] fn coordinate_is_one_based(){assert_eq!(parse_coord(" 8,8 "),Some(112));assert_eq!(parse_coord("15,15"),Some(224));for s in ["0,1","16,1","a,1","1,2,3"]{assert!(parse_coord(s).is_none());}}
     #[test] fn stale_result_does_not_change_board(){let mut g=Game::default();let id=g.generation;drop(g.reset());drop(g.update(Message::Done(id,Some(BotReply{pos:0,source:"old".into()}))));assert_eq!(g.board.count(),0);}
     #[test] fn undo_pair_and_turn(){let mut g=Game::default();g.place(112);g.place(113);drop(g.undo());assert_eq!(g.board.count(),0);assert_eq!(g.turn,Side::X);}
+
+    #[test]
+    fn provider_change_resets_endpoint_and_rejects_stale_connection_test() {
+        let mut g=Game::default();
+        g.config.base="http://localhost:9999".into();
+        g.config.model="old".into();
+        let previous=g.test_revision;
+        drop(g.update(Message::Provider(provider::Provider::OpenAiCompatible)));
+        assert_eq!(g.config.base,"http://127.0.0.1:8080");
+        assert!(g.config.model.is_empty());
+        assert_ne!(g.test_revision,previous);
+        drop(g.update(Message::TestDone(previous,Ok("stale".into()))));
+        assert_eq!(g.connection,"Chưa kiểm tra");
+    }
+    #[tokio::test(flavor="current_thread")]
+    async fn provider_forced_move_bypasses_invalid_endpoint() {
+        for opponent in [Side::X,Side::O] {
+            let mut b=Board::default();
+            for pos in 0..4 {assert!(b.put(pos,opponent));}
+            let config=provider::Config{base:"invalid".into(),..provider::Config::default()};
+            let reply=run_bot(b,Side::X,Mode::AiProvider,config,Arc::new(AtomicBool::new(false))).await.unwrap();
+            assert_eq!(reply.pos,4);
+            assert!(reply.source.contains("bắt buộc"));
+        }
+    }
+    #[tokio::test(flavor="current_thread")]
+    async fn provider_http_failure_falls_back_to_real_rust_engine() {
+        for p in provider::Provider::ALL {
+            let server=provider::mock::serve("503 Service Unavailable","","{}".into(),Duration::ZERO);
+            let b=Board::default();
+            let reply=run_bot(b.clone(),Side::X,Mode::AiProvider,server.config(p),Arc::new(AtomicBool::new(false))).await.unwrap();
+            assert!(b.empty(reply.pos));
+            assert!(reply.source.contains("HTTP 503"));
+            assert!(reply.source.contains("Rust Expert"));
+            assert!(server.join().line.starts_with("POST "));
+        }
+    }
+    #[tokio::test(flavor="current_thread")]
+    async fn provider_cancel_in_flight_discards_reply_without_fallback() {
+        let p=provider::Provider::OpenAiCompatible;
+        let server=provider::mock::serve("200 OK","",provider::mock::reply(p,r#"{"row":8,"col":8}"#),Duration::from_secs(2));
+        let cancel=Arc::new(AtomicBool::new(false));
+        let stop=async {
+            tokio::time::timeout(Duration::from_secs(5),async {
+                while !server.arrived.load(Ordering::Acquire) {tokio::time::sleep(Duration::from_millis(5)).await;}
+            }).await.expect("provider request did not reach fixture");
+            cancel.store(true,Ordering::Relaxed);
+        };
+        let (reply,())=tokio::join!(run_bot(Board::default(),Side::X,Mode::AiProvider,server.config(p),cancel.clone()),stop);
+        assert!(reply.is_none());
+        server.join();
+    }
 }

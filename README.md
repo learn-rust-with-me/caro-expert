@@ -59,11 +59,17 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **Current active checkpoint: EXACT_HEAD_CI_PASS / NATIVE_SYMBOL_CALIBRATION_PASS / HOSTED_PERF_BLOCKED / OPERATOR_PROFILE_PENDING / NO_SUPPORTED_PATCH.** Tested `3e728ccf4821164342ca7f84e5ac759e53e0839c`: [CI 49478266155](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49478266155) 2/2 PASS, 383 tests per OS; [preflight 49478266065](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49478266065) 1/1 PASS, 35 tests; [calibration 49478266181](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49478266181) 9/9 PASS. All 12 job logs inspected; 10/10 original ZIP hashes and 173 manifest entries independently verified; 72 losses, 1353 positions, 1022 eligible fixed positions, 3066 paired comparisons (6132 exact archived tuples), 2706 full turns, 0 illegal/missed mandatory moves, 0 avoidable bounded losses, 0 >2s. Fixed-work symbol/native wall ratios 0.982886877 aggregate, 0.990225637 median, worst shard 1.007517731 (registered gates PASS). These are flag overhead measurements, not engine improvement. Frozen engine/board/lockfile unchanged. Hosted perf blocked in all 8 shards and preflight; local audit host had no perf executable, although the unprivileged cpu-clock syscall opened. No actual sampler evidence or bottleneck selected. [Protocol](docs/P006_8_PVS_PROFILE.md) · [Final acceptance](docs/evidence/P006.8b-final-3e728cc.md) · [Independent digests and metrics](docs/evidence/p0068-3e728cc/independent.json). **P006.8c status:** evidence commit CI 49485871971 2/2 PASS (383 tests/OS). Hosted perf remains blocked; current non-root Linux sampling-event probes at 499/199 Hz both returned EACCES and perf/rustc are absent. Operator launcher delivered, syntax and actual blocked-path archive verified; actual operator profiling still BLOCKED pending an eligible host. Use [Ubuntu launcher](tools/P0068c-operator.sh) from a normal user: `bash P0068c-operator.sh --probe-only`, then `--full` only if the real probes pass. Tested engine/driver stays at the exact source above. [P006.8c blocker evidence](docs/evidence/P006.8c-operator-blocked.md). No cherry-pick, engine patch, strength retest, merge or release.
 
+### P007.1 — Local AI provider expansion (candidate)
+
+**Active development checkpoint: P007_1_IMPLEMENTED / EXACT_HEAD_CI_PENDING / REAL_PROVIDER_UAT_PENDING.** On 2026-12-15 the operator explicitly deferred P006.8c actual execution to continue the roadmap. P006.8b native/symbol acceptance remains valid; P006.8c actual sampling, P006.8d attribution and P006.9 conditional engine remediation remain NOT_RUN / NOT_ESTABLISHED, never PASS. No profiling inference or strength promotion. Branch `candidate/p007-ai-provider` is based on `f017765ff9abb2c17641d55efde8609538e13f78`; original P006 branch and master are not merged or changed. Evidence/launcher CI [49488166011](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49488166011), attempt 1, passed 2/2 jobs, 383 tests per OS, logs inspected. Frozen engine, board and dependency blobs are unchanged.
+
+P007.1 adds a provider selector (Ollama and local OpenAI-compatible Chat Completions), HTTP timeout presets 5/10/25 s (default 25), strict candidate validation, safe URL guard, fallback and socket-based contract tests. The three gameplay modes remain; default offline Rust Expert remains single-worker 12 ply / 1700 ms. Endpoint authentication and hosted OpenAI service integration are explicitly out of scope. No real Ollama or compatible-server UAT has run. See [P007 AI Provider](docs/P007_AI_PROVIDER.md). Next: accept exact-head Windows/Linux CI and the mock HTTP tests, then validate real provider runtime and GUI behavior separately. P008 packaging follows the provider technical gates, without promoting the untested runtime.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
+**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P007.1 on the isolated candidate branch above.**
 
-Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
+Nhánh P000 lịch sử: `master` (mã ứng dụng); P007 làm việc trên nhánh ứng viên riêng, không merge master/main. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 
 ### P000 — UI responsiveness
 
@@ -89,7 +95,7 @@ Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Base
 | P007 | AI provider mở rộng, timeout và fallback | Mock provider + Ollama thật |
 | P008 | Windows/Linux packaging và runtime UAT | Artifact + SHA-256 + acceptance thực tế |
 
-**Quy trình tiếp tục:** đọc mục này, xác minh HEAD và CI, xử lý lỗi P000 trước P001, cập nhật checkpoint/evidence sau mỗi giai đoạn. Commit và push trực tiếp vào `master` theo yêu cầu người dùng, không force-push, không đổi `main`, không release tự động. Kết thúc mỗi lượt phát triển, trình bày checkpoint kế tiếp cùng prompt có thể dùng lại. Không ghi PASS cho UAT/benchmark chưa chạy.
+**Quy trình tiếp tục:** đọc mục này, xác minh HEAD và CI, xử lý lỗi P000 trước P001, cập nhật checkpoint/evidence sau mỗi giai đoạn. Đối với P007, commit/push vào nhánh ứng viên riêng, không force-push, không merge master/main, không release tự động. Kết thúc mỗi lượt phát triển, trình bày checkpoint kế tiếp cùng prompt có thể dùng lại. Không ghi PASS cho UAT/benchmark chưa chạy.
 
 ### Chạy thử bản release và thu bằng chứng trên Windows
 
@@ -104,7 +110,7 @@ Script không tự nghiệm thu thao tác trên GUI. Sau khi chơi thử, mở t
 ## Chế độ
 
 - **Bot Rust (offline)**: engine chuyên dụng, không cần mạng, chỉ có Expert (rất khó).
-- **AI Ollama**: model thực sự chọn một nước từ danh sách tối đa 12 ứng viên có xếp hạng (có thể có nhiều nước chiến thuật bắt buộc); engine Rust kiểm tra nước thắng/chặn duy nhất trước, kiểm tra tính hợp lệ của phản hồi và dự phòng khi lỗi/timeout.
+- **AI Provider (local)**: Ollama hoặc máy chủ OpenAI-compatible; model thực sự chọn một nước từ danh sách tối đa 12 ứng viên có xếp hạng (có thể có nhiều nước chiến thuật bắt buộc); engine Rust kiểm tra nước thắng/chặn duy nhất trước, kiểm tra tính hợp lệ của phản hồi và dự phòng khi lỗi/timeout.
 - **Hai người**: chơi X/O luân phiên trên cùng máy.
 
 Luật được chọn cho MVP: Freestyle Gomoku, 15 × 15, X đi trước, từ 5 quân liên tục trở lên là thắng; không áp dụng luật chặn hai đầu, Renju, Swap2 hay cấm overline. Không phải luật Caro Việt Nam chuẩn chặn hai đầu.
@@ -140,7 +146,9 @@ cargo run --release
 
 Cần Rust stable và phiên desktop X11/Wayland. Ubuntu Server không GUI phù hợp để chạy Ollama, không phải để hiển thị app này.
 
-## Kết nối AI Ollama
+## Kết nối AI Provider (local)
+
+Xem [P007 AI Provider](docs/P007_AI_PROVIDER.md) cho lựa chọn OpenAI-compatible (llama.cpp/LM Studio) và timeout HTTP 5/10/25 giây. Hướng dẫn Ollama bên dưới vẫn áp dụng khi chọn provider Ollama.
 
 1. Khởi động Ollama trên PC hoặc server đã cài Ollama.
 2. Tải model nhẹ: `ollama pull qwen2.5:1.5b`. Đây là cấu hình khởi đầu, không phải kết quả đo RAM/tốc độ trên máy của bạn.
@@ -151,10 +159,10 @@ Cần Rust stable và phiên desktop X11/Wayland. Ubuntu Server không GUI phù 
    ```
 
    Giữ phiên SSH mở, trong app nhập `http://127.0.0.1:11435`. Nếu có reverse proxy HTTPS/VPN/LAN riêng được bảo vệ, dùng URL gốc phù hợp. Không mở cổng Ollama trực tiếp ra Internet; API mặc định không xác thực. App không hỗ trợ header xác thực hoặc proxy URL có path prefix ở bản này.
-4. Trong app chọn **AI Ollama**, nhập URL và tên model rồi bấm **Kiểm tra kết nối**. Test gọi `/api/tags` để xác minh model. Chọn **Ván mới** nếu muốn chơi từ đầu. X luôn đi trước.
-5. Đánh X/O; sau mỗi nước hợp lệ app gửi thế cờ và danh sách ứng viên qua `/api/chat` với JSON schema `{ "row": 8, "col": 9 }`, tọa độ 1–15. Không gửi dữ liệu tài khoản. Khi endpoint lỗi, phản hồi sai hoặc timeout 25 giây, app chuyển sang engine Rust. Nguồn nước đi được hiển thị ở panel.
+4. Trong app chọn **AI Provider (local)**, chọn **Ollama**, nhập URL và tên model rồi bấm **Kiểm tra kết nối**. Test gọi `/api/tags` để xác minh model. Chọn **Ván mới** nếu muốn chơi từ đầu. X luôn đi trước.
+5. Đánh X/O; sau mỗi nước hợp lệ app gửi thế cờ và danh sách ứng viên qua `/api/chat` với JSON schema `{ "row": 8, "col": 9 }`, tọa độ 1–15. Không gửi dữ liệu tài khoản. Khi endpoint lỗi, phản hồi sai hoặc timeout HTTP đã chọn (mặc định 25 giây), app chuyển sang engine Rust. Nguồn nước đi được hiển thị ở panel.
 
-Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp hiện chỉ là Ollama HTTP API. Có thể thay bằng model khác đã tải nếu hỗ trợ structured outputs. Model ngôn ngữ nhỏ không mặc định chơi mạnh hơn engine tìm kiếm.
+Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp chỉ dành cho máy chủ cục bộ/tin cậy, Ollama hoặc OpenAI-compatible không yêu cầu API key. Có thể thay bằng model khác đã tải nếu hỗ trợ structured outputs. Model ngôn ngữ nhỏ không mặc định chơi mạnh hơn engine tìm kiếm.
 
 ## Expert duy nhất — mục tiêu 1–2 giây
 
@@ -162,7 +170,7 @@ Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp hiện 
 |---|---:|---:|---:|
 | **Expert** | **12** | **1700 ms** | **16** |
 
-Bỏ toàn bộ tùy chọn Dễ/Trung bình/Khó. Ngân sách engine Rust giảm từ 4000 xuống 1700 ms (57,5%); đây là thay đổi cấu hình, không phải tốc độ đo thực tế. Độ sâu thực tế phụ thuộc CPU và thế cờ. Tối đa 3 ply extension; không đảm bảo luôn hoàn thành 12 ply. Nước thắng/chặn duy nhất và khai cuộc có thể trả về gần như ngay lập tức. Khi hết hạn, dùng nước từ iteration đã hoàn tất gần nhất (hoặc ứng viên hợp lệ xếp hạng cao nhất nếu chưa hoàn thành iteration). Kiểm tra deadline tại từng node; đây là ngân sách mềm, không bảo đảm thời gian wall-clock tuyệt đối dưới 2 giây trên mọi CPU hoặc khi hệ thống quá tải. Chế độ Ollama giữ riêng timeout HTTP 25 giây; không áp dụng cam kết 1–2 giây cho model ngoại vi.
+Bỏ toàn bộ tùy chọn Dễ/Trung bình/Khó. Ngân sách engine Rust giảm từ 4000 xuống 1700 ms (57,5%); đây là thay đổi cấu hình, không phải tốc độ đo thực tế. Độ sâu thực tế phụ thuộc CPU và thế cờ. Tối đa 3 ply extension; không đảm bảo luôn hoàn thành 12 ply. Nước thắng/chặn duy nhất và khai cuộc có thể trả về gần như ngay lập tức. Khi hết hạn, dùng nước từ iteration đã hoàn tất gần nhất (hoặc ứng viên hợp lệ xếp hạng cao nhất nếu chưa hoàn thành iteration). Kiểm tra deadline tại từng node; đây là ngân sách mềm, không bảo đảm thời gian wall-clock tuyệt đối dưới 2 giây trên mọi CPU hoặc khi hệ thống quá tải. Chế độ AI Provider giữ riêng timeout HTTP 5/10/25 giây; mặc định 25 giây; không áp dụng cam kết 1–2 giây cho model ngoại vi.
 
 ### Tối ưu v0.2.0
 
@@ -199,7 +207,7 @@ src/
   board.rs      Luật và board 15x15, Zobrist hash
   engine.rs     Expert-only, packed threat lookup và PVS
   lib.rs        API dùng chung cho app và benchmark
-  ollama.rs     HTTP, schema JSON, validation, kết nối
+  provider.rs   Ollama/OpenAI-compatible HTTP, timeout, JSON validation
   ui_board.rs   Iced Canvas và hit-testing
 examples/expert_bench.rs  Benchmark release
 Build.ps1       Kiểm thử, build Windows và SHA-256
