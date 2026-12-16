@@ -1,18 +1,26 @@
-## P011.1 — Neon Arena UI candidate (isolated)
+## P011.2c — Neon Arena UI candidate (isolated)
 
-**P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_VISUAL_REFINEMENT_OPEN; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+**P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_XVFB_TECHNICAL_PASS_AT_93ee5de; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+
+## P011.2c — Visual refinement on Xvfb
+
+[Independent review](docs/evidence/P011.2c-refinement-93ee5de.md) · [measurements, hashes and frame checks](docs/evidence/p011-93ee5de/acceptance.json) · [original evidence ZIP](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715047883/artifacts/16962785064)
+
+At `93ee5de`, the scroll thumb clears the controls, including at 900×620. The coordinate field and action fit above the fold. Wheel input reaches the history below. The panel shows a compact Expert badge and six recent moves in two columns. Four amber corners mark the latest move. Hover stays in one cell and restores exactly at all three sizes. Windows and Linux passed 403 tests each. All 184 archived PNGs and 160 timings were checked. **Original p95 was 13.4670 ms baseline and 13.5280 ms candidate**, within 50 ms and 18.4670 ms. Only 60 observations count toward this gate.
+
+The direct, separate 20-sample comparison against the stable heading build showed **10.1777 → 13.5279 ms** p95 (+3.3502 ms). Nine of ten candidate observations were slower. Preserve this finding alongside the passing gate. It measures the combined visual changes on one host. More information is needed to identify an individual cost.
+
+### Development plan
+
+1. P011.2c.1 — isolate the observed refinement overhead. Pin artifacts 16959304657 and 16962785064. Compare identical cells, sizes, modes and input schedules. Preserve all paired samples. Inspect timestamps and polling separately from rendering. Collect any intrusive counters on isolated builds with unmodified controls. Change only a measured contributor, then rerun the original gate and all separate controls.
+2. Confirm high-DPI layout and native input on Windows and Linux. Cover keyboard coordinates, scroll, all modes, undo, reset, swap and the winning line. Record real active-frame intervals, physical latency and human visual review separately. No desktop sign-off yet.
+3. Keep the frozen P010 audit and original package bytes intact. No merge or release.
 
 ## P011.2b — Engine first move accepted on Xvfb
 
 [Attribution and direct renderer measurements](docs/evidence/P011.2b-first-move-ceb616a.md) · [controlled repair and acceptance](docs/evidence/P011.2b-first-panel-0c869d6.md) · [raw measurements and artifact hashes](docs/evidence/p011-0c869d6/acceptance.json)
 
 At `ceb616a`, the Engine thinking heading wrapped and displaced the panel. The isolated probe recorded a median 26 damage rectangles and 870 clip adjustments against 5 and 163 with two players. At `0c869d6`, a compact Engine heading preserved the explicit thinking status and stopped this displacement. Windows and Linux passed 401 tests each. Original first-X p95 was **13.7755 ms baseline and 10.3801 ms candidate**, passing both 50 ms and 18.7755 ms. The four diagnostic groups remain separate. The frozen-cache comparison alone improved 39.0909 → 10.0497 ms. All 16 strict hover pairs were identical. Earlier failures remain recorded.
-
-### Development plan
-
-1. P011.2c — refine the visual hierarchy, Expert badge, scroll clearance, compact history, hover and latest move at all three sizes. Preserve the one-line Engine heading, opaque large surfaces and bounded paint.
-2. Verify the new revision against the original performance and pixel gates, the existing isolated comparisons and a direct comparison to the accepted heading fix. Keep all diagnostics separate.
-3. Native Windows/Linux DPI, active frame intervals, physical latency and desktop UAT remain open. Preserve P010 and the original packages. No merge or release.
 
 ## P011.2b — CI-host runtime attribution (historical)
 
