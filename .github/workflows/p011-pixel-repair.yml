@@ -52,7 +52,7 @@ jobs:
           echo 'c0e9571177d2408cf8321f68c46628953615b8ddfc95deffd86e2feb255c71d5  compact-control' | sha256sum -c
           chmod +x refined-control compact-control
           cd "$GITHUB_WORKSPACE"
-          /usr/bin/python3 tools/test-p011-counter-pixels.py "$ROOT/input.zip"
+          /usr/bin/python3 tools/test-p011-counter-pixels.py "$root/input.zip"
       - name: Build the two intermediate controls, clean application and private probe
         run: |
           set -euo pipefail

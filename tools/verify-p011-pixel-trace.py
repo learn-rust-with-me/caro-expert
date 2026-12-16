@@ -53,18 +53,44 @@ def draw_history(z, prefix, log, counts, interventions):
     return frames, strips
 
 
-def inspect(z, plan):
+def compare_repairs(read, block, mode, name):
+    compact, slots, fixed, right, probe = [
+        read(f"{block}/{arm}-{mode}/",name) for arm in repair_arms]
+    row = dict(block=block, mode=mode, shot=name,
+               outside=difference(right, fixed, outside_counter=True),
+               instrumented=difference(fixed, probe),
+               canvas=difference(compact, slots), status=difference(slots, fixed))
+    for key, frame in (("before", right), ("after", fixed)):
+        ink = np.all(frame[201:232,875:1150] == (232,246,255), axis=2)
+        x = np.nonzero(ink)[1] + 875
+        check(len(x)>10, "counter ink")
+        row[key] = [int(x.min()), int(x.max())]
+    check(row["before"][0]>1080 and 940<row["after"][0]<980 and row["after"][1]<1020, "counter")
+    return row
+
+
+repair_arms = ("compact-control", "slots", "fixed", "right", "probe")
+
+
+def inspect(z, plan, repair=False):
     counts = Counter()
     interventions, observations, comparisons = [], [], []
     expected_png = set()
     hashes = plan["binaries"]
-    arms = list(itertools.product(versions, ("control", "probe"), modes))
+    if repair:
+        arms = list(itertools.product(repair_arms, modes))
+    else:
+        arms = list(itertools.product(versions, ("control", "probe"), modes))
     check(plan["cells"] == cells and plan["blocks"] == json.loads(json.dumps([arms, arms[::-1]])), "order")
     archived = json.loads((fixtures["ROOT"]/"docs/evidence/p011-cost/counter-review.json").read_bytes())
-    for v in versions:
-        check(hashes[v+"-control"] == archived["counter"]["sha"][v+"-control"], "control pin")
-        check(hashes[v+"-probe"] == review["elf"](z.read(v+"-probe")), "probe ELF")
-    check(len(set(hashes.values())) == 4, "distinct binaries")
+    names = repair_arms if repair else tuple(v+"-"+k for v,k in itertools.product(versions, ("control","probe")))
+    check(set(names)==set(hashes) and len(set(hashes.values()))==len(names), "distinct binaries")
+    for name in names:
+        expected = archived["counter"]["sha"][name] if name.endswith("-control") else review["elf"](z.read(name))
+        check(hashes[name] == expected, name)
+    if repair:
+        check(z.read("probe-main.rs")==z.read("fixed-main.rs"), "probe application")
+        check(b"39032fe164e42bc126147aa559d8a5225fc815e4" in z.read("repair.tree"), "source")
 
     def read(prefix, name, digest=None):
         key = prefix+name+".png"
@@ -75,12 +101,12 @@ def inspect(z, plan):
         return fixtures["rgb"](data)
 
     for block, order in enumerate(plan["blocks"]):
-        for version, kind, mode in order:
-            prefix = f"{block}/{version}-{kind}-{mode}/"
+        for *arm, mode in order:
+            prefix = f"{block}/{'-'.join(arm)}-{mode}/"
             initial = read(prefix,"initial")
             original = review["empty"](initial,grid)
             log = z.read(prefix+"stderr.txt")
-            probe = kind == "probe"
+            probe = arm[-1] == "probe"
             check(probe == (b"PIX begin" in log), "trace isolation")
             if probe:
                 frames, strips = draw_history(z,prefix,log,counts,interventions)
@@ -118,6 +144,11 @@ def inspect(z, plan):
                 counts["reset"] += 1
 
         for mode in modes:
+            if repair:
+                names = ["initial"] + [f"{i}-{step}" for i in range(len(cells))
+                                       for step in ("hover","first","settled","empty")]
+                comparisons.extend(compare_repairs(read,block,mode,name) for name in names)
+                continue
             for i, stage in itertools.product(range(len(cells)), ("hover","first","settled","empty")):
                 name = f"{i}-{stage}"
                 images = {(v,k):read(f"{block}/{v}-{k}-{mode}/",name)
@@ -130,6 +161,8 @@ def inspect(z, plan):
                 comparisons.append(record)
     check(expected_png == {p for p in z.namelist() if p.endswith(".png")}, "unreviewed PNG")
     counts["png"] = len(expected_png)
+    if repair:
+        check(comparisons == json.loads(z.read("comparisons.json")), "independent comparison")
     return dict(counts=counts, interventions=interventions, observations=observations, comparisons=comparisons)
 
 
@@ -140,16 +173,24 @@ def main():
     parser.add_argument("--run", required=True)
     parser.add_argument("--sha", required=True)
     parser.add_argument("--attempt", default="1")
+    parser.add_argument("--repair", action="store_true")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     with review["archive"](args.archive, args.sha) as z:
         plan = json.loads(z.read("plan.json"))
         check((plan["head"],plan["run"],plan["attempt"]) == (args.head,args.run,args.attempt), "run binding")
         check(z.read("head.txt").decode().strip()==args.head, "checkout")
-        data = inspect(z,plan)
+        data = inspect(z,plan,args.repair)
         data.update(plan=plan,sha256=args.sha,entries=len(z.namelist()))
         args.out.write_text(json.dumps(data,indent=2)+"\n")
         print(data["counts"])
+        if args.repair:
+            for k in ("outside","instrumented","canvas","status"):
+                print(k,Counter((r["mode"], r["shot"].split("-")[-1])
+                                for r in data["comparisons"] if r[k]))
+            check(all(not r["outside"] and not r["instrumented"]
+                      for r in data["comparisons"]), "repair gate failed")
+            return
         for k in ("refined","compact","control","probe"):
             print(k,Counter((r["mode"], r["frame"].split("-")[1])
                             for r in data["comparisons"] if r[k]))
