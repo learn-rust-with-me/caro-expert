@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B2_TECHNICAL_AUDIT_PASS / P010.4C_STATIC_PROVENANCE_PASS_WITH_OPEN_RIGHTS / P010.4D_STATIC_REPLAY_ACCEPTED / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B2_TECHNICAL_AUDIT_PASS / P010.4C_STATIC_PROVENANCE_PASS_WITH_OPEN_RIGHTS / P010.4D_STATIC_REPLAY_ACCEPTED / P010.4E_NATIVE_STATIC_AUDIT_ACCEPTED / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -77,3 +77,9 @@ Next: recover the **original** source-license/attribution mapping for seven Iced
 At `c6bad67bff3510daa42ec3b4b3991c3c9efdb69c` both [ordinary CI](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777) and [independent audit](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947) succeeded, attempt 1. All 74 resource comparisons replayed. Two Linux Fiat symbol bodies match the locked assembly with branch protection. GLIBC_2.39 is weak, with a highest global GLIBC reference of 2.35. The existing Windows review host resolved 282 direct imports. No clean-machine acceptance. Six Font Awesome catalog candidates and one Iced logo candidate have measured outline support. Rights remain OPEN. No yanked entries among 370 registry records at collection. Legal clearance NOT_ESTABLISHED, security REVIEW_REQUIRED.
 
 [Evidence](evidence/P010.4d-static-audit.md) · [274 obligations](evidence/p0104d/obligations.csv) · [37 resources](evidence/p0104d/resources.csv) · [Next P010.4e](evidence/p0104d/continue.md)
+
+## P010.4e — Static audit accepted, distribution BLOCKED
+
+At `4ecb6abeb39a9b38541a47fc110206d7fca0b0c3`, [Windows and Linux CI](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091624) and [static inspection and verification](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091641) passed on attempt 1. The two original P008 packages and all 74 resource comparisons were verified. Of 108 ring executable sections, 35 match in full. Another 38 Linux and 12 Windows sections match only after excluding relocation fields. The exact Cantarell font and its upstream OFL text were located. Fira Sans terms and rights for all seven Iced glyphs remain OPEN. Host signatures do not establish clean runtime or security clearance. Legal clearance NOT_ESTABLISHED, security REVIEW_REQUIRED.
+
+[Report](evidence/P010.4e-native-rights.md) · [CI and job logs](evidence/p0104e/ci.json) · [274 obligations](evidence/p0104e/obligations.csv) · [37 resources](evidence/p0104e/resources.csv) · [41 object candidates](evidence/p0104e/ring-notices.csv) · [Next P010.4f](evidence/p0104e/continue.md)
