@@ -197,7 +197,14 @@ impl Game {
         let mut settings=column![
             text("TRẬN ĐẤU").size(13).font(a::bold()).color(a::CYAN),
             text(self.heading()).size(34).font(a::bold()).color(heading_color),
-            text(self.status.as_str()).size(14).color(a::MUTED),
+            // A wrapped result can leave ink past its measured advance.
+            // Damage the full row when it shrinks back to a single line.
+            container(text(self.status.as_str()).size(14).color(a::MUTED))
+                .width(Length::Fill)
+                .style(|_| container::Style {
+                    background: Some(a::PANEL.into()),
+                    ..Default::default()
+                }),
             row![
                 // Keep the changing count near the turn and status damage.
                 text("Nước đã đi").size(14).color(a::MUTED),

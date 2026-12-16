@@ -254,6 +254,18 @@ jobs:
           p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
           PY
           xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind refined --reference "$RUNNER_TEMP/p011-refined-reference" --optimized target/release/caro-iced --out p011-evidence/refined-ablation
+      - name: Compare with the compact counter before pixel repairs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16966487034/zip" > "$RUNNER_TEMP/compact.zip"
+          echo "a390b39904149ac30e553bfe9f68b7882074f9070def0a0eaa952cc4c0e5bfb0  $RUNNER_TEMP/compact.zip" | sha256sum -c
+          unzip -tq "$RUNNER_TEMP/compact.zip"
+          test "$(unzip -p "$RUNNER_TEMP/compact.zip" head.txt)" = b3147a7bba8391bb058729b9ec55f84e54ac68b8
+          unzip -p "$RUNNER_TEMP/compact.zip" candidate-linux-x64 > "$RUNNER_TEMP/compact"
+          chmod +x "$RUNNER_TEMP/compact"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind compact --reference "$RUNNER_TEMP/compact" --optimized target/release/caro-iced --out p011-evidence/compact-ablation
       - name: Check actual Engine thinking layout against the cache control
         run: |
           set -euo pipefail

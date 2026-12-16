@@ -169,6 +169,10 @@ impl canvas::Program<Message> for BoardView<'_> {
             f.fill_text(canvas::Text{content:label,position:Point::new(g.x-label_size*1.3-5.0,g.y+(i as f32+0.5)*g.cell-label_size*0.55),color:a::MUTED,size:Pixels(label_size),..Default::default()});
         }
         });
+        // Tiny-Skia also records a text group for a canvas with no labels.
+        // Keep both slots stable so hover and resets don't shift panel text
+        // in the renderer's positional diff. Empty live frames paint nothing.
+        let empty_layer = || Frame::new(renderer, Size::ZERO).into_geometry();
         let mut layers=vec![board_geometry];
         if let Some(damage_bounds)=g.piece_bounds(snapshot) {
             // Reuse unchanged pieces on hover/status redraws; invalidate only
@@ -203,6 +207,8 @@ impl canvas::Program<Message> for BoardView<'_> {
             }
             });
             layers.push(piece_geometry);
+        } else {
+            layers.push(empty_layer());
         }
         let hover=self.hover(bounds,cursor);
         state.drawn_hover.set(hover);
@@ -217,6 +223,8 @@ impl canvas::Program<Message> for BoardView<'_> {
                 a::HOVER);
             overlay.fill(&Path::circle(g.center(p),(g.cell*0.08).clamp(1.5,3.0)),a::CYAN);
             layers.push(overlay.into_geometry());
+        } else {
+            layers.push(empty_layer());
         }
         layers
     }
