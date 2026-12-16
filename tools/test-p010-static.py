@@ -62,6 +62,20 @@ class ObjectReview(unittest.TestCase):
         self.assertEqual(classify(probe, [("x", 0, probe[:-1], 0)])[0], "NO_FULL_SPAN")
         self.assertEqual(classify(probe[:4], [("x", 0, probe, 0)])[0], "LOW_SPECIFICITY")
 
+    def test_relocation_evidence_is_distinct_from_exact(self):
+        a = bytes(range(120))
+        b = a[:40] + b"move" + a[44:]
+        targets = [(".text", 900, b"stub"+b, 0)]
+        self.assertEqual(objects["classify"](a, targets)[0], "NO_FULL_SPAN")
+        compare = objects["compare_fixed_bytes"]
+        self.assertEqual(compare(a, targets, [(40, 4)]), ("UNIQUE_FIXED_BYTES", 904, 116))
+        self.assertEqual(compare(a, targets, [(41, 4)])[0], "NO_FIXED_MATCH")
+        self.assertEqual(compare(a, targets*2, [(40, 4)])[0], "AMBIGUOUS")
+        self.assertEqual(compare(a, targets, None)[0], "UNSUPPORTED_RELOCATION")
+        for invalid in [[(118,4)], [(5,4),(6,4)], [(8,8)], [(-1,4)]]:
+            with self.assertRaises(ValueError):
+                compare(a, targets, invalid)
+
     def test_nondefault_build_directory(self):
         import tempfile
         with tempfile.TemporaryDirectory() as temp:

@@ -72,18 +72,93 @@ def classify(body, targets):
     return "UNIQUE_FULL_SPAN", hits[0]
 
 
+
+def coff_fields(data, offset):
+    for i in range(unpack_from("<H", data, 2)[0]):
+        fields = unpack_from("<8sIIIIIIHHI", data, 20 + 40*i)
+        if fields[4] == offset:
+            relocs = [unpack_from("<IIH", data, fields[5]+10*j) for j in range(fields[7])]
+            # AMD64 IMAGE_REL_AMD64_REL32. Do not mask unknown kinds.
+            check(all(kind == 4 for _, _, kind in relocs), "unsupported COFF relocation")
+            return [(pos, 4) for pos, _, _ in relocs]
+    raise ValueError("COFF section missing")
+
+
+def elf_fields(data, offset):
+    start, = unpack_from("<Q", data, 40)
+    stride, count = unpack_from("<HH", data, 58)
+    sections = [unpack_from("<IIQQQQIIQQ", data, start + stride*i) for i in range(count)]
+    idx, = (i for i, row in enumerate(sections) if row[4] == offset and row[1] == 1 and row[5])
+    result = []
+    for row in sections:
+        if row[1] not in (4, 9) or row[7] != idx:
+            continue
+        for at in range(row[4], row[4]+row[5], row[9]):
+            pos, info = unpack_from("<QQ", data, at)
+            # x86-64 PC32, PLT32, GOTPCREL, 32, 32S, GOTPCRELX, REX_GOTPCRELX.
+            if info & 0xffffffff not in (2, 4, 9, 10, 11, 41, 42):
+                return None
+            result.append((pos, 4))
+    return result
+
+
+def compare_fixed_bytes(body, targets, fields):
+    if fields is None:
+        return "UNSUPPORTED_RELOCATION", None, None
+    if not fields:
+        return "NO_RELOCATIONS", None, None
+    intervals = []
+    begin = 0
+    for pos, width in sorted(fields):
+        check(begin <= pos and width == 4 and pos+width <= len(body), "invalid relocation field")
+        if pos > begin:
+            intervals.append((begin, pos))
+        begin = pos + width
+    if begin < len(body):
+        intervals.append((begin, len(body)))
+    count = sum(b-a for a,b in intervals)
+    if count < 64 or not any(b-a >= 32 and len(set(body[a:b])) >= 12 for a,b in intervals):
+        return "LOW_SPECIFICITY", None, count
+    a, b = max(intervals, key=lambda x: x[1]-x[0])
+    anchor = body[a:b]
+    hits = []
+    for _, pos, segment, _ in targets:
+        cursor = segment.find(anchor)
+        while cursor >= 0:
+            start = cursor-a
+            if start >= 0 and start+len(body) <= len(segment) and all(
+                    segment[start+lo:start+hi] == body[lo:hi] for lo,hi in intervals):
+                hits.append(pos+start)
+                if len(hits) > 1:
+                    return "AMBIGUOUS", None, count
+            cursor = segment.find(anchor, cursor+1)
+    if not hits:
+        return "NO_FIXED_MATCH", None, count
+    return "UNIQUE_FIXED_BYTES", hits[0], count
+
 def scan(platform, members, reader, binary):
     target = list(reader(binary, True))
     check(target, "no executable sections")
     records = []
     for name, raw in members:
-        for section, _, body, relocations in reader(raw, False):
+        for section, offset, body, relocations in reader(raw, False):
             status, pos = classify(body, target)
             if pos is not None:
                 check(sha(chunk(binary, pos, len(body))) == sha(body), "span")
+            fields = [] if not relocations else (
+                coff_fields(raw, offset) if platform == "windows-x64" else elf_fields(raw, offset))
+            check(fields is None or len(fields) == relocations, "field coverage")
+            fixed, fixed_at, compared = compare_fixed_bytes(body, target, fields)
+            if fixed_at is not None:
+                # Independent check at the chosen offset. Only declared fields may differ.
+                span = chunk(binary, fixed_at, len(body))
+                allowed = {i for lo, width in fields for i in range(lo, lo + width)}
+                check(len(span) - len(allowed) == compared and
+                      all(a == b or i in allowed for i,(a,b) in enumerate(zip(span, body))), "fixed byte drift")
             records.append(dict(platform=platform, member=name, member_sha256=sha(raw), section=section,
                                 size=len(body), relocations=relocations, code_sha256=sha(body),
-                                status=status, file_offset=pos))
+                                status=status, file_offset=pos, relocation_review=fixed,
+                                fixed_offset=fixed_at, bytes_compared=compared))
     check(records, "no object code")
     return records
 
@@ -224,13 +299,16 @@ def main():
         check(sha(binary) == base["pins"][platform]["binary_sha"], "wrong binary")
         result = scan(platform, inputs, parser, binary)
         records.extend(result)
+        fixed = [r for r in result if r["relocation_review"] == "UNIQUE_FIXED_BYTES"]
+        print(platform, len(fixed), "unique relocation-aware sections", sum(r["bytes_compared"] for r in fixed),
+              "unchanged bytes compared. Relocated fields not attributed.")
         hits = [r for r in result if r["status"] == "UNIQUE_FULL_SPAN"]
         print(platform, len(inputs), "objects", len(result), "executable sections",
               len(hits), "unique full spans from", len({r["member"] for r in hits}), "objects")
     base["write"]("ring-sections", records)
     native["object_scope"] = dict(checked_utc=day, ring_crate_sha256=RING, windows_locked_coff=len(win),
         linux_probe_archive=sha(lib.read_bytes()), linux_members=names, historical_linker="NOT_ATTESTED",
-        scope="Unmodified executable sections only. A unique occurrence is not a unique source or proof of execution.")
+        scope="Compare full executable sections and separately record fixed-byte correspondence excluding typed relocation fields. A unique occurrence is not a unique source or proof of execution.")
     (out / "native.json").write_text(json.dumps(native, indent=2, sort_keys=True) + "\n")
     for p in sorted(out.iterdir()):
         print("final member", p.name, sha(p.read_bytes()))
