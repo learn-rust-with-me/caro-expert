@@ -2,9 +2,15 @@
 
 **P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_XVFB_TECHNICAL_PASS_AT_93ee5de; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
 
+## P011.2c.1 — Pixel checks across resets
+
+At `e9853c1`, the Engine panel uses the player's color on handoff. The result keeps the search stats and move on one line. Across two modes, 68/68 pairs matched outside the count band and 68/68 clean/probe pairs matched in full. Both desktop CI jobs passed 404 tests each. On Xvfb the original 60-sample p95 was **20.4118 → 13.7288 ms**, below 25.51475 and 50 ms. The separate compact-counter comparison was slower at **13.6636 → 16.9091 ms**. See the review for all nine comparisons and the small differences against a fresh repaint. Physical UAT remains open.
+
+[Pixel review and screenshots](docs/evidence/P011.2c.1-pixels-e9853c1.md) · [Runs and hashes](docs/evidence/p011-pixels/runs.json) · [Next steps](docs/evidence/p011-cost/next.md)
+
 ## P011.2c.1 — Visual refinement cost
 
-The frozen stable-heading and refinement builds show higher first-X detection latency in both modes after refinement. Timestamped reads at 1 ms polling still separate many paired observation intervals. Private probes measured additional right-panel damage, clip work and text repaint. Moving the count next to its label at `b3147a7` removed its separate damage rectangle and brought the original 60-sample p95 to **10.2380 ms** against **13.4560 ms** baseline, below 18.4560 ms and 50 ms. Linux and Windows passed 403 tests each. The visual artifact validates 24 exact hover restoration pairs and minimum-size scrolling. The separate counter experiment failed its strict pixel comparison and remains open. [Independent review](docs/evidence/P011.2c.1-cost-b3147a7.md) · [Next investigation](docs/evidence/p011-cost/next.md)
+The frozen stable-heading and refinement builds show higher first-X detection latency in both modes after refinement. Timestamped reads at 1 ms polling still separate many paired observation intervals. Private probes measured additional right-panel damage, clip work and text repaint. Moving the count next to its label at `b3147a7` removed its separate damage rectangle and brought the original 60-sample p95 to **10.2380 ms** against **13.4560 ms** baseline, below 18.4560 ms and 50 ms. Linux and Windows passed 403 tests each. The visual artifact validates 24 exact hover restoration pairs and minimum-size scrolling. The original counter pixel failure remains archived. [Cost review](docs/evidence/P011.2c.1-cost-b3147a7.md)
 
 ## P011.2c — Visual refinement on Xvfb
 
@@ -16,7 +22,7 @@ The direct, separate 20-sample comparison against the stable heading build showe
 
 ### Development plan
 
-1. Diagnose the recorded pixel differences in the counter experiment before accepting its renderer attribution. Replay the failed captures and verify the damage and draw sequence on their exact frames. Keep the frozen timing, timestamped reads and intrusive probe results available in the independent review.
+1. Compare incremental and full repaint on the saved strips. Measure the cost of the Engine handoff, reset and next move separately. Preserve previous failures and the original acceptance schedule.
 2. Confirm high-DPI layout and native input on Windows and Linux. Cover keyboard coordinates, scroll, all modes, undo, reset, swap and the winning line. Record real active-frame intervals, physical latency and human visual review separately. No desktop sign-off yet.
 3. Keep the frozen P010 audit and original package bytes intact. No merge or release.
 

@@ -1,0 +1,844 @@
+{
+  "Engine-hover": [
+    {
+      "frame": "0/probe-Engine/0-hover",
+      "draw": 1,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/1-hover",
+      "draw": 8,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/2-hover",
+      "draw": 15,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/3-hover",
+      "draw": 22,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/0-hover",
+      "draw": 1,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/1-hover",
+      "draw": 8,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/2-hover",
+      "draw": 15,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/3-hover",
+      "draw": 22,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    }
+  ],
+  "Engine-first": [
+    {
+      "frame": "0/probe-Engine/0-first",
+      "draw": 2,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/1-first",
+      "draw": 9,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/2-first",
+      "draw": 16,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/3-first",
+      "draw": 23,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/0-first",
+      "draw": 2,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/1-first",
+      "draw": 9,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/2-first",
+      "draw": 16,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/3-first",
+      "draw": 23,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    }
+  ],
+  "Engine-settled": [
+    {
+      "frame": "0/probe-Engine/0-settled",
+      "draw": 2,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/1-settled",
+      "draw": 9,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/2-settled",
+      "draw": 16,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/3-settled",
+      "draw": 23,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/0-settled",
+      "draw": 2,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/1-settled",
+      "draw": 9,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/2-settled",
+      "draw": 16,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/3-settled",
+      "draw": 23,
+      "pixels": 240,
+      "max_delta": 2,
+      "status": 64,
+      "edge": 0,
+      "buttons": 176,
+      "label": 0
+    }
+  ],
+  "Engine-reply": [
+    {
+      "frame": "0/probe-Engine/0-reply",
+      "draw": 3,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/1-reply",
+      "draw": 10,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/2-reply",
+      "draw": 17,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/3-reply",
+      "draw": 24,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/0-reply",
+      "draw": 3,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/1-reply",
+      "draw": 10,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/2-reply",
+      "draw": 17,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/3-reply",
+      "draw": 24,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    }
+  ],
+  "Engine-empty": [
+    {
+      "frame": "0/probe-Engine/0-empty",
+      "draw": 7,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/1-empty",
+      "draw": 14,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/2-empty",
+      "draw": 21,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-Engine/3-empty",
+      "draw": 28,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/0-empty",
+      "draw": 7,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/1-empty",
+      "draw": 14,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/2-empty",
+      "draw": 21,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-Engine/3-empty",
+      "draw": 28,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    }
+  ],
+  "TwoPlayers-hover": [
+    {
+      "frame": "0/probe-TwoPlayers/0-hover",
+      "draw": 6,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/1-hover",
+      "draw": 14,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/2-hover",
+      "draw": 22,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/3-hover",
+      "draw": 30,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/0-hover",
+      "draw": 6,
+      "pixels": 0,
+      "max_delta": 0,
+      "status": 0,
+      "edge": 0,
+      "buttons": 0,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/1-hover",
+      "draw": 14,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/2-hover",
+      "draw": 22,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/3-hover",
+      "draw": 30,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    }
+  ],
+  "TwoPlayers-first": [
+    {
+      "frame": "0/probe-TwoPlayers/0-first",
+      "draw": 7,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/1-first",
+      "draw": 15,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/2-first",
+      "draw": 23,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/3-first",
+      "draw": 31,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/0-first",
+      "draw": 7,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/1-first",
+      "draw": 15,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/2-first",
+      "draw": 23,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/3-first",
+      "draw": 31,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    }
+  ],
+  "TwoPlayers-settled": [
+    {
+      "frame": "0/probe-TwoPlayers/0-settled",
+      "draw": 7,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/1-settled",
+      "draw": 15,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/2-settled",
+      "draw": 23,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/3-settled",
+      "draw": 31,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/0-settled",
+      "draw": 7,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/1-settled",
+      "draw": 15,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/2-settled",
+      "draw": 23,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/3-settled",
+      "draw": 31,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    }
+  ],
+  "TwoPlayers-reply": [
+    {
+      "frame": "0/probe-TwoPlayers/0-reply",
+      "draw": 9,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/1-reply",
+      "draw": 17,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/2-reply",
+      "draw": 25,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/3-reply",
+      "draw": 33,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/0-reply",
+      "draw": 9,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/1-reply",
+      "draw": 17,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/2-reply",
+      "draw": 25,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/3-reply",
+      "draw": 33,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    }
+  ],
+  "TwoPlayers-empty": [
+    {
+      "frame": "0/probe-TwoPlayers/0-empty",
+      "draw": 13,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/1-empty",
+      "draw": 21,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/2-empty",
+      "draw": 29,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "0/probe-TwoPlayers/3-empty",
+      "draw": 37,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/0-empty",
+      "draw": 13,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/1-empty",
+      "draw": 21,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/2-empty",
+      "draw": 29,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    },
+    {
+      "frame": "1/probe-TwoPlayers/3-empty",
+      "draw": 37,
+      "pixels": 30,
+      "max_delta": 2,
+      "status": 4,
+      "edge": 0,
+      "buttons": 26,
+      "label": 0
+    }
+  ],
+  "captures": {
+    "fixed-Engine-0-reply.png": {
+      "path": "0/fixed-Engine/0-reply.png",
+      "sha256": "d931422585ae71419df263f2cf375d44eb95c27d7576bb6c6590e3ae1d209ddf"
+    },
+    "fixed-Engine-0-empty.png": {
+      "path": "0/fixed-Engine/0-empty.png",
+      "sha256": "ae755a5a77b19cd4e3e1f8188dba70bf332dde0ddef9f8b71a7a628c1b33385b"
+    },
+    "right-Engine-0-empty.png": {
+      "path": "0/right-Engine/0-empty.png",
+      "sha256": "5a172144b4ebbe959a834d70c3612eddeff6c79f9a39dd7cd6dab8cf88d521b4"
+    },
+    "fixed-TwoPlayers-3-first.png": {
+      "path": "0/fixed-TwoPlayers/3-first.png",
+      "sha256": "757f70fa3d5348ea1cc8991028ba55280f397bcc49a66945aff1643bb8b52602"
+    },
+    "fixed-Engine-1-first.png": {
+      "path": "0/fixed-Engine/1-first.png",
+      "sha256": "7ea47a6e6751d906a9bf8cad6509d350a9b0435b49c4308b67c90e31bc8b1d50"
+    }
+  }
+}

@@ -1,0 +1,1142 @@
+{
+  "Engine/compact-control": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "44285dc4b76e1dfd2bc89bab9c794770a2f8ebff872a77659ec7d5497d1de2c1"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f7cef76305d90dc728ca686db1e64095bb0962cfa9131e66f189c004540e757b"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f7cef76305d90dc728ca686db1e64095bb0962cfa9131e66f189c004540e757b"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f7cef76305d90dc728ca686db1e64095bb0962cfa9131e66f189c004540e757b"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "44285dc4b76e1dfd2bc89bab9c794770a2f8ebff872a77659ec7d5497d1de2c1"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f7cef76305d90dc728ca686db1e64095bb0962cfa9131e66f189c004540e757b"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f7cef76305d90dc728ca686db1e64095bb0962cfa9131e66f189c004540e757b"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "525e70",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f7cef76305d90dc728ca686db1e64095bb0962cfa9131e66f189c004540e757b"
+    }
+  ],
+  "Engine/slots": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    }
+  ],
+  "Engine/fixed": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    }
+  ],
+  "Engine/right": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1f3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "d0352bd1432dfeff6fa2bac4661df7604edde4918b5204549eab49eccc470618"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1f3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "d0352bd1432dfeff6fa2bac4661df7604edde4918b5204549eab49eccc470618"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1f3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "a6c4d9c9eeca8be7338f401179dbb68f92cc3db4758480858bc885e4ff16df10"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1f3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "d0352bd1432dfeff6fa2bac4661df7604edde4918b5204549eab49eccc470618"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1f3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "d0352bd1432dfeff6fa2bac4661df7604edde4918b5204549eab49eccc470618"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1f3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "a6c4d9c9eeca8be7338f401179dbb68f92cc3db4758480858bc885e4ff16df10"
+    }
+  ],
+  "Engine/probe": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "f06e37a0f2454b20d7762149a4e15bc7f6216c9c15a0f4e923a36d96e19c99b0"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "323e51",
+      "border": "1e3d62",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "ccbb2b389e687ce394c1bd76954f9ad1faad9d33a2f4a9629df92a684d04760b"
+    }
+  ],
+  "TwoPlayers/compact-control": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "2d3f58",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "9074536a914bf496c7072d16a54001635dc4cb6edc71b1c8e6334166ed62da15"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "526984",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "8ecfb8d6404a00917828435e41a454db4fb21843526de2914b8f58eac6b3e489"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "637d99",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "37b19289382f706632e1a0f74b692d7fd0fbc00a6dd7f6664511d052957575c5"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "6b86a2",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "2afa714f94ba6800182da8faa13e326a771947bf54671ec8ec3d842984f5f0c6"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "2d3f58",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "9074536a914bf496c7072d16a54001635dc4cb6edc71b1c8e6334166ed62da15"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "526984",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "8ecfb8d6404a00917828435e41a454db4fb21843526de2914b8f58eac6b3e489"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "637d99",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "37b19289382f706632e1a0f74b692d7fd0fbc00a6dd7f6664511d052957575c5"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "6b86a2",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "2afa714f94ba6800182da8faa13e326a771947bf54671ec8ec3d842984f5f0c6"
+    }
+  ],
+  "TwoPlayers/slots": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    }
+  ],
+  "TwoPlayers/fixed": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    }
+  ],
+  "TwoPlayers/right": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    }
+  ],
+  "TwoPlayers/probe": [
+    {
+      "block": 0,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 0,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 0,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 1,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 2,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    },
+    {
+      "block": 1,
+      "cycle": 3,
+      "label": "1e2e46",
+      "border": "1d3250",
+      "edge": [
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d",
+        "10203d"
+      ],
+      "button_sha256": "62f88598fc4c1f77302813aebb731029f8a87d86629037dd28225ff48d772f47"
+    }
+  ]
+}

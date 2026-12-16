@@ -1,12 +1,18 @@
 # Neon Arena UI — candidate P011.2c
 
-The original Xvfb gates pass at `b3147a7`. The isolated counter pixel gate failed. Desktop visual UAT remains open.
+The latest application is `e9853c1`. Both strict counter comparisons pass. The original Xvfb timing and restoration gates also pass. Desktop UAT is still open.
 
 The user supplied a dark neon CARO / AI ARENA screenshot on 2026-12-15. This candidate implements its visual direction in native Rust/Iced 0.14, not a screenshot or web wrapper. Isolated branch from P010 head `73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9`; the P010 distribution/security baseline and original packages remain frozen and must not be replaced by this candidate.
 
+## P011.2c.1 — Pixel checks across resets
+
+At `e9853c1`, the Engine panel uses the player's color on handoff. The result keeps the search stats and move on one line. Across two modes, 68/68 pairs matched outside the count band and 68/68 clean/probe pairs matched in full. Both desktop CI jobs passed 404 tests each. On Xvfb the original 60-sample p95 was **20.4118 → 13.7288 ms**, below 25.51475 and 50 ms. The separate compact-counter comparison was slower at **13.6636 → 16.9091 ms**. See the review for all nine comparisons and the small differences against a fresh repaint. Physical UAT remains open.
+
+[Pixel review and screenshots](evidence/P011.2c.1-pixels-e9853c1.md) · [Runs and hashes](evidence/p011-pixels/runs.json) · [Next steps](evidence/p011-cost/next.md)
+
 ## P011.2c.1 — Matched refinement cost
 
-The preregistered comparison of `0c869d6` and `93ee5de` confirmed a first-X detection delay in both modes and measured extra right-panel damage, clip work and text repaint. The counter placement experiment at `b3147a7` removes the extra count rectangle. The original 60-sample p95 is **13.4560 ms baseline and 10.2380 ms candidate**, within 18.4560 ms and 50 ms. CI and the original visual gates pass. The dedicated counter gate failed because first-X pixels changed beyond the count band. Nine Engine control/probe pairs also differ by one pixel each. Keep the experiment on the candidate branch while those differences are investigated. [Evidence and captures](evidence/P011.2c.1-cost-b3147a7.md) · [Next investigation](evidence/p011-cost/next.md)
+The preregistered comparison of `0c869d6` and `93ee5de` confirmed a first-X detection delay in both modes and measured extra right-panel damage, clip work and text repaint. The counter placement experiment at `b3147a7` removes the extra count rectangle. The original 60-sample p95 is **13.4560 ms baseline and 10.2380 ms candidate**, within 18.4560 ms and 50 ms. CI and the original visual gates pass. The dedicated counter gate failed because first-X pixels changed beyond the count band. Nine Engine control/probe pairs also differ by one pixel each. The original counter pixel failure remains archived. [Cost review](evidence/P011.2c.1-cost-b3147a7.md)
 
 ## P011.2c — Visual refinement on Xvfb
 
@@ -18,7 +24,7 @@ The direct, separate 20-sample comparison against the stable heading build showe
 
 ### Development plan
 
-1. Replay the counter experiment's first-X differences and trace the exact damaged regions, clipping and draw order. Preserve the original pixel assertions and the archived failure. Correlate any new probe with an exact-pixel control.
+1. Compare incremental and full repaint on the saved strips. Measure the cost of the Engine handoff, reset and next move separately. Preserve previous failures and the original acceptance schedule.
 2. Confirm high-DPI layout and native input on Windows and Linux. Cover keyboard coordinates, scroll, all modes, undo, reset, swap and the winning line. Record real active-frame intervals, physical latency and human visual review separately. No desktop sign-off yet.
 3. Keep the frozen P010 audit and original package bytes intact. No merge or release.
 

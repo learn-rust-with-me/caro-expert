@@ -53,13 +53,15 @@ def draw_history(z, prefix, log, counts, interventions):
     return frames, strips
 
 
-def compare_repairs(read, block, mode, name):
-    compact, slots, fixed, right, probe = [
-        read(f"{block}/{arm}-{mode}/",name) for arm in repair_arms]
+def compare_repairs(read, block, mode, name, repair_arms):
+    images = {arm: read(f"{block}/{arm}-{mode}/", name) for arm in repair_arms}
+    fixed, right, probe = images["fixed"], images["right"], images["probe"]
     row = dict(block=block, mode=mode, shot=name,
                outside=difference(right, fixed, outside_counter=True),
-               instrumented=difference(fixed, probe),
-               canvas=difference(compact, slots), status=difference(slots, fixed))
+               instrumented=difference(fixed, probe))
+    steps = ("canvas", "status") if "slots" in images else ("both_repairs", "result", "handoff")
+    for step, a, b in zip(steps, repair_arms[:-3], repair_arms[1:]):
+        row[step] = difference(images[a], images[b])
     for key, frame in (("before", right), ("after", fixed)):
         ink = np.all(frame[201:232,875:1150] == (232,246,255), axis=2)
         x = np.nonzero(ink)[1] + 875
@@ -69,7 +71,11 @@ def compare_repairs(read, block, mode, name):
     return row
 
 
-repair_arms = ("compact-control", "slots", "fixed", "right", "probe")
+REPAIR_TREES = {
+    "39032fe164e42bc126147aa559d8a5225fc815e4": ("slots",),
+    "2d5d9e81fd04d3f73ade314688750acb8c51b9d7": ("wrapped",),
+    "b925710e832f71ae7d0be1f514de72b3210c0ec3": ("wrapped","previous"),
+}
 
 
 def inspect(z, plan, repair=False):
@@ -78,6 +84,9 @@ def inspect(z, plan, repair=False):
     expected_png = set()
     hashes = plan["binaries"]
     if repair:
+        tree, = [line.split()[2] for line in z.read("repair.tree").decode().splitlines()
+                 if line.endswith("\tsrc")]
+        repair_arms = ("compact-control", *REPAIR_TREES[tree], "fixed", "right", "probe")
         arms = list(itertools.product(repair_arms, modes))
     else:
         arms = list(itertools.product(versions, ("control", "probe"), modes))
@@ -90,7 +99,6 @@ def inspect(z, plan, repair=False):
         check(hashes[name] == expected, name)
     if repair:
         check(z.read("probe-main.rs")==z.read("fixed-main.rs"), "probe application")
-        check(b"39032fe164e42bc126147aa559d8a5225fc815e4" in z.read("repair.tree"), "source")
 
     def read(prefix, name, digest=None):
         key = prefix+name+".png"
@@ -112,12 +120,18 @@ def inspect(z, plan, repair=False):
                 frames, strips = draw_history(z,prefix,log,counts,interventions)
             entries = json.loads(z.read(prefix+"frames.json"))
             check(len(entries) == len(cells)*len(stages), "frame count")
+            button_rows = []
             for index, entry in enumerate(entries):
                 i, step = divmod(index,len(stages))
                 stage = stages[step]
                 name = f"{i}-{stage}"
                 check(entry["file"] == name+".png", "capture order")
                 image = read(prefix,name,entry["sha256"])
+                if repair and mode == "Engine" and stage in ("first", "reply", "empty"):
+                    # This column range misses the numbers in both counter layouts.
+                    ink = np.any(image[230:285,1020:1040] != (16,32,61), axis=(1,2))
+                    check(ink.any(), "missing swap button")
+                    button_rows.append(int(np.flatnonzero(ink)[0])+230)
                 stones = review["stones"](image,grid)
                 if stage == "reply":
                     check(len(stones)==2 and stones[0][0]=="O" and stones[1]==["X",*cells[i]], "reply")
@@ -136,6 +150,15 @@ def inspect(z, plan, repair=False):
                     diff = strip_delta(strips[draw,1], strips[draw,4])
                     observations.append(dict(lane=prefix, frame=name, draw=draw, live_full=diff))
                     counts["matched_x11"] += 1
+            if repair and "wrapped" in repair_arms and button_rows:
+                for before, reply, reset in np.array(button_rows).reshape(-1,3):
+                    check(before == reset, "swap button moved on reset")
+                    if arm[0] in ("previous","fixed","right","probe"):
+                        check(before == reply, "Engine result moved controls")
+                        counts["stable_reply"] += 1
+                    else:
+                        check(reply > before, "wrapped control did not move")
+                        counts["wrapped_reply"] += 1
             for i in range(len(cells)):
                 reset = prefix+f"reset-{i}.png"
                 expected_png.add(reset)
@@ -147,7 +170,7 @@ def inspect(z, plan, repair=False):
             if repair:
                 names = ["initial"] + [f"{i}-{step}" for i in range(len(cells))
                                        for step in ("hover","first","settled","empty")]
-                comparisons.extend(compare_repairs(read,block,mode,name) for name in names)
+                comparisons.extend(compare_repairs(read,block,mode,name,repair_arms) for name in names)
                 continue
             for i, stage in itertools.product(range(len(cells)), ("hover","first","settled","empty")):
                 name = f"{i}-{stage}"
@@ -185,7 +208,7 @@ def main():
         args.out.write_text(json.dumps(data,indent=2)+"\n")
         print(data["counts"])
         if args.repair:
-            for k in ("outside","instrumented","canvas","status"):
+            for k in ("outside","instrumented"):
                 print(k,Counter((r["mode"], r["shot"].split("-")[-1])
                                 for r in data["comparisons"] if r[k]))
             check(all(not r["outside"] and not r["instrumented"]

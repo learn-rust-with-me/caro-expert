@@ -1,0 +1,4297 @@
+{
+  "counts": {
+    "hover": 96,
+    "first": 96,
+    "settled": 96,
+    "reply": 96,
+    "empty": 96,
+    "wrapped_reply": 16,
+    "reset": 96,
+    "stable_reply": 32,
+    "draws": 134,
+    "matched_x11": 80,
+    "png": 600
+  },
+  "interventions": [],
+  "observations": [
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "0-hover",
+      "draw": 1,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "0-first",
+      "draw": 2,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "0-settled",
+      "draw": 2,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "0-reply",
+      "draw": 3,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "0-empty",
+      "draw": 7,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "1-hover",
+      "draw": 8,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "1-first",
+      "draw": 9,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "1-settled",
+      "draw": 9,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "1-reply",
+      "draw": 10,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "1-empty",
+      "draw": 14,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "2-hover",
+      "draw": 15,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "2-first",
+      "draw": 16,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "2-settled",
+      "draw": 16,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "2-reply",
+      "draw": 17,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "2-empty",
+      "draw": 21,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "3-hover",
+      "draw": 22,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "3-first",
+      "draw": 23,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "3-settled",
+      "draw": 23,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "3-reply",
+      "draw": 24,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-Engine/",
+      "frame": "3-empty",
+      "draw": 28,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "0-hover",
+      "draw": 6,
+      "live_full": null
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "0-first",
+      "draw": 7,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "0-settled",
+      "draw": 7,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "0-reply",
+      "draw": 9,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "0-empty",
+      "draw": 13,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "1-hover",
+      "draw": 14,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "1-first",
+      "draw": 15,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "1-settled",
+      "draw": 15,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "1-reply",
+      "draw": 17,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "1-empty",
+      "draw": 21,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "2-hover",
+      "draw": 22,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "2-first",
+      "draw": 23,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "2-settled",
+      "draw": 23,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "2-reply",
+      "draw": 25,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "2-empty",
+      "draw": 29,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "3-hover",
+      "draw": 30,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "3-first",
+      "draw": 31,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "3-settled",
+      "draw": 31,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "3-reply",
+      "draw": 33,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "0/probe-TwoPlayers/",
+      "frame": "3-empty",
+      "draw": 37,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "0-hover",
+      "draw": 6,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "0-first",
+      "draw": 7,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "0-settled",
+      "draw": 7,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "0-reply",
+      "draw": 9,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "0-empty",
+      "draw": 13,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "1-hover",
+      "draw": 14,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "1-first",
+      "draw": 15,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "1-settled",
+      "draw": 15,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "1-reply",
+      "draw": 17,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "1-empty",
+      "draw": 21,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "2-hover",
+      "draw": 22,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "2-first",
+      "draw": 23,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "2-settled",
+      "draw": 23,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "2-reply",
+      "draw": 25,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "2-empty",
+      "draw": 29,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "3-hover",
+      "draw": 30,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "3-first",
+      "draw": 31,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "3-settled",
+      "draw": 31,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "3-reply",
+      "draw": 33,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-TwoPlayers/",
+      "frame": "3-empty",
+      "draw": 37,
+      "live_full": [
+        30,
+        1000,
+        179,
+        1001,
+        268
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "0-hover",
+      "draw": 1,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "0-first",
+      "draw": 2,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "0-settled",
+      "draw": 2,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "0-reply",
+      "draw": 3,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "0-empty",
+      "draw": 7,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "1-hover",
+      "draw": 8,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "1-first",
+      "draw": 9,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "1-settled",
+      "draw": 9,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "1-reply",
+      "draw": 10,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "1-empty",
+      "draw": 14,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "2-hover",
+      "draw": 15,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "2-first",
+      "draw": 16,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "2-settled",
+      "draw": 16,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "2-reply",
+      "draw": 17,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "2-empty",
+      "draw": 21,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "3-hover",
+      "draw": 22,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "3-first",
+      "draw": 23,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "3-settled",
+      "draw": 23,
+      "live_full": [
+        240,
+        1000,
+        179,
+        1031,
+        274
+      ]
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "3-reply",
+      "draw": 24,
+      "live_full": null
+    },
+    {
+      "lane": "1/probe-Engine/",
+      "frame": "3-empty",
+      "draw": 28,
+      "live_full": null
+    }
+  ],
+  "comparisons": [
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "initial",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": null,
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "0-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2280,
+        "bounds": [
+          49,
+          99,
+          1147,
+          808
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2208,
+          "2": 61,
+          "3": 1,
+          "4": 1,
+          "12": 1,
+          "19": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "0-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1398,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 1367,
+          "2": 21,
+          "4": 1,
+          "12": 1,
+          "19": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "0-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1398,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 1367,
+          "2": 21,
+          "4": 1,
+          "12": 1,
+          "19": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "0-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 6,
+        "bounds": [
+          937,
+          99,
+          940,
+          100
+        ],
+        "max_channel_delta": 77,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "36": 1,
+          "69": 1,
+          "75": 1,
+          "77": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "1-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1710,
+        "bounds": [
+          875,
+          99,
+          1147,
+          552
+        ],
+        "max_channel_delta": 94,
+        "hist": {
+          "1": 1665,
+          "2": 34,
+          "3": 1,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "51": 1,
+          "90": 1,
+          "94": 2
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "1-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 94,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "51": 1,
+          "90": 1,
+          "94": 2
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "1-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 94,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "51": 1,
+          "90": 1,
+          "94": 2
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "1-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 6,
+        "bounds": [
+          937,
+          99,
+          940,
+          100
+        ],
+        "max_channel_delta": 107,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "64": 1,
+          "104": 1,
+          "105": 1,
+          "107": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "2-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1710,
+        "bounds": [
+          875,
+          99,
+          1147,
+          552
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 1665,
+          "2": 34,
+          "3": 1,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "2-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "2-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "2-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 6,
+        "bounds": [
+          937,
+          99,
+          940,
+          100
+        ],
+        "max_channel_delta": 124,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "87": 1,
+          "113": 1,
+          "120": 1,
+          "124": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "3-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1710,
+        "bounds": [
+          875,
+          99,
+          1147,
+          552
+        ],
+        "max_channel_delta": 130,
+        "hist": {
+          "1": 1665,
+          "2": 34,
+          "3": 1,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "97": 1,
+          "115": 1,
+          "124": 1,
+          "130": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "3-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 130,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "97": 1,
+          "115": 1,
+          "124": 1,
+          "130": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "3-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 130,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "97": 1,
+          "115": 1,
+          "124": 1,
+          "130": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "shot": "3-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 6,
+        "bounds": [
+          937,
+          99,
+          940,
+          100
+        ],
+        "max_channel_delta": 135,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "106": 1,
+          "116": 1,
+          "126": 1,
+          "135": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "initial",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": null,
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "0-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2737,
+        "bounds": [
+          49,
+          99,
+          1148,
+          808
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2655,
+          "2": 72,
+          "4": 1,
+          "12": 1,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "0-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2515,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2449,
+          "2": 56,
+          "4": 1,
+          "12": 1,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "0-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2515,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2449,
+          "2": 56,
+          "4": 1,
+          "12": 1,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "0-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 107,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "48": 1,
+          "54": 1,
+          "64": 1,
+          "104": 1,
+          "105": 1,
+          "107": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "1-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 3121,
+        "bounds": [
+          875,
+          99,
+          1148,
+          491
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 3032,
+          "2": 79,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "1-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "1-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "1-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 135,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "74": 1,
+          "79": 1,
+          "106": 1,
+          "116": 1,
+          "126": 1,
+          "135": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "2-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 3121,
+        "bounds": [
+          875,
+          99,
+          1148,
+          491
+        ],
+        "max_channel_delta": 138,
+        "hist": {
+          "1": 3032,
+          "2": 79,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1,
+          "114": 1,
+          "117": 1,
+          "127": 1,
+          "138": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "2-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 138,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1,
+          "114": 1,
+          "117": 1,
+          "127": 1,
+          "138": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "2-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 138,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1,
+          "114": 1,
+          "117": 1,
+          "127": 1,
+          "138": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "2-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 143,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "88": 1,
+          "90": 1,
+          "117": 1,
+          "129": 1,
+          "133": 1,
+          "143": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "3-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 3121,
+        "bounds": [
+          875,
+          99,
+          1148,
+          491
+        ],
+        "max_channel_delta": 144,
+        "hist": {
+          "1": 3032,
+          "2": 79,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1,
+          "117": 1,
+          "129": 1,
+          "138": 1,
+          "144": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "3-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 144,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1,
+          "117": 1,
+          "129": 1,
+          "138": 1,
+          "144": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "3-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 144,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1,
+          "117": 1,
+          "129": 1,
+          "138": 1,
+          "144": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "shot": "3-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 151,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "95": 1,
+          "96": 1,
+          "117": 1,
+          "129": 1,
+          "145": 1,
+          "151": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "initial",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": null,
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "0-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2280,
+        "bounds": [
+          49,
+          99,
+          1147,
+          808
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2208,
+          "2": 61,
+          "3": 1,
+          "4": 1,
+          "12": 1,
+          "19": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "0-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1398,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 1367,
+          "2": 21,
+          "4": 1,
+          "12": 1,
+          "19": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "0-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1398,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 1367,
+          "2": 21,
+          "4": 1,
+          "12": 1,
+          "19": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "0-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 6,
+        "bounds": [
+          937,
+          99,
+          940,
+          100
+        ],
+        "max_channel_delta": 77,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "36": 1,
+          "69": 1,
+          "75": 1,
+          "77": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "1-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1710,
+        "bounds": [
+          875,
+          99,
+          1147,
+          552
+        ],
+        "max_channel_delta": 94,
+        "hist": {
+          "1": 1665,
+          "2": 34,
+          "3": 1,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "51": 1,
+          "90": 1,
+          "94": 2
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "1-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 94,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "51": 1,
+          "90": 1,
+          "94": 2
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "1-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 94,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "51": 1,
+          "90": 1,
+          "94": 2
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "1-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 6,
+        "bounds": [
+          937,
+          99,
+          940,
+          100
+        ],
+        "max_channel_delta": 107,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "64": 1,
+          "104": 1,
+          "105": 1,
+          "107": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "2-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1710,
+        "bounds": [
+          875,
+          99,
+          1147,
+          552
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 1665,
+          "2": 34,
+          "3": 1,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "2-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "2-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "2-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 6,
+        "bounds": [
+          937,
+          99,
+          940,
+          100
+        ],
+        "max_channel_delta": 124,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "87": 1,
+          "113": 1,
+          "120": 1,
+          "124": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "3-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1710,
+        "bounds": [
+          875,
+          99,
+          1147,
+          552
+        ],
+        "max_channel_delta": 130,
+        "hist": {
+          "1": 1665,
+          "2": 34,
+          "3": 1,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "97": 1,
+          "115": 1,
+          "124": 1,
+          "130": 1
+        }
+      },
+      "result": {
+        "pixels": 1893,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1860,
+          "2": 33
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "3-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 130,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "97": 1,
+          "115": 1,
+          "124": 1,
+          "130": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "3-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 1011,
+        "bounds": [
+          876,
+          99,
+          1147,
+          360
+        ],
+        "max_channel_delta": 130,
+        "hist": {
+          "1": 991,
+          "2": 10,
+          "4": 1,
+          "13": 1,
+          "25": 1,
+          "27": 1,
+          "31": 1,
+          "32": 1,
+          "97": 1,
+          "115": 1,
+          "124": 1,
+          "130": 1
+        }
+      },
+      "result": {
+        "pixels": 761,
+        "bounds": [
+          1032,
+          179,
+          1147,
+          360
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 744,
+          "2": 17
+        }
+      },
+      "handoff": {
+        "pixels": 1068,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1060,
+          "2": 8
+        }
+      },
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "shot": "3-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 12,
+        "bounds": [
+          937,
+          99,
+          1080,
+          312
+        ],
+        "max_channel_delta": 159,
+        "hist": {
+          "4": 1,
+          "13": 1,
+          "35": 1,
+          "61": 1,
+          "93": 1,
+          "106": 1,
+          "116": 1,
+          "123": 1,
+          "126": 1,
+          "135": 1,
+          "153": 1,
+          "159": 1
+        }
+      },
+      "result": {
+        "pixels": 1899,
+        "bounds": [
+          876,
+          179,
+          1147,
+          609
+        ],
+        "max_channel_delta": 159,
+        "hist": {
+          "1": 1860,
+          "2": 33,
+          "35": 1,
+          "61": 1,
+          "93": 1,
+          "123": 1,
+          "153": 1,
+          "159": 1
+        }
+      },
+      "handoff": {
+        "pixels": 1586,
+        "bounds": [
+          859,
+          68,
+          1179,
+          788
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "1": 1564,
+          "2": 22
+        }
+      },
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "initial",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": null,
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "0-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2737,
+        "bounds": [
+          49,
+          99,
+          1148,
+          808
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2655,
+          "2": 72,
+          "4": 1,
+          "12": 1,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "0-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2515,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2449,
+          "2": 56,
+          "4": 1,
+          "12": 1,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "0-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2515,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 49,
+        "hist": {
+          "1": 2449,
+          "2": 56,
+          "4": 1,
+          "12": 1,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "40": 1,
+          "45": 1,
+          "49": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "0-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 107,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "48": 1,
+          "54": 1,
+          "64": 1,
+          "104": 1,
+          "105": 1,
+          "107": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "1-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 3121,
+        "bounds": [
+          875,
+          99,
+          1148,
+          491
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 3032,
+          "2": 79,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "1-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "1-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 116,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1,
+          "76": 1,
+          "110": 1,
+          "115": 1,
+          "116": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "1-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 135,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "74": 1,
+          "79": 1,
+          "106": 1,
+          "116": 1,
+          "126": 1,
+          "135": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "2-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 3121,
+        "bounds": [
+          875,
+          99,
+          1148,
+          491
+        ],
+        "max_channel_delta": 138,
+        "hist": {
+          "1": 3032,
+          "2": 79,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1,
+          "114": 1,
+          "117": 1,
+          "127": 1,
+          "138": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "2-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 138,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1,
+          "114": 1,
+          "117": 1,
+          "127": 1,
+          "138": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "2-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 138,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1,
+          "114": 1,
+          "117": 1,
+          "127": 1,
+          "138": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "2-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 143,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "88": 1,
+          "90": 1,
+          "117": 1,
+          "129": 1,
+          "133": 1,
+          "143": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "3-hover",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 3121,
+        "bounds": [
+          875,
+          99,
+          1148,
+          491
+        ],
+        "max_channel_delta": 144,
+        "hist": {
+          "1": 3032,
+          "2": 79,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1,
+          "117": 1,
+          "129": 1,
+          "138": 1,
+          "144": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "3-first",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 144,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1,
+          "117": 1,
+          "129": 1,
+          "138": 1,
+          "144": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "3-settled",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2566,
+        "bounds": [
+          876,
+          99,
+          1148,
+          446
+        ],
+        "max_channel_delta": 144,
+        "hist": {
+          "1": 2491,
+          "2": 65,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1,
+          "117": 1,
+          "129": 1,
+          "138": 1,
+          "144": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1125,
+        1146
+      ],
+      "after": [
+        956,
+        998
+      ]
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "shot": "3-empty",
+      "outside": null,
+      "instrumented": null,
+      "both_repairs": {
+        "pixels": 2645,
+        "bounds": [
+          876,
+          99,
+          1148,
+          490
+        ],
+        "max_channel_delta": 151,
+        "hist": {
+          "1": 2568,
+          "2": 67,
+          "4": 1,
+          "13": 1,
+          "15": 1,
+          "20": 1,
+          "95": 1,
+          "96": 1,
+          "117": 1,
+          "129": 1,
+          "145": 1,
+          "151": 1
+        }
+      },
+      "result": null,
+      "handoff": null,
+      "before": [
+        1100,
+        1146
+      ],
+      "after": [
+        958,
+        1000
+      ]
+    }
+  ],
+  "plan": {
+    "attempt": "1",
+    "binaries": {
+      "compact-control": "c0e9571177d2408cf8321f68c46628953615b8ddfc95deffd86e2feb255c71d5",
+      "fixed": "2575978cf18aee56e7938b9c82b30ff6c6dd95330d6c3f68512845d9bce9125d",
+      "previous": "56037aedbada35e0c692bb6edff2dda1babd347daad7d0619cea3be78b901c3f",
+      "probe": "cf7843c0f837ba1bd48e394f56538aa1fc198ba7216782018956c5c770b493ed",
+      "right": "31d6378bfe8b78991099d21636eddf0b8e4cbc9df3f04f4446555c4f4a2b134a",
+      "wrapped": "fe4005a697733809e50f7f20bd82c0a28f7d5ef51c285688555acacea6ffd27c"
+    },
+    "blocks": [
+      [
+        [
+          "compact-control",
+          "Engine"
+        ],
+        [
+          "compact-control",
+          "TwoPlayers"
+        ],
+        [
+          "wrapped",
+          "Engine"
+        ],
+        [
+          "wrapped",
+          "TwoPlayers"
+        ],
+        [
+          "previous",
+          "Engine"
+        ],
+        [
+          "previous",
+          "TwoPlayers"
+        ],
+        [
+          "fixed",
+          "Engine"
+        ],
+        [
+          "fixed",
+          "TwoPlayers"
+        ],
+        [
+          "right",
+          "Engine"
+        ],
+        [
+          "right",
+          "TwoPlayers"
+        ],
+        [
+          "probe",
+          "Engine"
+        ],
+        [
+          "probe",
+          "TwoPlayers"
+        ]
+      ],
+      [
+        [
+          "probe",
+          "TwoPlayers"
+        ],
+        [
+          "probe",
+          "Engine"
+        ],
+        [
+          "right",
+          "TwoPlayers"
+        ],
+        [
+          "right",
+          "Engine"
+        ],
+        [
+          "fixed",
+          "TwoPlayers"
+        ],
+        [
+          "fixed",
+          "Engine"
+        ],
+        [
+          "previous",
+          "TwoPlayers"
+        ],
+        [
+          "previous",
+          "Engine"
+        ],
+        [
+          "wrapped",
+          "TwoPlayers"
+        ],
+        [
+          "wrapped",
+          "Engine"
+        ],
+        [
+          "compact-control",
+          "TwoPlayers"
+        ],
+        [
+          "compact-control",
+          "Engine"
+        ]
+      ]
+    ],
+    "cells": [
+      [
+        7,
+        7
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "head": "e9853c13966b0c5402227bc8ccfc2c763df5843a",
+    "run": "49771120719"
+  },
+  "sha256": "b64f34e4ba42e6f7ab1077425dbbf8a7b2f8d4b4420bb9c78ca7dac63eedc450",
+  "entries": 669
+}
