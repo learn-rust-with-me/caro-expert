@@ -145,6 +145,9 @@ impl Game {
             Outcome::Won(s) if self.mode==Mode::TwoPlayers=>format!("{} chiến thắng!",s.mark()),
             Outcome::Won(s) if s==self.human=>"Bạn chiến thắng!".into(),
             Outcome::Won(_)=>"AI chiến thắng!".into(),
+            // Keep the Engine turn on one line. Its status below already
+            // says the bot is thinking. Wrapping here shifts every control.
+            Outcome::Playing if self.thinking && self.mode==Mode::Engine=>format!("Lượt {}",self.turn.mark()),
             Outcome::Playing if self.thinking=>format!("{} đang suy nghĩ",self.turn.mark()),
             Outcome::Playing if self.ai_turn()=>"Đang chờ AI".into(),
             Outcome::Playing=>format!("Lượt {}",self.turn.mark()),
@@ -332,6 +335,24 @@ mod tests {
         let cancel=Arc::new(AtomicBool::new(false));
         assert_eq!(run_cpu(cancel,|flag|{flag.store(true,Ordering::Relaxed);42}).await,None);
     }
+    #[test]
+    fn engine_thinking_keeps_turn_heading_and_explicit_status() {
+        let mut g = Game::default();
+        assert_eq!(g.heading(), "Lượt X");
+        drop(g.play(112));
+        assert!(g.thinking);
+        assert_eq!(g.heading(), "Lượt O");
+        assert_eq!(g.status, "Bot Rust đang suy nghĩ…");
+        drop(g.reset());
+        g.human = Side::O;
+        drop(g.start_ai());
+        assert!(g.thinking);
+        assert_eq!(g.heading(), "Lượt X");
+        assert_eq!(g.status, "Bot Rust đang suy nghĩ…");
+        g.mode = Mode::AiProvider;
+        assert_eq!(g.heading(), "X đang suy nghĩ");
+    }
+
     #[test] fn coordinate_is_one_based(){assert_eq!(parse_coord(" 8,8 "),Some(112));assert_eq!(parse_coord("15,15"),Some(224));for s in ["0,1","16,1","a,1","1,2,3"]{assert!(parse_coord(s).is_none());}}
     #[test] fn stale_result_does_not_change_board(){let mut g=Game::default();let id=g.generation;drop(g.reset());drop(g.update(Message::Done(id,Some(BotReply{pos:0,source:"old".into()}))));assert_eq!(g.board.count(),0);}
     #[test] fn undo_pair_and_turn(){let mut g=Game::default();g.place(112);g.place(113);drop(g.undo());assert_eq!(g.board.count(),0);assert_eq!(g.turn,Side::X);}
