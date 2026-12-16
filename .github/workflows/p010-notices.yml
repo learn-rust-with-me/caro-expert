@@ -1,0 +1,99 @@
+name: P010 third-party notice and feature audit
+on:
+  push:
+    branches: [candidate/p010-distribution-readiness]
+    paths:
+      - 'tools/p010-notices.py'
+      - 'tools/test-p010-notices.py'
+      - 'tools/p010-security.py'
+      - 'tools/p010-inventory.py'
+      - 'tools/p009-operator.py'
+      - '.github/workflows/**'
+      - 'docs/evidence/p0103-action-pins.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  notices:
+    if: github.ref == 'refs/heads/candidate/p010-distribution-readiness'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          toolchain: '1.100.1'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Technical rejection tests and actual pinned crate archives
+        env:
+          CARGO_HOME: ${{ runner.temp }}/p0103-crates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/test-p010-notices.py
+          cargo fetch --locked
+      - name: Download original P008 packages and collect actual upstream text
+        env:
+          CARGO_HOME: ${{ runner.temp }}/p0103-crates
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16857644345/zip" > "$RUNNER_TEMP/windows-original.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858296275/zip" > "$RUNNER_TEMP/linux-original.zip"
+          python tools/p010-notices.py collect --windows "$RUNNER_TEMP/windows-original.zip" --linux "$RUNNER_TEMP/linux-original.zip" --cache "$CARGO_HOME/registry/cache" --out evidence-p0103-notices
+          python tools/p010-notices.py verify --out evidence-p0103-notices
+          python tools/p010-notices.py workflows --out evidence-p0103-notices
+          git diff --exit-code -- Cargo.lock Cargo.toml src
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p0103-notice-evidence
+          path: evidence-p0103-notices/
+          if-no-files-found: error
+  features:
+    if: github.ref == 'refs/heads/candidate/p010-distribution-readiness'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+            artifact: 16857644345
+          - os: ubuntu-24.04
+            platform: linux-x64
+            artifact: 16858296275
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          toolchain: '1.100.1'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Resolve native target with original builder toolchain (no build)
+        env:
+          CARGO_HOME: ${{ runner.temp }}/p0103-features
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${{ matrix.artifact }}/zip" > original.zip
+          cargo fetch --locked
+          python tools/p010-notices.py features --original original.zip --platform ${{ matrix.platform }} --out evidence-p0103-features
+          git diff --exit-code -- Cargo.lock Cargo.toml src
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p0103-features-${{ matrix.platform }}
+          path: evidence-p0103-features/
+          if-no-files-found: error

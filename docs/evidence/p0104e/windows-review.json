@@ -1,0 +1,32 @@
+{
+  "scope": "Existing x64 review host only. Regular imports and forwarded exports. No CVE disposition.",
+  "checked_utc": "2026-12-16",
+  "native_sha256": "85f4885defa83d3adde62a7e4c0a30c887733b56ffb8ab10936e367332578fb4",
+  "providers": 24,
+  "valid_microsoft": 24,
+  "catalog": 23,
+  "authenticode": 1,
+  "direct": 282,
+  "forwarders": 475,
+  "requests": 9598,
+  "unresolved": 0,
+  "api_hosts": {
+    "api-ms-win-core-synch-l1-2-0.dll": "kernelbase.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll": "ucrtbase.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll": "ucrtbase.dll",
+    "api-ms-win-crt-math-l1-1-0.dll": "ucrtbase.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll": "ucrtbase.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll": "ucrtbase.dll",
+    "api-ms-win-crt-string-l1-1-0.dll": "ucrtbase.dll"
+  },
+  "vcruntime": {
+    "name": "vcruntime140.dll",
+    "version": "14.52.37029.0",
+    "sha256": "eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0",
+    "status": "Valid",
+    "microsoft": true,
+    "type": "Authenticode"
+  },
+  "clean_runtime": "NOT_RUN",
+  "host_advisories": "NOT_ASSESSED"
+}

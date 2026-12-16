@@ -1,0 +1,2060 @@
+{
+  "crate": "ring-0.17.14",
+  "files": [
+    {
+      "credit_lines": [],
+      "include_directives": [],
+      "path": "LICENSE",
+      "roles": [
+        "legal_text"
+      ],
+      "sha256": "b3d734001a94efff3579978d953391aa7115f877657d25eb54037a43875d078a",
+      "size": 499,
+      "textual_signals": [
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          212,
+          "Copyright (c) 2009 The Go Authors. All rights reserved."
+        ],
+        [
+          246,
+          "Copyright 2015 The Chromium Authors. All rights reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "LICENSE-BoringSSL",
+      "roles": [
+        "legal_text"
+      ],
+      "sha256": "005fc765ddc5115da796cca915baa9557abae13ff35e0a47c47affc56f6c414d",
+      "size": 14870,
+      "textual_signals": [
+        "Apache-2.0",
+        "BSD-style",
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2015-2025 Brian Smith."
+        ]
+      ],
+      "include_directives": [],
+      "path": "LICENSE-other-bits",
+      "roles": [
+        "legal_text"
+      ],
+      "sha256": "f025ccfb7dfb6bdfedc75ca0f67acc69e6fb4998143d834f7c2f38a29989680f",
+      "size": 731,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2015-2016 Brian Smith."
+        ]
+      ],
+      "include_directives": [],
+      "path": "build.rs",
+      "roles": [
+        "build_input"
+      ],
+      "sha256": "9d1928ffb1d8e15766c1c1b9ead73e4b81a21703dd25f7c27b87842a2e6e9cee",
+      "size": 33341,
+      "textual_signals": [
+        "ISC-style",
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/chacha/asm/chacha-x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "24e536daad8464a6daea17de527b02f9c3ebe1f09356dd5e48cfdfa04abb955a",
+      "size": 46692,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          3,
+          "Copyright (c) 2015, CloudFlare Ltd."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/cipher/asm/chacha20_poly1305_x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "48f2a06a297d3575a760d01e219b0b8d8f8733c1e7b6d2aa6e7949cc12c1a9ae",
+      "size": 79830,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 1995-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          22,
+          "#include <immintrin.h>"
+        ],
+        [
+          23,
+          "#include <intrin.h>"
+        ],
+        [
+          27,
+          "#include \"internal.h\""
+        ]
+      ],
+      "path": "crypto/cpu_intel.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "7d2d2cd105344fa6e2142111597c733866c6cbb5718680947a13f53cb437ae61",
+      "size": 7761,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2014 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include <ring-core/base.h>"
+        ]
+      ],
+      "path": "crypto/crypto.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "59df0a94f3edcb1655f1eb4d9f6dc99129efb252eb521edc4e5b1d862ebe63f4",
+      "size": 1323,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2020 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [
+        [
+          22,
+          "#include <ring-core/mem.h>"
+        ],
+        [
+          24,
+          "#include \"internal.h\""
+        ],
+        [
+          25,
+          "#include \"../internal.h\""
+        ],
+        [
+          44,
+          "#include \"./curve25519_tables.h\""
+        ],
+        [
+          50,
+          "#include \"../../third_party/fiat/curve25519_64.h\""
+        ],
+        [
+          52,
+          "#include \"../../third_party/fiat/curve25519_64_msvc.h\""
+        ],
+        [
+          54,
+          "#include \"../../third_party/fiat/curve25519_32.h\""
+        ]
+      ],
+      "path": "crypto/curve25519/curve25519.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "92f82432d2a75e3b82f3d9b697be12af42e737809126b81635a64307d6f08a63",
+      "size": 51099,
+      "textual_signals": [
+        "Apache-2.0",
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2023 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"internal.h\""
+        ],
+        [
+          22,
+          "#include \"../../third_party/fiat/curve25519_64_adx.h\""
+        ]
+      ],
+      "path": "crypto/curve25519/curve25519_64_adx.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "1447697854e4e9863d4a76e1bf57b15965eda8b357af44b13cd11e53e33ee34d",
+      "size": 861,
+      "textual_signals": [
+        "Apache-2.0",
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2020 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/curve25519/curve25519_tables.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "cf93296bd07d68da2ee398d1ea0a51cfefddf72ab03cbb41d3bbb7894d651f6d",
+      "size": 199334,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2020 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          20,
+          "#include \"../internal.h\""
+        ]
+      ],
+      "path": "crypto/curve25519/internal.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "c69c60db0bd994ed8b3a0693202e13eeda85c28ee0a09b6ff954a85b67e00dd9",
+      "size": 4110,
+      "textual_signals": [
+        "Apache-2.0",
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright (c) 2019, Google Inc."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include <ring-core/aes.h>"
+        ],
+        [
+          17,
+          "#include \"../../internal.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/aes/aes_nohw.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "a78fb13eaf6704c6ab4109efc77dc14cabcefd7c8c78cd983e4daad97bbce42b",
+      "size": 35237,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2024 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/aes/asm/aes-gcm-avx2-x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "981415091853018d18144f6b3f3459e5ecf5cddd962d2706f1c7391a48fa6722",
+      "size": 42267,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2013-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/aes/asm/aesni-gcm-x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "e85c2ddf728eb6253562f24d2db6fb305ed7808110f18949cdcd597e6c52c532",
+      "size": 32033,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2009-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/aes/asm/aesni-x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "74e331f10e9e97ae998a1929cacd7f6653b4826158a9269a82d5780ccfad72c8",
+      "size": 44616,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2010-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/aes/asm/ghash-x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "889157ff342fae29cec2e84f5d767e8c2e39910626a113ede4ffb526cd757f04",
+      "size": 29711,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2011-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/aes/asm/vpaes-x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "b54f198a0faac2cc144f98a6c14019fe6d58d897124c7d69aebb2535a0102de9",
+      "size": 27318,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2005-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/bn/asm/x86_64-mont.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "14cd1cb9fa1dd08473afa943e90ce98a43fbb4a9323d3101871f6724fb6b27ac",
+      "size": 32733,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2011-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/bn/asm/x86_64-mont5.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "c0529d1a7faefd26c065601d5cfdc081c314c04294fd2c69589696681edf867c",
+      "size": 76649,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 1995-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ],
+        [
+          2,
+          "Copyright (c) 2002, Oracle and/or its affiliates. All rights reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          19,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          23,
+          "#include <intrin.h>"
+        ],
+        [
+          28,
+          "#include \"../../internal.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/bn/internal.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "224b9025f19fa747e91a70e4118a3669cb995d72838a34bceef3050dd7c8137d",
+      "size": 6077,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 1995-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"internal.h\""
+        ],
+        [
+          16,
+          "#include \"../../internal.h\""
+        ],
+        [
+          18,
+          "#include \"../../limbs/limbs.h\""
+        ],
+        [
+          19,
+          "#include \"../../limbs/limbs.inl\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/bn/montgomery.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "dabd7d93bb368b9841bccb8ceae2bf9a358e31a183a610afdffbeff360e44f94",
+      "size": 2505,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2016 Brian Smith."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"internal.h\""
+        ],
+        [
+          16,
+          "#include \"../../internal.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/bn/montgomery_inv.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "d70a47e5db6c01d1df334dcf2bada013c93836e10d922ca0f0611c638b55d359",
+      "size": 4443,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2014-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ],
+        [
+          3,
+          "Copyright (c) 2014, Intel Corporation. All Rights Reserved."
+        ],
+        [
+          4,
+          "Copyright (c) 2015 CloudFlare, Inc."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/ec/asm/p256-x86_64-asm.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "454c278064dbae0f718bb2e415efee97e31a38958776623574632961b24e34ca",
+      "size": 92109,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright (c) 2014, Intel Corporation."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"ecp_nistz.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/ecp_nistz.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "d5d2359807cea970cdbd059935322890a5535c39b8abf633d4324656392d527d",
+      "size": 2165,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright (c) 2015, Google Inc."
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          20,
+          "#include \"../../limbs/limbs.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/ecp_nistz.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "ba6982c928bbbc3c71e9ef2a7bd0e1f4ca3436bf3d178e0c5727fbcd49dfea61",
+      "size": 12164,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright (c) 2014, Intel Corporation."
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include \"../../limbs/limbs.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/ecp_nistz384.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "7aeb84e1d64b1018d8e0c89b97ae1e603f31f9cd4786104ce5932f4d425bb1d7",
+      "size": 1157,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright (c) 2014, Intel Corporation."
+        ]
+      ],
+      "include_directives": [
+        [
+          24,
+          "#include \"ecp_nistz.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/ecp_nistz384.inl",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "0229835ebc9bdfe9268c53cf3e5d346831a9b2f66377a320d92407f2293b5412",
+      "size": 9415,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2016 Brian Smith."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"./p256_shared.h\""
+        ],
+        [
+          17,
+          "#include \"../../limbs/limbs.h\""
+        ],
+        [
+          24,
+          "#include \"../bn/internal.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/gfp_p256.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "d7bbcc9c22d1885a465b41c6fbb4b4f7e5f22eed9566da6c8a52dfe2bfce1bf5",
+      "size": 1839,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2016 Brian Smith."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"../../limbs/limbs.h\""
+        ],
+        [
+          17,
+          "#include \"ecp_nistz384.h\""
+        ],
+        [
+          18,
+          "#include \"../bn/internal.h\""
+        ],
+        [
+          19,
+          "#include \"../../internal.h\""
+        ],
+        [
+          21,
+          "#include \"../../limbs/limbs.inl\""
+        ],
+        [
+          246,
+          "#include \"ecp_nistz384.inl\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/gfp_p384.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "9a134536f0ac03d8f1e0bed849501a7a1b77754bb9cb2361d20e1acb26c5b757",
+      "size": 8388,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2014-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ],
+        [
+          2,
+          "Copyright (c) 2015, Intel Inc."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/ec/p256-nistz-table.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "eae4169efa9021ca93cf265be4de56bf1cb77e19c2957573e363c99a166953aa",
+      "size": 643353,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2014-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ],
+        [
+          2,
+          "Copyright (c) 2014, Intel Corporation. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          24,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          26,
+          "#include \"../../limbs/limbs.inl\""
+        ],
+        [
+          28,
+          "#include <stdint.h>"
+        ],
+        [
+          30,
+          "#include \"p256-nistz.h\""
+        ],
+        [
+          45,
+          "#include \"p256-nistz-table.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/p256-nistz.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "033e609fc9709c20f4b46c54760a1386a439b95585759bbd7ebaa3024a051133",
+      "size": 14216,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2014-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ],
+        [
+          2,
+          "Copyright (c) 2014, Intel Corporation. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          27,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          29,
+          "#include \"p256_shared.h\""
+        ],
+        [
+          31,
+          "#include \"../bn/internal.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/p256-nistz.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "41d88cdd8f66e7ded5113290790e915c07c263c0e778078c7c76311d441b1513",
+      "size": 6994,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2020 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [
+        [
+          19,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          21,
+          "#include \"../../limbs/limbs.h\""
+        ],
+        [
+          22,
+          "#include \"../../limbs/limbs.inl\""
+        ],
+        [
+          24,
+          "#include \"p256_shared.h\""
+        ],
+        [
+          26,
+          "#include \"../../internal.h\""
+        ],
+        [
+          27,
+          "#include \"./util.h\""
+        ],
+        [
+          53,
+          "#include \"../../../third_party/fiat/p256_64.h\""
+        ],
+        [
+          55,
+          "#include \"../../../third_party/fiat/p256_64_msvc.h\""
+        ],
+        [
+          57,
+          "#include \"../../../third_party/fiat/p256_32.h\""
+        ],
+        [
+          312,
+          "#include \"./p256_table.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/p256.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "359181086054d3ac46ab1ef7f736f3716c5dce2f6f2170ec9861cbf8f83c9ae3",
+      "size": 19098,
+      "textual_signals": [
+        "Apache-2.0",
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2014-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ],
+        [
+          2,
+          "Copyright (c) 2014, Intel Corporation. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          27,
+          "#include \"ring-core/base.h\""
+        ],
+        [
+          29,
+          "#include \"../bn/internal.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/p256_shared.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "1a69c500d344254a43afa37c2a6887f30d07d7d21ffe3a13988894171c98df48",
+      "size": 2084,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2020 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/ec/p256_table.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "08da299899fe944c293a9675cd463d8223c9ab858786384221bc191284c5c4c0",
+      "size": 14676,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2015 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          17,
+          "#include \"../../internal.h\""
+        ]
+      ],
+      "path": "crypto/fipsmodule/ec/util.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "4e46df71bfa9759447e8833accdf924e0c005770e419239c7227d4c89ce64e10",
+      "size": 11348,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2005-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [],
+      "path": "crypto/fipsmodule/sha/asm/sha512-x86_64.pl",
+      "roles": [
+        "generator",
+        "notice"
+      ],
+      "sha256": "ab4c2e2cd6425b26d7df080bf363e938242016bfc929e523aa3318c6d352a098",
+      "size": 43633,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 1995-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/base.h> // Must be first."
+        ],
+        [
+          20,
+          "#include \"ring-core/check.h\""
+        ],
+        [
+          37,
+          "#include <stdalign.h>"
+        ],
+        [
+          352,
+          "#include <stdlib.h>"
+        ],
+        [
+          361,
+          "#include <string.h>"
+        ]
+      ],
+      "path": "crypto/internal.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "c98b20d935dc38ecb83056c66006c5d633f01b30332428c20c1ebb84cb0c3d47",
+      "size": 16603,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2016-2017 Brian Smith."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"limbs.h\""
+        ],
+        [
+          17,
+          "#include \"../internal.h\""
+        ],
+        [
+          18,
+          "#include \"../fipsmodule/bn/internal.h\""
+        ],
+        [
+          19,
+          "#include \"limbs.inl\""
+        ]
+      ],
+      "path": "crypto/limbs/limbs.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "f99051c9960ee135cc2ff9ef6c5798d97874b98d388ecef7df79c1067dd68cd6",
+      "size": 6261,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2016 Brian Smith."
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          20,
+          "#include \"../internal.h\""
+        ]
+      ],
+      "path": "crypto/limbs/limbs.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "6800be804ae1272ed9733aa555de6a877874c4dff2f89ab3379dad44a3671078",
+      "size": 1589,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2016 Brian Smith."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include \"limbs.h\""
+        ],
+        [
+          16,
+          "#include \"ring-core/check.h\""
+        ],
+        [
+          20,
+          "#include <intrin.h>"
+        ]
+      ],
+      "path": "crypto/limbs/limbs.inl",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "5e09906440993389c1e54fecd0987a2140b05a96b59a628b5b2bcf6871028d76",
+      "size": 5148,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 1995-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          15,
+          "#include <ring-core/mem.h>"
+        ],
+        [
+          16,
+          "#include \"internal.h\""
+        ]
+      ],
+      "path": "crypto/mem.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "5a4c1090e7e7309815c1d7f73e7ca8412761b1b8bb556cf471ce7c7e26a18503",
+      "size": 919,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          2,
+          "Copyright 2005-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          1557,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "crypto/perlasm/x86_64-xlate.pl",
+      "roles": [
+        "build_input"
+      ],
+      "sha256": "783d46f1a12d150a60d51b44e3c1141b19ff65268f8d85e9bb4a44cdf32b9caa",
+      "size": 59159,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright (c) 2014, Google Inc."
+        ]
+      ],
+      "include_directives": [
+        [
+          19,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          21,
+          "#include \"../internal.h\""
+        ],
+        [
+          22,
+          "#include \"ring-core/check.h\""
+        ]
+      ],
+      "path": "crypto/poly1305/poly1305.c",
+      "roles": [
+        "candidate",
+        "notice"
+      ],
+      "sha256": "ef9031a370c97e16e7784eb70a982bf718734058ed960fd4c76f08385f03f2f7",
+      "size": 7530,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2002-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/base.h>"
+        ]
+      ],
+      "path": "include/ring-core/aes.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "73c97c5517e11606ff8d4e9569fcce33e528665e27bbc1a04049879dc0f0092f",
+      "size": 1051,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2023 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/target.h>"
+        ],
+        [
+          42,
+          "#include <ring_core_generated/prefix_symbols_asm.h>"
+        ],
+        [
+          62,
+          "#include <cet.h>"
+        ]
+      ],
+      "path": "include/ring-core/asm_base.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "23fab9f85899946ce27387cb60bc4dd6a90190b8284a9596a5bf3f045008d41e",
+      "size": 7828,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2001-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          25,
+          "#include <stddef.h>"
+        ],
+        [
+          26,
+          "#include <stdint.h>"
+        ],
+        [
+          33,
+          "#include <TargetConditionals.h>"
+        ],
+        [
+          36,
+          "#include <ring-core/target.h>  // IWYU pragma: export"
+        ],
+        [
+          38,
+          "#include <ring_core_generated/prefix_symbols.h>"
+        ],
+        [
+          40,
+          "#include <ring-core/type_check.h>"
+        ]
+      ],
+      "path": "include/ring-core/base.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "c333f88dc2d0963a09e73ed7f9afe958ef88e3e6c6d19162fabc4f25a153eb78",
+      "size": 2239,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2020 Brian Smith."
+        ]
+      ],
+      "include_directives": [
+        [
+          27,
+          "# include <assert.h>"
+        ]
+      ],
+      "path": "include/ring-core/check.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "22d393968de36256b2df48f9c8e5e2573e03cc362501c9060099d1d3338ad4f6",
+      "size": 2203,
+      "textual_signals": [
+        "ISC-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 1995-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/base.h>"
+        ]
+      ],
+      "path": "include/ring-core/mem.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "31798b2fd5303aeda1429e70089655bd678894c5dff3c0d8e449ae0ea38b35f2",
+      "size": 1156,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 2023 The BoringSSL Authors"
+        ]
+      ],
+      "include_directives": [],
+      "path": "include/ring-core/target.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "fedcf0f505a0ec0e50a5b2b7d2338bd52c2672d49739e902a1e662fe7a5fc586",
+      "size": 3233,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          1,
+          "Copyright 1999-2016 The OpenSSL Project Authors. All Rights Reserved."
+        ]
+      ],
+      "include_directives": [
+        [
+          18,
+          "#include <ring-core/base.h>"
+        ]
+      ],
+      "path": "include/ring-core/type_check.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "00bc2c11882f30d975a23b2a9a94ceba72b3bcd1453fd6a9698b2575fe1dd0df",
+      "size": 1357,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/aes-gcm-avx2-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "7d5475c2199ddd6f71daf14fb667f1f1c371372bd0878af8820abfd9461c920d",
+      "size": 25191,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/aes-gcm-avx2-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "4453341dc4ebf944538c0535a9124879adf4e7446ef86632ce87f906b97f6de9",
+      "size": 33211,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/aesni-gcm-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "65d6fe52c6b4e33b8d1143b23618c416a311aa484088a46c2d3974e005c8a09f",
+      "size": 19660,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/aesni-gcm-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "f7a21b4ad3617f3d74c3ab1e1a07d8a62b6c12f8edb6e273c6e2a2b0d22a36fc",
+      "size": 25883,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/aesni-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "f14c999c418f5a578fdc83425a1766129995b97f5cff91fbaa12bc00e84628c4",
+      "size": 20965,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/aesni-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "f683c54d4ed37a2706638457de020d0f03804978063f88ffc92c6d546243acd4",
+      "size": 23885,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/chacha-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "ccd1e5c64199878115080ac979ec290fa009dde767e490b6e0e9cedefaf3a0f0",
+      "size": 31065,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/chacha-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "b8a6e8e4c1b0341798b33b5d57c58e2e40a703d2f0e668bd845c07453e94adea",
+      "size": 37258,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/chacha20_poly1305_x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "286c6eb57b9744a59e252db0e5c1ccbe39a7cd7c30e93c4c349b3c0321f48430",
+      "size": 193289,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/chacha20_poly1305_x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "ccfef09bfc0c7cf84892fe0a1f1aacd459bf41b0a865d9803ee0666da71e158d",
+      "size": 189447,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/ghash-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "66192b018e799f09f1cf9891861ed9e2372fd7c5f03d61f711ff81ea1edbb7a5",
+      "size": 21961,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/ghash-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "53525fedf1ace9a9a55cbba1d4ca6f1904a07cdf961aa27dc0e93052efb80df9",
+      "size": 26562,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/p256-x86_64-asm-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "1656e4586e175db597e44d0683cec5817688668ede069a7e5361f56518b240ef",
+      "size": 78605,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/p256-x86_64-asm-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "18ab0d3071fa289cadbc9aaf78867989f87c181b97d3783a038fd23078e87ce7",
+      "size": 83281,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [],
+      "path": "pregenerated/ring_core_generated/prefix_symbols.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "7b9595d8bf93565ff8f756ec2e87c3066c1758a2af5bc16069bd64356b7a6359",
+      "size": 11571,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [],
+      "path": "pregenerated/ring_core_generated/prefix_symbols_asm.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "208692521d54d5c6b9cb58fde17bcd6ae7e5eafa36062724d89230aaf3419457",
+      "size": 23411,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [],
+      "path": "pregenerated/ring_core_generated/prefix_symbols_nasm.inc",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "84a0eb1337553d688b6224796e026fcd8a7135991e8f6d1f3f55404c07b19f29",
+      "size": 23425,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/sha256-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "25d2341ad14f7e0093638f37290b81d76fd460924a3c90c29294e4731d7cbe2f",
+      "size": 70675,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/sha256-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "aa6f5275addc1438ba7279132369e42e06c8e180b04283c7dff1ce26943a15f9",
+      "size": 66352,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/sha512-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "e889d6bc0db5869c1359f0bed84d91614b2d3330988bbc0ebcff72808d260323",
+      "size": 48645,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/sha512-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "0fd51c71f669d6d2a494ae51367186861ad792cc7d65c7483df8f36f32bdfdc3",
+      "size": 45283,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/vpaes-x86_64-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "60454d53ea8327b7c108d2aab34b7ebf7ebf45e0a29dae35de71269a66c413a4",
+      "size": 12170,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/vpaes-x86_64-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "3b7c31515b6710df4aa0d9309bb34e5fcbe41c4f0957981657aba35757ee03ad",
+      "size": 14474,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/x86_64-mont-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "d1165cecfff9a1149b52d2d8b2c7d694410eff60b0b79924c7d0d8fbfd74e87c",
+      "size": 20463,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/x86_64-mont-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "950359c7e69862945127907885736b81e0809474b08482c7306ed5b3991ab321",
+      "size": 22944,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          4,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "pregenerated/x86_64-mont5-elf.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "ec65bcb5ee82195f865987311cee6d67364606596fe9a29fa70989ad93f2c6c1",
+      "size": 51084,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          11,
+          "%include \"ring_core_generated/prefix_symbols_nasm.inc\""
+        ]
+      ],
+      "path": "pregenerated/x86_64-mont5-nasm.asm",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "1bf17c38bbb5e7ffa4e72a80d2fcf84c0c9ecf5bb7756c516d4aa3f8fc96b408",
+      "size": 53218,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [],
+      "path": "src/polyfill/once_cell/LICENSE-APACHE",
+      "roles": [
+        "legal_text"
+      ],
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "size": 10847,
+      "textual_signals": [
+        "Apache-2.0",
+        "third-party"
+      ]
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [],
+      "path": "src/polyfill/once_cell/LICENSE-MIT",
+      "roles": [
+        "legal_text"
+      ],
+      "sha256": "6ee2ed6c77710de911761acd5fc1ad1da00f476beb1a7ef27e78c2d1858deafc",
+      "size": 1022,
+      "textual_signals": [
+        "MIT-style"
+      ]
+    },
+    {
+      "credit_lines": [
+        [
+          3,
+          "Copyright 2015-2020 the fiat-crypto authors (see the AUTHORS file)"
+        ]
+      ],
+      "include_directives": [],
+      "path": "third_party/fiat/LICENSE",
+      "roles": [
+        "legal_text",
+        "notice"
+      ],
+      "sha256": "9eacbcb81be660840c714a560a9d65ba07913db98dd4baf969f78dd499fdd60f",
+      "size": 638,
+      "textual_signals": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          1,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "third_party/fiat/asm/fiat_curve25519_adx_mul.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "98dc96d4d48c8c8c533cb81456e5e543e1f54cc3523de8dda991da599a9fc6ec",
+      "size": 3464,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          1,
+          "#include <ring-core/asm_base.h>"
+        ]
+      ],
+      "path": "third_party/fiat/asm/fiat_curve25519_adx_square.S",
+      "roles": [
+        "candidate"
+      ],
+      "sha256": "1303960a7bc3af812f039a708a852daf36d5b5f1c1d177f4ddff5d7da22323d1",
+      "size": 2659,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          15,
+          "#include <stdint.h>"
+        ]
+      ],
+      "path": "third_party/fiat/curve25519_32.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "7a0cf7a38603186c95a90e5b3a0faa6175b9217f1a06ea1e4040dee6153da68f",
+      "size": 42980,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          15,
+          "#include <stdint.h>"
+        ]
+      ],
+      "path": "third_party/fiat/curve25519_64.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "667579239122a91d03f3add822c8b81a08df30212fa5ff86b5de9a77f134096f",
+      "size": 27552,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          1,
+          "#include <ring-core/base.h>"
+        ],
+        [
+          2,
+          "#include \"../../crypto/internal.h\""
+        ],
+        [
+          4,
+          "#include <stdbool.h>"
+        ],
+        [
+          5,
+          "#include <stdint.h>"
+        ],
+        [
+          6,
+          "#include <immintrin.h>"
+        ]
+      ],
+      "path": "third_party/fiat/curve25519_64_adx.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "a337e02d9838e43ae89bb402382f7349d82aa72ee883527a2ea5abbcb07e7768",
+      "size": 22668,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          15,
+          "#include <stdint.h>"
+        ],
+        [
+          16,
+          "#include <intrin.h>"
+        ],
+        [
+          18,
+          "#include <immintrin.h>"
+        ]
+      ],
+      "path": "third_party/fiat/curve25519_64_msvc.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "d65f92642124d6f0e45950845aed6194fb299e0c69a95109744c5a5d29d133dc",
+      "size": 36554,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          20,
+          "#include <stdint.h>"
+        ]
+      ],
+      "path": "third_party/fiat/p256_32.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "0078a1d7723f9707a35488e14fad497514b482df3af368ef908bd79dbbf5dd83",
+      "size": 80637,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          20,
+          "#include <stdint.h>"
+        ]
+      ],
+      "path": "third_party/fiat/p256_64.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "c5f54bc513da6de13cfec3334ed095786a46ca25352a5e038437095157c4aa03",
+      "size": 31520,
+      "textual_signals": []
+    },
+    {
+      "credit_lines": [],
+      "include_directives": [
+        [
+          20,
+          "#include <stdint.h>"
+        ],
+        [
+          21,
+          "#include <intrin.h>"
+        ],
+        [
+          23,
+          "#include <immintrin.h>"
+        ]
+      ],
+      "path": "third_party/fiat/p256_64_msvc.h",
+      "roles": [
+        "header_candidate"
+      ],
+      "sha256": "5a36a2b959c2b68ac7f197f472bee55d58f7ec58dda6c226f565d6bd721dbeda",
+      "size": 64842,
+      "textual_signals": []
+    }
+  ],
+  "legal_clearance": "NOT_ESTABLISHED",
+  "scope": "Review candidates only. Includes may be conditional. No linker or rights inference.",
+  "sha256": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7"
+}

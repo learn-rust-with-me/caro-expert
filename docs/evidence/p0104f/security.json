@@ -1,0 +1,171 @@
+{
+  "advisory_count": 1651,
+  "advisory_disposition": "REVIEW_REQUIRED",
+  "affected_advisory_entries": 0,
+  "audit_head": "6b170d3b3e8279df8c6b50e2157421d909e2469d",
+  "database_commit": "e6a4960f44887d97ef7978baf51dbfcb12c89ef2",
+  "distribution": "BLOCKED",
+  "exit_code": 0,
+  "informational_warning_entries": {
+    "unmaintained": 1,
+    "unsound": 1
+  },
+  "lock_identities": 371,
+  "lock_sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0",
+  "scan_execution": "COMPLETED",
+  "scanner": "cargo-audit-audit 0.23.0",
+  "utc": "2026-12-16T04:46:46.180714+00:00",
+  "yanked_registry_check": "UNVERIFIED_SEPARATELY",
+  "settings": {
+    "ignore": [],
+    "informational_warnings": [
+      "unmaintained",
+      "unsound",
+      "notice"
+    ],
+    "severity": null,
+    "target_arch": [],
+    "target_os": []
+  },
+  "scanner_sha256": "0b42a7725e050d1e6724e73d5a8ba642b19723dd137304b5b6b44d5d92cd5f74",
+  "artifact": "16963277402 401b5564fbe0fb487a644f976ebad27ef89da91394a3ace2c00b110a231888c5 779267 22",
+  "raw_files": [
+    {
+      "n": "audit-head.txt",
+      "size": 41,
+      "crc": "0x8b8d0cfa",
+      "sha256": "9966ac88d78da2727e69b68c53f9e37c48169d62d54200f5f48ccf4bf0cf9615"
+    },
+    {
+      "n": "cargo.txt",
+      "size": 37,
+      "crc": "0x8074f9de",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "n": "ci-supply-chain.json",
+      "size": 21658,
+      "crc": "0x385f8e8d",
+      "sha256": "a49dd2cdec9b6662d6e31628115415760ee6e5626643617b3dd7012706bae25d"
+    },
+    {
+      "n": "crate-provenance.json",
+      "size": 136735,
+      "crc": "0x70612a7b",
+      "sha256": "18bc2aefa60173122100f72003046a7a4ef28007296b644d103589cf837e6899"
+    },
+    {
+      "n": "inventory-recheck.json",
+      "size": 97071,
+      "crc": "0xadaba9ed",
+      "sha256": "0d87fc652a569acf36292ba8748d25c0a8bfada9ffe7aa27da69be25d2260d7c"
+    },
+    {
+      "n": "linux-x64-dynamic.txt",
+      "size": 1688,
+      "crc": "0xed932c7a",
+      "sha256": "cc1af4aa347563d38f1b8141ca03e038ce6b253ce1c1daf5f3ce561ef383cd50"
+    },
+    {
+      "n": "linux-x64-headers.txt",
+      "size": 3547,
+      "crc": "0xbe029e9f",
+      "sha256": "dd5df61d263a031fa20cc7c0874296d4287219347809dc2ec4e90e3e49c628d6"
+    },
+    {
+      "n": "linux-x64-versions.txt",
+      "size": 5215,
+      "crc": "0x146e424e",
+      "sha256": "1ca5b822d96428dbb38155af3bbdfc9d0378bd47984fa9e8a10a73b6d42ce6d4"
+    },
+    {
+      "n": "native-runtime.json",
+      "size": 2093,
+      "crc": "0x313efd78",
+      "sha256": "1b0ca11f51d28342c60f91fb707686b4d36acc3c3d7c732314ef2a8af454a43b"
+    },
+    {
+      "n": "objdump.txt",
+      "size": 288,
+      "crc": "0x9101a3f0",
+      "sha256": "8feb2cb2830955a0c282e6abca2b512dcf52cb9380e6b0263a481bf1c6349d8d"
+    },
+    {
+      "n": "python.txt",
+      "size": 14,
+      "crc": "0xf92f30c",
+      "sha256": "5b3e43dc38ca01e3f5a7854ba50d4330864b0c1e0f646650b2c78cf072acc366"
+    },
+    {
+      "n": "readelf.txt",
+      "size": 288,
+      "crc": "0x91586d36",
+      "sha256": "6aca4321453ac381865f3d353ea7896b150c05026483cb9db0047eee6916723d"
+    },
+    {
+      "n": "rustc.txt",
+      "size": 198,
+      "crc": "0x5c529971",
+      "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d"
+    },
+    {
+      "n": "rustsec-db.txt",
+      "size": 94,
+      "crc": "0x75996a2a",
+      "sha256": "36499e3593db8f8040cd3ec0ca1ab6ce3aaadb297ca51f2765b75217b8eb9066"
+    },
+    {
+      "n": "rustsec-disposition.json",
+      "size": 644,
+      "crc": "0xd98ac2ad",
+      "sha256": "3b62f376ff7034fe1b6d5a3c66915edd18cb412cd323b805d20ccadb80879846"
+    },
+    {
+      "n": "rustsec-exit.txt",
+      "size": 2,
+      "crc": "0x7e4acd12",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "n": "rustsec.json",
+      "size": 3520,
+      "crc": "0x6b359f28",
+      "sha256": "a1c6ed30900987918c03b6e8811c74fa1c794f271b962b0410a231e030ea1a83"
+    },
+    {
+      "n": "rustsec.stderr.txt",
+      "size": 0,
+      "crc": "0x0",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "n": "scanner-sha256.txt",
+      "size": 119,
+      "crc": "0xa12956af",
+      "sha256": "c27e7fe561a47752a07c2b85fff4b7fc1843d236336db1e2dfd48f476fe7cd55"
+    },
+    {
+      "n": "scanner-version.txt",
+      "size": 25,
+      "crc": "0x1579dfec",
+      "sha256": "3d7ea9afd517182184d2c9c9d6f1048b2e2147e0f3b1b54a06f13b6f6f49dd01"
+    },
+    {
+      "n": "started-utc.txt",
+      "size": 21,
+      "crc": "0x7fce9ebc",
+      "sha256": "c4c4c2ac4db47319b19186b4f8f412c3d922e6817b7e727729d9a07504f39257"
+    },
+    {
+      "n": "windows-x64-pe.txt",
+      "size": 7419231,
+      "crc": "0xd524faed",
+      "sha256": "3043a2b31852ce89bae16c59232182765cf568ed7d3563c891abb4e82396f89b"
+    }
+  ],
+  "findings": [
+    "unmaintained RUSTSEC-2026-0192 ttf-parser 0.25.1",
+    "unsound RUSTSEC-2026-0253 lru 0.16.4"
+  ],
+  "verification": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720581190/job/153164200062"
+}

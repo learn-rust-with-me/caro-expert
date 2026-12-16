@@ -1,0 +1,97 @@
+{
+  "distribution": "BLOCKED",
+  "head": "c6bad67bff3510daa42ec3b4b3991c3c9efdb69c",
+  "legal_clearance": "NOT_ESTABLISHED",
+  "matrix": "93dcd2ea11de50511a3ab8846a9aad34e8522b70c1141d1521fae91865291c90",
+  "notices": "9f4ff5f0d345ee86536720b6f5727fbfe321f97a2f5a211a260c2b9fd7ef7d93",
+  "packages": {
+    "linux-x64": {
+      "archive": "caro-iced-0.2.0-linux-x64-53dbe31517e7.tar.gz",
+      "archive_sha": "b14e30e9bdab873a0dba8cf97e1d85e9cc4d02f62fa2da84fa54e0378d1ca54d",
+      "archive_size": 5004099,
+      "artifact_id": 16858296275,
+      "binary": "caro-iced",
+      "binary_sha": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+      "binary_size": 13134328,
+      "manifest": [
+        {
+          "mode": "0644",
+          "name": "BUILD.json",
+          "sha256": "ad6d19eddf451d4d2f2fa8c06938ea4029fb591dbc22baae8bf0b051c0cfddfd",
+          "size": 2355
+        },
+        {
+          "mode": "0644",
+          "name": "DEPENDENCIES.json",
+          "sha256": "bbee1dad3645ec0877ab273256982c823e5c75d432a86d56d96ae9da742bc972",
+          "size": 57013
+        },
+        {
+          "mode": "0644",
+          "name": "QUICKSTART.md",
+          "sha256": "177ebea0d4e7d97bbc192fe37859ee655cf79ccc0f59fc8200b068b6efb37adb",
+          "size": 2388
+        },
+        {
+          "mode": "0644",
+          "name": "RUNTIME.txt",
+          "sha256": "0f6ee97fcd9f754c1d7de414ce88732412931a90a3bc160aab56764ad84ef6e2",
+          "size": 5600
+        },
+        {
+          "mode": "0755",
+          "name": "caro-iced",
+          "sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+          "size": 13134328
+        }
+      ],
+      "outer_sha": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568",
+      "outer_size": 5004611
+    },
+    "windows-x64": {
+      "archive": "caro-iced-0.2.0-windows-x64-53dbe31517e7.zip",
+      "archive_sha": "6c86703f6342868ff2d4847ea6b35df59a9326140efd17cc7fc97175626426cc",
+      "archive_size": 3329306,
+      "artifact_id": 16857644345,
+      "binary": "caro-iced.exe",
+      "binary_sha": "0e5b8bc43849da2e402c9687755e394c2eaa8fd58c0559a3b551381365c839ed",
+      "binary_size": 7687168,
+      "manifest": [
+        {
+          "mode": "0644",
+          "name": "BUILD.json",
+          "sha256": "3f1153cb431fd79fa73f97dcaabd509108cb471b94d99bc17727ff925e8ba9fe",
+          "size": 2345
+        },
+        {
+          "mode": "0644",
+          "name": "DEPENDENCIES.json",
+          "sha256": "25a8a5a917fdaef4b56e74c88c4c61c07a1ad544e12b728f8446eab2ef02b3d6",
+          "size": 47408
+        },
+        {
+          "mode": "0644",
+          "name": "QUICKSTART.md",
+          "sha256": "177ebea0d4e7d97bbc192fe37859ee655cf79ccc0f59fc8200b068b6efb37adb",
+          "size": 2388
+        },
+        {
+          "mode": "0644",
+          "name": "RUNTIME.txt",
+          "sha256": "a5d1c8f9302004782cf5f9501dfac11459b79adc244b54f210056f569c60abc1",
+          "size": 158
+        },
+        {
+          "mode": "0755",
+          "name": "caro-iced.exe",
+          "sha256": "0e5b8bc43849da2e402c9687755e394c2eaa8fd58c0559a3b551381365c839ed",
+          "size": 7687168
+        }
+      ],
+      "outer_sha": "09c3a32900ad007128bc3acdb1276785e2d7846894ccb22f0d33dfb4dfd317a8",
+      "outer_size": 3329813
+    }
+  },
+  "recovery": "4de3cc0b9972c627ceb6adb0802b3ca6ab44bc8255ca834396b7e0e683289d51",
+  "root": "NOT_DECLARED"
+}

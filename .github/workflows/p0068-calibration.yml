@@ -23,8 +23,8 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
       - name: Fetch exact frozen commits (archive data only)
         run: |
           git fetch --no-tags --depth=1 origin a722e481a9ebca5658d616e54b5a68cf6a8db4da a531119b5b1faad1a797295b1f4422afbdbbe19b
@@ -33,7 +33,7 @@ jobs:
       - name: All cases in this shard, native and symbol control
         run: |
           python3 tools/p0068-run.py --out "evidence/p0068-${{ matrix.shard }}-a$GITHUB_RUN_ATTEMPT" --shard ${{ matrix.shard }} --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: p0068-${{ matrix.shard }}-a${{ github.run_attempt }}
@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Verify original ZIP SHA-256 and exact attempt
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,7 +55,7 @@ jobs:
       - name: Independent archive, oracle and calibration audit
         run: |
           python3 tools/verify-p0068.py --root review/shards --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output review/summary.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: p0068-calibration-review-a${{ github.run_attempt }}

@@ -1,0 +1,2011 @@
+{
+  "bindings": {
+    "GLOBAL": [
+      "__libc_start_main@GLIBC_2.34",
+      "free@GLIBC_2.2.5",
+      "realloc@GLIBC_2.2.5",
+      "malloc@GLIBC_2.2.5",
+      "posix_memalign@GLIBC_2.2.5",
+      "calloc@GLIBC_2.2.5",
+      "memcpy@GLIBC_2.14",
+      "strlen@GLIBC_2.2.5",
+      "memmove@GLIBC_2.2.5",
+      "memset@GLIBC_2.2.5",
+      "close@GLIBC_2.2.5",
+      "syscall@GLIBC_2.2.5",
+      "bcmp@GLIBC_2.2.5",
+      "pthread_detach@GLIBC_2.34",
+      "sched_yield@GLIBC_2.2.5",
+      "sysconf@GLIBC_2.2.5",
+      "munmap@GLIBC_2.2.5",
+      "fcntl@GLIBC_2.2.5",
+      "__errno_location@GLIBC_2.2.5",
+      "memcmp@GLIBC_2.2.5",
+      "setlocale@GLIBC_2.2.5",
+      "write@GLIBC_2.2.5",
+      "powf@GLIBC_2.27",
+      "__tls_get_addr@GLIBC_2.3",
+      "realpath@GLIBC_2.3",
+      "mmap64@GLIBC_2.2.5",
+      "pthread_mutex_lock@GLIBC_2.2.5",
+      "pthread_mutex_unlock@GLIBC_2.2.5",
+      "read@GLIBC_2.2.5",
+      "open@GLIBC_2.2.5",
+      "poll@GLIBC_2.2.5",
+      "dlsym@GLIBC_2.34",
+      "socket@GLIBC_2.2.5",
+      "setsockopt@GLIBC_2.2.5",
+      "sincosf@GLIBC_2.2.5",
+      "hypotf@GLIBC_2.35",
+      "atan2f@GLIBC_2.2.5",
+      "tan@GLIBC_2.2.5",
+      "sincos@GLIBC_2.2.5",
+      "pow@GLIBC_2.29",
+      "atan2@GLIBC_2.2.5",
+      "dlclose@GLIBC_2.34",
+      "fstat64@GLIBC_2.33",
+      "epoll_create1@GLIBC_2.9",
+      "epoll_wait@GLIBC_2.3.2",
+      "eventfd@GLIBC_2.7",
+      "epoll_ctl@GLIBC_2.3.2",
+      "getsockopt@GLIBC_2.2.5",
+      "shutdown@GLIBC_2.2.5",
+      "connect@GLIBC_2.2.5",
+      "recv@GLIBC_2.2.5",
+      "writev@GLIBC_2.2.5",
+      "send@GLIBC_2.2.5",
+      "tanf@GLIBC_2.2.5",
+      "expf@GLIBC_2.27",
+      "ftruncate64@GLIBC_2.2.5",
+      "pthread_join@GLIBC_2.34",
+      "bind@GLIBC_2.2.5",
+      "dl_iterate_phdr@GLIBC_2.2.5",
+      "pthread_attr_destroy@GLIBC_2.2.5",
+      "opendir@GLIBC_2.2.5",
+      "getenv@GLIBC_2.2.5",
+      "unsetenv@GLIBC_2.2.5",
+      "getaddrinfo@GLIBC_2.2.5",
+      "__res_init@GLIBC_2.2.5",
+      "gai_strerror@GLIBC_2.2.5",
+      "ioctl@GLIBC_2.2.5",
+      "pthread_key_create@GLIBC_2.34",
+      "pthread_key_delete@GLIBC_2.34",
+      "clock_gettime@GLIBC_2.17",
+      "getpid@GLIBC_2.2.5",
+      "sendmsg@GLIBC_2.2.5",
+      "dup2@GLIBC_2.2.5",
+      "setgroups@GLIBC_2.2.5",
+      "setgid@GLIBC_2.2.5",
+      "setuid@GLIBC_2.2.5",
+      "chroot@GLIBC_2.2.5",
+      "chdir@GLIBC_2.2.5",
+      "setpgid@GLIBC_2.2.5",
+      "setsid@GLIBC_2.2.5",
+      "signal@GLIBC_2.2.5",
+      "environ@GLIBC_2.2.5",
+      "execvp@GLIBC_2.2.5",
+      "pthread_attr_init@GLIBC_2.2.5",
+      "pthread_attr_setstacksize@GLIBC_2.34",
+      "pthread_create@GLIBC_2.34",
+      "getsockname@GLIBC_2.2.5",
+      "getpeername@GLIBC_2.2.5",
+      "waitid@GLIBC_2.2.5",
+      "waitpid@GLIBC_2.2.5",
+      "dirfd@GLIBC_2.2.5",
+      "fstatat64@GLIBC_2.33",
+      "socketpair@GLIBC_2.2.5",
+      "fork@GLIBC_2.2.5",
+      "recvmsg@GLIBC_2.2.5",
+      "posix_spawnattr_init@GLIBC_2.2.5",
+      "posix_spawn_file_actions_init@GLIBC_2.2.5",
+      "posix_spawnattr_destroy@GLIBC_2.2.5",
+      "posix_spawn_file_actions_adddup2@GLIBC_2.2.5",
+      "posix_spawnattr_setpgroup@GLIBC_2.2.5",
+      "posix_spawnattr_setflags@GLIBC_2.2.5",
+      "posix_spawn_file_actions_destroy@GLIBC_2.2.5",
+      "sigemptyset@GLIBC_2.2.5",
+      "sigaddset@GLIBC_2.2.5",
+      "posix_spawnattr_setsigdefault@GLIBC_2.2.5",
+      "posix_spawnp@GLIBC_2.15",
+      "_exit@GLIBC_2.2.5",
+      "open64@GLIBC_2.2.5",
+      "lseek64@GLIBC_2.2.5",
+      "dup@GLIBC_2.2.5",
+      "abort@GLIBC_2.2.5",
+      "pthread_self@GLIBC_2.2.5",
+      "pthread_getattr_np@GLIBC_2.32",
+      "pthread_attr_getstack@GLIBC_2.34",
+      "sigaction@GLIBC_2.2.5",
+      "pause@GLIBC_2.2.5",
+      "getcwd@GLIBC_2.2.5",
+      "readlink@GLIBC_2.2.5",
+      "stat64@GLIBC_2.33",
+      "pthread_setspecific@GLIBC_2.34",
+      "sched_getaffinity@GLIBC_2.3.4",
+      "pipe2@GLIBC_2.9",
+      "__xpg_strerror_r@GLIBC_2.3.4",
+      "gnu_get_libc_version@GLIBC_2.2.5",
+      "pthread_attr_getguardsize@GLIBC_2.34",
+      "sigaltstack@GLIBC_2.2.5",
+      "getauxval@GLIBC_2.16",
+      "mprotect@GLIBC_2.2.5",
+      "pthread_setname_np@GLIBC_2.34",
+      "freeaddrinfo@GLIBC_2.2.5",
+      "readdir64@GLIBC_2.2.5",
+      "closedir@GLIBC_2.2.5",
+      "acosf@GLIBC_2.2.5",
+      "acos@GLIBC_2.2.5",
+      "cos@GLIBC_2.2.5",
+      "cosf@GLIBC_2.2.5",
+      "dlerror@GLIBC_2.34",
+      "dlopen@GLIBC_2.34",
+      "__stack_chk_fail@GLIBC_2.4"
+    ],
+    "WEAK": [
+      "__cxa_finalize@GLIBC_2.2.5",
+      "gettid@GLIBC_2.30",
+      "pidfd_getpid@GLIBC_2.39",
+      "pidfd_spawnp@GLIBC_2.39",
+      "posix_spawn_file_actions_addchdir_np@GLIBC_2.29",
+      "statx@GLIBC_2.28",
+      "getrandom@GLIBC_2.25",
+      "__cxa_thread_atexit_impl@GLIBC_2.18"
+    ]
+  },
+  "dynamic_closure": "NOT_RUN",
+  "fiat": [
+    {
+      "assembler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "byte_equal": true,
+      "file_offset": 10085865,
+      "headers": {
+        "asm_base.h": "23fab9f85899946ce27387cb60bc4dd6a90190b8284a9596a5bf3f045008d41e",
+        "target.h": "fedcf0f505a0ec0e50a5b2b7d2338bd52c2672d49739e902a1e662fe7a5fc586"
+      },
+      "historical_toolchain": "NOT_ATTESTED",
+      "observed": "32ace09ec80d00245400175f2dc69fe6d501b812742b3711a3d5eb8ea9852e5b",
+      "size": 691,
+      "source": "98dc96d4d48c8c8c533cb81456e5e543e1f54cc3523de8dda991da599a9fc6ec",
+      "symbol": "ring_core_0_17_14__fiat_curve25519_adx_mul",
+      "trials": {
+        "branch": {
+          "byte_equal": true,
+          "equal_after_endbr64": false,
+          "sha256": "32ace09ec80d00245400175f2dc69fe6d501b812742b3711a3d5eb8ea9852e5b",
+          "size": 691
+        },
+        "initial_stub": {
+          "byte_equal": false,
+          "equal_after_endbr64": true,
+          "sha256": "5e86a593d17b99fc802fd63f2f9d98adfb4db35e6fc50f615acd544322c7e817",
+          "size": 687
+        },
+        "none": {
+          "byte_equal": false,
+          "equal_after_endbr64": true,
+          "sha256": "5e86a593d17b99fc802fd63f2f9d98adfb4db35e6fc50f615acd544322c7e817",
+          "size": 687
+        }
+      }
+    },
+    {
+      "assembler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "byte_equal": true,
+      "file_offset": 10086556,
+      "headers": {
+        "asm_base.h": "23fab9f85899946ce27387cb60bc4dd6a90190b8284a9596a5bf3f045008d41e",
+        "target.h": "fedcf0f505a0ec0e50a5b2b7d2338bd52c2672d49739e902a1e662fe7a5fc586"
+      },
+      "historical_toolchain": "NOT_ATTESTED",
+      "observed": "5ee242ca5fce270a91d64ce7a1208b1236db0cb5a7c64d6bf55e8ceb88afd5e1",
+      "size": 504,
+      "source": "1303960a7bc3af812f039a708a852daf36d5b5f1c1d177f4ddff5d7da22323d1",
+      "symbol": "ring_core_0_17_14__fiat_curve25519_adx_square",
+      "trials": {
+        "branch": {
+          "byte_equal": true,
+          "equal_after_endbr64": false,
+          "sha256": "5ee242ca5fce270a91d64ce7a1208b1236db0cb5a7c64d6bf55e8ceb88afd5e1",
+          "size": 504
+        },
+        "initial_stub": {
+          "byte_equal": false,
+          "equal_after_endbr64": true,
+          "sha256": "ae2cd704a85cfbbd7367dd3757a6caeed1b7f636299e92683bd5306992a11b89",
+          "size": 500
+        },
+        "none": {
+          "byte_equal": false,
+          "equal_after_endbr64": true,
+          "sha256": "ae2cd704a85cfbbd7367dd3757a6caeed1b7f636299e92683bd5306992a11b89",
+          "size": 500
+        }
+      }
+    }
+  ],
+  "font_sources": {
+    "cantarell_commit": "1bac4ae1b449617f6db961da7b2fa9d1297d5c94",
+    "cantarell_sha256": "d15f25bcdaba2e25f54c32d4e29e68fedeb1b7a1d8fbc83f7c4475916e93b55f",
+    "catalog_candidates": {
+      "down-dir": "2d6150442079cbda7df64522dc24f482",
+      "down-open": "ccddff8e8670dcd130e3cb55fdfc2fd0",
+      "left-open": "d870630ff8f81e6de3958ecaeac532f2",
+      "ok": "12f4ece88e46abd864e40b35e05b11cd",
+      "right-open": "399ef63b1e23ab1b761dfbb5591fa4da",
+      "up-open": "fe6697b391355dec12f3d86d6d490397"
+    },
+    "copying_sha256": "7bb92a19f8f5485713f6e96a8331289b3aae49e8e44e7cad58b567e03be16d76",
+    "fira_candidates": [
+      {
+        "commit": "60345166f6d51597264bed5b5570a895e951c45e",
+        "different_or_missing": [
+          "DSIG",
+          "GDEF",
+          "GPOS",
+          "GSUB",
+          "cmap",
+          "glyf",
+          "head",
+          "hhea",
+          "hmtx",
+          "loca",
+          "maxp",
+          "name",
+          "post"
+        ],
+        "exact": false,
+        "git_blob": "c93f9fcd2166dc4f7c23341874f9b95bb951654f",
+        "path": "Fira_Sans_4_2/Fonts/FiraSans_WEB_4203/Normal/Roman/FiraSans-Regular.ttf",
+        "repo": "bBoxType/FiraSans",
+        "same_tables": [
+          "OS/2",
+          "cvt ",
+          "fpgm",
+          "gasp",
+          "prep"
+        ],
+        "sha256": "b27fba12774f995f7fb5bda13410aa3c9dd8bd0535242c330f8804d87fb3fcdf"
+      },
+      {
+        "commit": "ed7143b8f0c9587f9dcfbcdf5b34ec1a7bc07fca",
+        "different_or_missing": [
+          "DSIG",
+          "GDEF",
+          "GPOS",
+          "GSUB",
+          "cmap",
+          "glyf",
+          "head",
+          "hhea",
+          "hmtx",
+          "loca",
+          "maxp",
+          "name",
+          "post"
+        ],
+        "exact": false,
+        "git_blob": "7544de9cc8d102e1597dac2fb71951c2019a08cd",
+        "path": "ofl/firasans/FiraSans-Regular.ttf",
+        "repo": "google/fonts",
+        "same_tables": [
+          "OS/2",
+          "cvt ",
+          "fpgm",
+          "gasp",
+          "prep"
+        ],
+        "sha256": "c29556a2719bf613ef3d5e070e40d903a8965d9c081beca1375dc1e6e0f93c23"
+      }
+    ],
+    "rights": "OPEN"
+  },
+  "fonts": {
+    "fonts/FiraSans-Regular.ttf": {
+      "0": "Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A.",
+      "1": "Fira Sans",
+      "13": "Licensed under the Open Font License, version 1.1 or later",
+      "14": "http://scripts.sil.org/OFL",
+      "5": "Version 4.203"
+    },
+    "fonts/Iced-Icons.ttf": {
+      "0": "Copyright (C) 2020 by original authors @ fontello.com",
+      "1": "Iced-Icons",
+      "5": "Version 1.0"
+    },
+    "src/title/Cantarell-Regular.ttf": {
+      "0": "Copyright (c) 2009-2011, Understanding Limited (dave@understandinglimited.com),\nCopyright (c) 2010-2011, Jakub Steiner (jimmac@gmail.com).\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\nThis license is copied below, and is also available with a FAQ at:\r\nhttp://scripts.sil.org/OFL",
+      "1": "Cantarell",
+      "13": "This Font Software is licensed under the SIL Open Font License, Version 1.1.\r\nThis license is copied below, and is also available with a FAQ at:\r\nhttp://scripts.sil.org/OFL",
+      "14": "http://scripts.sil.org/OFL",
+      "5": "Version 0.05 "
+    }
+  },
+  "host_vulnerabilities": "NOT_ASSESSED",
+  "import_library": {
+    "archive_linkage": "NOT_ESTABLISHED",
+    "distinct_short_imports": 20551,
+    "members": 21667,
+    "overlap": [
+      [
+        "advapi32.dll",
+        "ImpersonateAnonymousToken"
+      ],
+      [
+        "advapi32.dll",
+        "RevertToSelf"
+      ],
+      [
+        "advapi32.dll",
+        "SystemFunction036"
+      ],
+      [
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "WaitOnAddress"
+      ],
+      [
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "WakeByAddressAll"
+      ],
+      [
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "WakeByAddressSingle"
+      ],
+      [
+        "bcrypt.dll",
+        "BCryptGenRandom"
+      ],
+      [
+        "bcryptprimitives.dll",
+        "ProcessPrng"
+      ],
+      [
+        "dwmapi.dll",
+        "DwmEnableBlurBehindWindow"
+      ],
+      [
+        "dwmapi.dll",
+        "DwmSetWindowAttribute"
+      ],
+      [
+        "gdi32.dll",
+        "BitBlt"
+      ],
+      [
+        "gdi32.dll",
+        "CreateCompatibleDC"
+      ],
+      [
+        "gdi32.dll",
+        "CreateDIBSection"
+      ],
+      [
+        "gdi32.dll",
+        "CreateRectRgn"
+      ],
+      [
+        "gdi32.dll",
+        "DeleteDC"
+      ],
+      [
+        "gdi32.dll",
+        "DeleteObject"
+      ],
+      [
+        "gdi32.dll",
+        "GetDeviceCaps"
+      ],
+      [
+        "gdi32.dll",
+        "SelectObject"
+      ],
+      [
+        "imm32.dll",
+        "ImmAssociateContextEx"
+      ],
+      [
+        "imm32.dll",
+        "ImmGetCompositionStringW"
+      ],
+      [
+        "imm32.dll",
+        "ImmGetContext"
+      ],
+      [
+        "imm32.dll",
+        "ImmReleaseContext"
+      ],
+      [
+        "imm32.dll",
+        "ImmSetCandidateWindow"
+      ],
+      [
+        "imm32.dll",
+        "ImmSetCompositionWindow"
+      ],
+      [
+        "kernel32.dll",
+        "AddVectoredExceptionHandler"
+      ],
+      [
+        "kernel32.dll",
+        "CancelIoEx"
+      ],
+      [
+        "kernel32.dll",
+        "CloseHandle"
+      ],
+      [
+        "kernel32.dll",
+        "CreateFileMappingW"
+      ],
+      [
+        "kernel32.dll",
+        "CreateFileW"
+      ],
+      [
+        "kernel32.dll",
+        "CreateIoCompletionPort"
+      ],
+      [
+        "kernel32.dll",
+        "CreateMutexA"
+      ],
+      [
+        "kernel32.dll",
+        "CreateThread"
+      ],
+      [
+        "kernel32.dll",
+        "CreateWaitableTimerExW"
+      ],
+      [
+        "kernel32.dll",
+        "DuplicateHandle"
+      ],
+      [
+        "kernel32.dll",
+        "FindClose"
+      ],
+      [
+        "kernel32.dll",
+        "FindFirstFileExW"
+      ],
+      [
+        "kernel32.dll",
+        "FindNextFileW"
+      ],
+      [
+        "kernel32.dll",
+        "FlsAlloc"
+      ],
+      [
+        "kernel32.dll",
+        "FlsFree"
+      ],
+      [
+        "kernel32.dll",
+        "FlsSetValue"
+      ],
+      [
+        "kernel32.dll",
+        "FormatMessageW"
+      ],
+      [
+        "kernel32.dll",
+        "GetConsoleMode"
+      ],
+      [
+        "kernel32.dll",
+        "GetConsoleOutputCP"
+      ],
+      [
+        "kernel32.dll",
+        "GetCurrentDirectoryW"
+      ],
+      [
+        "kernel32.dll",
+        "GetCurrentProcess"
+      ],
+      [
+        "kernel32.dll",
+        "GetCurrentProcessId"
+      ],
+      [
+        "kernel32.dll",
+        "GetCurrentThread"
+      ],
+      [
+        "kernel32.dll",
+        "GetCurrentThreadId"
+      ],
+      [
+        "kernel32.dll",
+        "GetEnvironmentVariableW"
+      ],
+      [
+        "kernel32.dll",
+        "GetFileInformationByHandle"
+      ],
+      [
+        "kernel32.dll",
+        "GetFileInformationByHandleEx"
+      ],
+      [
+        "kernel32.dll",
+        "GetFileType"
+      ],
+      [
+        "kernel32.dll",
+        "GetFinalPathNameByHandleW"
+      ],
+      [
+        "kernel32.dll",
+        "GetFullPathNameW"
+      ],
+      [
+        "kernel32.dll",
+        "GetLastError"
+      ],
+      [
+        "kernel32.dll",
+        "GetLogicalDrives"
+      ],
+      [
+        "kernel32.dll",
+        "GetModuleHandleA"
+      ],
+      [
+        "kernel32.dll",
+        "GetModuleHandleExW"
+      ],
+      [
+        "kernel32.dll",
+        "GetModuleHandleW"
+      ],
+      [
+        "kernel32.dll",
+        "GetOverlappedResult"
+      ],
+      [
+        "kernel32.dll",
+        "GetProcAddress"
+      ],
+      [
+        "kernel32.dll",
+        "GetProcessHeap"
+      ],
+      [
+        "kernel32.dll",
+        "GetQueuedCompletionStatusEx"
+      ],
+      [
+        "kernel32.dll",
+        "GetStdHandle"
+      ],
+      [
+        "kernel32.dll",
+        "GetSystemInfo"
+      ],
+      [
+        "kernel32.dll",
+        "GetSystemTimeAsFileTime"
+      ],
+      [
+        "kernel32.dll",
+        "GetSystemTimePreciseAsFileTime"
+      ],
+      [
+        "kernel32.dll",
+        "GetUserPreferredUILanguages"
+      ],
+      [
+        "kernel32.dll",
+        "GlobalAlloc"
+      ],
+      [
+        "kernel32.dll",
+        "GlobalFree"
+      ],
+      [
+        "kernel32.dll",
+        "GlobalLock"
+      ],
+      [
+        "kernel32.dll",
+        "GlobalSize"
+      ],
+      [
+        "kernel32.dll",
+        "GlobalUnlock"
+      ],
+      [
+        "kernel32.dll",
+        "HeapAlloc"
+      ],
+      [
+        "kernel32.dll",
+        "HeapFree"
+      ],
+      [
+        "kernel32.dll",
+        "HeapReAlloc"
+      ],
+      [
+        "kernel32.dll",
+        "InitializeSListHead"
+      ],
+      [
+        "kernel32.dll",
+        "IsProcessorFeaturePresent"
+      ],
+      [
+        "kernel32.dll",
+        "IsThreadAFiber"
+      ],
+      [
+        "kernel32.dll",
+        "LoadLibraryA"
+      ],
+      [
+        "kernel32.dll",
+        "MapViewOfFile"
+      ],
+      [
+        "kernel32.dll",
+        "MultiByteToWideChar"
+      ],
+      [
+        "kernel32.dll",
+        "PostQueuedCompletionStatus"
+      ],
+      [
+        "kernel32.dll",
+        "QueryDosDeviceW"
+      ],
+      [
+        "kernel32.dll",
+        "QueryPerformanceCounter"
+      ],
+      [
+        "kernel32.dll",
+        "QueryPerformanceFrequency"
+      ],
+      [
+        "kernel32.dll",
+        "ReadFile"
+      ],
+      [
+        "kernel32.dll",
+        "ReleaseMutex"
+      ],
+      [
+        "kernel32.dll",
+        "RtlCaptureContext"
+      ],
+      [
+        "kernel32.dll",
+        "RtlLookupFunctionEntry"
+      ],
+      [
+        "kernel32.dll",
+        "RtlVirtualUnwind"
+      ],
+      [
+        "kernel32.dll",
+        "SetFileCompletionNotificationModes"
+      ],
+      [
+        "kernel32.dll",
+        "SetFileInformationByHandle"
+      ],
+      [
+        "kernel32.dll",
+        "SetFileTime"
+      ],
+      [
+        "kernel32.dll",
+        "SetHandleInformation"
+      ],
+      [
+        "kernel32.dll",
+        "SetLastError"
+      ],
+      [
+        "kernel32.dll",
+        "SetThreadStackGuarantee"
+      ],
+      [
+        "kernel32.dll",
+        "SetUnhandledExceptionFilter"
+      ],
+      [
+        "kernel32.dll",
+        "SetWaitableTimer"
+      ],
+      [
+        "kernel32.dll",
+        "Sleep"
+      ],
+      [
+        "kernel32.dll",
+        "SwitchToThread"
+      ],
+      [
+        "kernel32.dll",
+        "UnmapViewOfFile"
+      ],
+      [
+        "kernel32.dll",
+        "VirtualProtect"
+      ],
+      [
+        "kernel32.dll",
+        "WaitForSingleObject"
+      ],
+      [
+        "kernel32.dll",
+        "WaitForSingleObjectEx"
+      ],
+      [
+        "kernel32.dll",
+        "WideCharToMultiByte"
+      ],
+      [
+        "kernel32.dll",
+        "WriteConsoleW"
+      ],
+      [
+        "kernel32.dll",
+        "WriteFile"
+      ],
+      [
+        "kernel32.dll",
+        "lstrlenW"
+      ],
+      [
+        "ntdll.dll",
+        "NtCancelIoFileEx"
+      ],
+      [
+        "ntdll.dll",
+        "NtCreateFile"
+      ],
+      [
+        "ntdll.dll",
+        "NtDeviceIoControlFile"
+      ],
+      [
+        "ntdll.dll",
+        "NtWriteFile"
+      ],
+      [
+        "ntdll.dll",
+        "RtlNtStatusToDosError"
+      ],
+      [
+        "ole32.dll",
+        "CoCreateInstance"
+      ],
+      [
+        "ole32.dll",
+        "CoInitializeEx"
+      ],
+      [
+        "ole32.dll",
+        "CoUninitialize"
+      ],
+      [
+        "ole32.dll",
+        "OleInitialize"
+      ],
+      [
+        "ole32.dll",
+        "RegisterDragDrop"
+      ],
+      [
+        "ole32.dll",
+        "RevokeDragDrop"
+      ],
+      [
+        "shell32.dll",
+        "DragFinish"
+      ],
+      [
+        "shell32.dll",
+        "DragQueryFileW"
+      ],
+      [
+        "user32.dll",
+        "AdjustWindowRectEx"
+      ],
+      [
+        "user32.dll",
+        "ChangeDisplaySettingsExW"
+      ],
+      [
+        "user32.dll",
+        "ClientToScreen"
+      ],
+      [
+        "user32.dll",
+        "ClipCursor"
+      ],
+      [
+        "user32.dll",
+        "CloseClipboard"
+      ],
+      [
+        "user32.dll",
+        "CloseTouchInputHandle"
+      ],
+      [
+        "user32.dll",
+        "CreateIcon"
+      ],
+      [
+        "user32.dll",
+        "CreateWindowExW"
+      ],
+      [
+        "user32.dll",
+        "DefWindowProcW"
+      ],
+      [
+        "user32.dll",
+        "DestroyCursor"
+      ],
+      [
+        "user32.dll",
+        "DestroyIcon"
+      ],
+      [
+        "user32.dll",
+        "DestroyWindow"
+      ],
+      [
+        "user32.dll",
+        "DispatchMessageW"
+      ],
+      [
+        "user32.dll",
+        "EmptyClipboard"
+      ],
+      [
+        "user32.dll",
+        "EnableMenuItem"
+      ],
+      [
+        "user32.dll",
+        "FlashWindowEx"
+      ],
+      [
+        "user32.dll",
+        "GetActiveWindow"
+      ],
+      [
+        "user32.dll",
+        "GetAsyncKeyState"
+      ],
+      [
+        "user32.dll",
+        "GetClientRect"
+      ],
+      [
+        "user32.dll",
+        "GetClipCursor"
+      ],
+      [
+        "user32.dll",
+        "GetClipboardData"
+      ],
+      [
+        "user32.dll",
+        "GetCursorPos"
+      ],
+      [
+        "user32.dll",
+        "GetDC"
+      ],
+      [
+        "user32.dll",
+        "GetForegroundWindow"
+      ],
+      [
+        "user32.dll",
+        "GetKeyState"
+      ],
+      [
+        "user32.dll",
+        "GetKeyboardLayout"
+      ],
+      [
+        "user32.dll",
+        "GetKeyboardState"
+      ],
+      [
+        "user32.dll",
+        "GetMenu"
+      ],
+      [
+        "user32.dll",
+        "GetMonitorInfoW"
+      ],
+      [
+        "user32.dll",
+        "GetRawInputData"
+      ],
+      [
+        "user32.dll",
+        "GetSystemMenu"
+      ],
+      [
+        "user32.dll",
+        "GetSystemMetrics"
+      ],
+      [
+        "user32.dll",
+        "GetTouchInputInfo"
+      ],
+      [
+        "user32.dll",
+        "GetWindowLongPtrW"
+      ],
+      [
+        "user32.dll",
+        "GetWindowLongW"
+      ],
+      [
+        "user32.dll",
+        "GetWindowPlacement"
+      ],
+      [
+        "user32.dll",
+        "GetWindowRect"
+      ],
+      [
+        "user32.dll",
+        "InvalidateRgn"
+      ],
+      [
+        "user32.dll",
+        "IsIconic"
+      ],
+      [
+        "user32.dll",
+        "IsProcessDPIAware"
+      ],
+      [
+        "user32.dll",
+        "IsWindowVisible"
+      ],
+      [
+        "user32.dll",
+        "LoadCursorW"
+      ],
+      [
+        "user32.dll",
+        "MapVirtualKeyExW"
+      ],
+      [
+        "user32.dll",
+        "MapVirtualKeyW"
+      ],
+      [
+        "user32.dll",
+        "MonitorFromPoint"
+      ],
+      [
+        "user32.dll",
+        "MonitorFromRect"
+      ],
+      [
+        "user32.dll",
+        "MonitorFromWindow"
+      ],
+      [
+        "user32.dll",
+        "MsgWaitForMultipleObjectsEx"
+      ],
+      [
+        "user32.dll",
+        "OpenClipboard"
+      ],
+      [
+        "user32.dll",
+        "PeekMessageW"
+      ],
+      [
+        "user32.dll",
+        "PostMessageW"
+      ],
+      [
+        "user32.dll",
+        "RedrawWindow"
+      ],
+      [
+        "user32.dll",
+        "RegisterClassExW"
+      ],
+      [
+        "user32.dll",
+        "RegisterRawInputDevices"
+      ],
+      [
+        "user32.dll",
+        "RegisterTouchWindow"
+      ],
+      [
+        "user32.dll",
+        "RegisterWindowMessageA"
+      ],
+      [
+        "user32.dll",
+        "ReleaseCapture"
+      ],
+      [
+        "user32.dll",
+        "ReleaseDC"
+      ],
+      [
+        "user32.dll",
+        "ScreenToClient"
+      ],
+      [
+        "user32.dll",
+        "SendInput"
+      ],
+      [
+        "user32.dll",
+        "SendMessageW"
+      ],
+      [
+        "user32.dll",
+        "SetCapture"
+      ],
+      [
+        "user32.dll",
+        "SetClipboardData"
+      ],
+      [
+        "user32.dll",
+        "SetCursor"
+      ],
+      [
+        "user32.dll",
+        "SetForegroundWindow"
+      ],
+      [
+        "user32.dll",
+        "SetMenuDefaultItem"
+      ],
+      [
+        "user32.dll",
+        "SetWindowDisplayAffinity"
+      ],
+      [
+        "user32.dll",
+        "SetWindowLongPtrW"
+      ],
+      [
+        "user32.dll",
+        "SetWindowLongW"
+      ],
+      [
+        "user32.dll",
+        "SetWindowPlacement"
+      ],
+      [
+        "user32.dll",
+        "SetWindowPos"
+      ],
+      [
+        "user32.dll",
+        "SetWindowTextW"
+      ],
+      [
+        "user32.dll",
+        "ShowCursor"
+      ],
+      [
+        "user32.dll",
+        "ShowWindow"
+      ],
+      [
+        "user32.dll",
+        "SystemParametersInfoA"
+      ],
+      [
+        "user32.dll",
+        "ToUnicodeEx"
+      ],
+      [
+        "user32.dll",
+        "TrackMouseEvent"
+      ],
+      [
+        "user32.dll",
+        "TrackPopupMenu"
+      ],
+      [
+        "user32.dll",
+        "TranslateMessage"
+      ],
+      [
+        "user32.dll",
+        "ValidateRect"
+      ],
+      [
+        "uxtheme.dll",
+        "SetWindowTheme"
+      ],
+      [
+        "ws2_32.dll",
+        "WSAGetLastError"
+      ],
+      [
+        "ws2_32.dll",
+        "WSAIoctl"
+      ],
+      [
+        "ws2_32.dll",
+        "WSASend"
+      ],
+      [
+        "ws2_32.dll",
+        "WSASocketW"
+      ],
+      [
+        "ws2_32.dll",
+        "WSAStartup"
+      ],
+      [
+        "ws2_32.dll",
+        "bind"
+      ],
+      [
+        "ws2_32.dll",
+        "closesocket"
+      ],
+      [
+        "ws2_32.dll",
+        "connect"
+      ],
+      [
+        "ws2_32.dll",
+        "freeaddrinfo"
+      ],
+      [
+        "ws2_32.dll",
+        "getaddrinfo"
+      ],
+      [
+        "ws2_32.dll",
+        "getpeername"
+      ],
+      [
+        "ws2_32.dll",
+        "getsockname"
+      ],
+      [
+        "ws2_32.dll",
+        "getsockopt"
+      ],
+      [
+        "ws2_32.dll",
+        "ioctlsocket"
+      ],
+      [
+        "ws2_32.dll",
+        "recv"
+      ],
+      [
+        "ws2_32.dll",
+        "send"
+      ],
+      [
+        "ws2_32.dll",
+        "setsockopt"
+      ],
+      [
+        "ws2_32.dll",
+        "shutdown"
+      ]
+    ],
+    "pairs": 282
+  },
+  "interpreter": [
+    "/lib64/ld-linux-x86-64.so.2"
+  ],
+  "linux-x64": [
+    "libgcc_s.so.1"
+  ],
+  "literal_scope": "String candidates only, neither loaded nor exhaustive",
+  "needed": [
+    "libgcc_s.so.1",
+    "libm.so.6",
+    "libc.so.6",
+    "ld-linux-x86-64.so.2"
+  ],
+  "object_scope": {
+    "checked_utc": "2026-12-16",
+    "historical_linker": "NOT_ATTESTED",
+    "linux_members": [
+      "b9fed4bd5e786284-curve25519.o",
+      "2b18790154092d07-aes_nohw.o",
+      "20d6a080d7761227-montgomery.o",
+      "20d6a080d7761227-montgomery_inv.o",
+      "abdfa25550f18ac7-ecp_nistz.o",
+      "abdfa25550f18ac7-gfp_p256.o",
+      "abdfa25550f18ac7-gfp_p384.o",
+      "abdfa25550f18ac7-p256.o",
+      "9fa4cd275cb9daeb-limbs.o",
+      "8948ea8e62ee340e-mem.o",
+      "e288d65bf9bc9ef0-poly1305.o",
+      "8948ea8e62ee340e-crypto.o",
+      "8948ea8e62ee340e-cpu_intel.o",
+      "b9fed4bd5e786284-curve25519_64_adx.o",
+      "1d2c4b69585b25ac-fiat_curve25519_adx_mul.o",
+      "1d2c4b69585b25ac-fiat_curve25519_adx_square.o",
+      "abdfa25550f18ac7-p256-nistz.o",
+      "4f701d2e06800872-chacha-x86_64-elf.o",
+      "4f701d2e06800872-aes-gcm-avx2-x86_64-elf.o",
+      "4f701d2e06800872-aesni-gcm-x86_64-elf.o",
+      "4f701d2e06800872-aesni-x86_64-elf.o",
+      "4f701d2e06800872-ghash-x86_64-elf.o",
+      "4f701d2e06800872-vpaes-x86_64-elf.o",
+      "4f701d2e06800872-x86_64-mont-elf.o",
+      "4f701d2e06800872-x86_64-mont5-elf.o",
+      "4f701d2e06800872-p256-x86_64-asm-elf.o",
+      "4f701d2e06800872-sha512-x86_64-elf.o",
+      "4f701d2e06800872-chacha20_poly1305_x86_64-elf.o",
+      "4f701d2e06800872-sha256-x86_64-elf.o"
+    ],
+    "linux_probe_archive": "d8f9e358c9b7bf27b541805154614ccf796b55363afadf81769f5b2e1dc19d3e",
+    "ring_crate_sha256": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+    "scope": "Compare full executable sections and separately record fixed-byte correspondence excluding typed relocation fields. A unique occurrence is not a unique source or proof of execution.",
+    "windows_locked_coff": 12
+  },
+  "pe_directories": [
+    "Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]",
+    "Entry 1 000000000071dda4 000001f4 Import Directory [parts of .idata]",
+    "Entry 2 0000000000000000 00000000 Resource Directory [.rsrc]",
+    "Entry 3 000000000072a000 00026250 Exception Directory [.pdata]",
+    "Entry 4 0000000000000000 00000000 Security Directory",
+    "Entry 5 0000000000751000 000065f0 Base Relocation Directory [.reloc]",
+    "Entry 6 00000000006952e0 00000054 Debug Directory",
+    "Entry 7 0000000000000000 00000000 Description Directory",
+    "Entry 8 0000000000000000 00000000 Special Directory",
+    "Entry 9 0000000000695380 00000028 Thread Storage Directory [.tls]",
+    "Entry a 00000000006951a0 00000140 Load Configuration Directory",
+    "Entry b 0000000000000000 00000000 Bound Import Directory",
+    "Entry c 000000000051b000 00000990 Import Address Table Directory",
+    "Entry d 0000000000000000 00000000 Delay Import Directory",
+    "Entry e 0000000000000000 00000000 CLR Runtime Header",
+    "Entry f 0000000000000000 00000000 Reserved"
+  ],
+  "pe_imports": {
+    "ADVAPI32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f8c4\t  799  SystemFunction036"
+    ],
+    "KERNEL32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fea6\t  799  GetSystemTimeAsFileTime",
+      "71fec0\t  927  InitializeSListHead",
+      "71f486\t  888  GlobalSize",
+      "71f6f4\t  851  GetUserPreferredUILanguages",
+      "71f6e0\t 1309  RtlVirtualUnwind",
+      "71f6c6\t 1302  RtlLookupFunctionEntry",
+      "71f6b2\t 1294  RtlCaptureContext",
+      "71f696\t 1159  QueryPerformanceFrequency",
+      "71f682\t  679  GetModuleHandleA",
+      "71f66e\t  682  GetModuleHandleW",
+      "71f658\t  681  GetModuleHandleExW",
+      "71f642\t  558  GetConsoleOutputCP",
+      "71f630\t  554  GetConsoleMode",
+      "71f620\t  776  GetStdHandle",
+      "71f610\t 1636  WriteConsoleW",
+      "71f604\t  897  HeapAlloc",
+      "71f5ea\t  617  GetEnvironmentVariableW",
+      "71f5da\t 1017  LoadLibraryA",
+      "71f5c8\t  738  GetProcAddress",
+      "71f5bc\t 1683  lstrlenW",
+      "71f5a4\t  575  GetCurrentDirectoryW",
+      "71f586\t   20  AddVectoredExceptionHandler",
+      "71f56c\t 1158  QueryPerformanceCounter",
+      "71f54a\t  800  GetSystemTimePreciseAsFileTime",
+      "71f538\t 1539  UnmapViewOfFile",
+      "71f528\t 1047  MapViewOfFile",
+      "71f512\t  232  CreateFileMappingW",
+      "71f500\t 1567  VirtualProtect",
+      "71f4f0\t  793  GetSystemInfo",
+      "71f4de\t  469  FormatMessageW",
+      "71f4d0\t  873  GlobalAlloc",
+      "71f4ba\t 1064  MultiByteToWideChar",
+      "71f4aa\t  891  GlobalUnlock",
+      "71f494\t 1617  WideCharToMultiByte",
+      "71fed6\t 1469  SetUnhandledExceptionFilter",
+      "71f478\t  884  GlobalLock",
+      "71f46a\t  904  HeapReAlloc",
+      "71f45e\t  901  HeapFree",
+      "71f44c\t  745  GetProcessHeap"
+    ],
+    "USER32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f720\t  775  RegisterRawInputDevices",
+      "71f73a\t  656  MapVirtualKeyW",
+      "71f74c\t  813  SendInput",
+      "71f758\t  291  GetActiveWindow",
+      "71f76a\t  319  GetClipboardData",
+      "71f77e\t  832  SetClipboardData",
+      "71f792\t   80  CloseClipboard",
+      "71f7a4\t  687  OpenClipboard",
+      "71f7b4\t  238  EmptyClipboard",
+      "71f7c6\t  789  ReleaseCapture",
+      "71f7d8\t  824  SetCapture",
+      "71f7e6\t  979  TrackMouseEvent",
+      "71f8a6\t  454  GetRawInputData",
+      "71f892\t  298  GetAsyncKeyState",
+      "71f87c\t  783  RegisterTouchWindow",
+      "71f86e\t  372  GetKeyState",
+      "71f85a\t  377  GetKeyboardState",
+      "71f846\t  655  MapVirtualKeyExW",
+      "71f832\t  373  GetKeyboardLayout",
+      "71f7f8\t  484  GetTouchInputInfo",
+      "71f80c\t   83  CloseTouchInputHandle",
+      "71f824\t  978  ToUnicodeEx"
+    ],
+    "VCRUNTIME140.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fa6e\t   60  memcpy",
+      "71fa78\t   14  __CxxFrameHandler3",
+      "71fa8e\t   61  memmove",
+      "71fa98\t   62  memset",
+      "71faa2\t   59  memcmp",
+      "71faac\t    1  _CxxThrowException",
+      "71fac2\t    8  __C_specific_handler",
+      "71fada\t   27  __current_exception",
+      "71faf0\t   28  __current_exception_context"
+    ],
+    "advapi32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71ecc8\t    0  RevertToSelf",
+      "71ecac\t    0  ImpersonateAnonymousToken"
+    ],
+    "api-ms-win-core-synch-l1-2-0.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71e9e0\t    0  WakeByAddressSingle",
+      "71eb9c\t    0  WaitOnAddress",
+      "71ef5c\t    0  WakeByAddressAll"
+    ],
+    "api-ms-win-crt-heap-l1-1-0.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fd4a\t   22  _set_new_mode",
+      "71fdbc\t   24  free"
+    ],
+    "api-ms-win-crt-locale-l1-1-0.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fd34\t    8  _configthreadlocale"
+    ],
+    "api-ms-win-crt-math-l1-1-0.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fbba\t  254  pow",
+      "71fbc0\t  201  fmod",
+      "71fbb4\t  144  cos",
+      "71fbc8\t   85  atan2",
+      "71fbd0\t  281  tanf",
+      "71fb96\t   86  atan2f",
+      "71fbe2\t  202  fmodf",
+      "71fb8e\t  116  cbrtf",
+      "71fbae\t  274  sin",
+      "71fba8\t  280  tan",
+      "71fb7e\t  145  cosf",
+      "71fb20\t  266  roundf",
+      "71fbea\t   75  acosf",
+      "71fb2a\t  265  round",
+      "71fb32\t  191  floorf",
+      "71fb3c\t  255  powf",
+      "71fb44\t  125  ceilf",
+      "71fb4c\t   47  _hypotf",
+      "71fb56\t  193  fmaf",
+      "71fb5e\t  288  truncf",
+      "71fbf2\t  190  floor",
+      "71fba0\t  124  ceil",
+      "71fb86\t  275  sinf",
+      "71fbfa\t   74  acos",
+      "71fc02\t  287  trunc",
+      "71fc2c\t    9  __setusermatherr"
+    ],
+    "api-ms-win-crt-runtime-l1-1-0.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fc7c\t   40  _get_initial_narrow_environment",
+      "71fc5a\t   51  _initialize_narrow_environment",
+      "71fc40\t   24  _configure_narrow_argv",
+      "71fcaa\t   55  _initterm_e",
+      "71fc1c\t   66  _set_app_type",
+      "71fc0a\t   64  _seh_filter_exe",
+      "71fcb8\t   85  exit",
+      "71fcc0\t   35  _exit",
+      "71fb68\t  100  strerror",
+      "71fce4\t    5  __p___argv",
+      "71fd6a\t   52  _initialize_onexit_table",
+      "71fd86\t   60  _register_onexit_function",
+      "71fc9e\t   54  _initterm",
+      "71fdb0\t  103  terminate",
+      "71fda2\t   30  _crt_atexit",
+      "71fcf2\t   22  _cexit",
+      "71fcfc\t   21  _c_exit",
+      "71fcd6\t    4  __p___argc",
+      "71fd06\t   61  _register_thread_local_exe_atexit_callback"
+    ],
+    "api-ms-win-crt-stdio-l1-1-0.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fd5a\t    1  __p__commode",
+      "71fcc8\t   84  _set_fmode"
+    ],
+    "api-ms-win-crt-string-l1-1-0.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fbd8\t  163  wcslen",
+      "71fb74\t  139  strlen"
+    ],
+    "bcrypt.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f936\t   28  BCryptGenRandom"
+    ],
+    "bcryptprimitives.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f428\t    0  ProcessPrng"
+    ],
+    "dwmapi.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fa0c\t   25  DwmSetWindowAttribute",
+      "71f9cc\t    3  DwmEnableBlurBehindWindow"
+    ],
+    "gdi32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71ea70\t    0  DeleteObject",
+      "71ef18\t    0  SelectObject",
+      "71eece\t    0  DeleteDC",
+      "71f33a\t    0  GetDeviceCaps",
+      "71f316\t    0  CreateRectRgn",
+      "71ef04\t    0  CreateDIBSection",
+      "71eeee\t    0  CreateCompatibleDC",
+      "71eac0\t    0  BitBlt"
+    ],
+    "imm32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f922\t   63  ImmReleaseContext",
+      "71f8fa\t    1  ImmAssociateContextEx",
+      "71f912\t   29  ImmGetContext",
+      "71f97e\t   71  ImmSetCompositionWindow",
+      "71f998\t   66  ImmSetCandidateWindow",
+      "71f9b0\t   27  ImmGetCompositionStringW"
+    ],
+    "kernel32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f08a\t    0  ReleaseMutex",
+      "71f07a\t    0  CreateMutexA",
+      "71f064\t    0  GetCurrentProcessId",
+      "71ed24\t    0  GetCurrentProcess",
+      "71ed38\t    0  DuplicateHandle",
+      "71ed76\t    0  CreateIoCompletionPort",
+      "71f04c\t    0  WaitForSingleObjectEx",
+      "71f0b6\t    0  GetLogicalDrives",
+      "71f0ca\t    0  QueryDosDeviceW",
+      "71ecd8\t    0  FindClose",
+      "71f09a\t    0  GetFinalPathNameByHandleW",
+      "71f0dc\t    0  GetFullPathNameW",
+      "71eab0\t    0  GetLastError",
+      "71f038\t    0  FindFirstFileExW",
+      "71ea90\t    0  CloseHandle",
+      "71f0fe\t    0  FlsFree",
+      "71f108\t    0  FlsAlloc",
+      "71ea5e\t    0  SwitchToThread",
+      "71ef70\t    0  SetHandleInformation",
+      "71f114\t    0  IsThreadAFiber",
+      "71f126\t    0  FlsSetValue",
+      "71fe8a\t    0  IsProcessorFeaturePresent",
+      "71f152\t    0  FindNextFileW",
+      "71f162\t    0  Sleep",
+      "71ec8a\t    0  GlobalFree",
+      "71eeb6\t    0  CreateFileW",
+      "71eea8\t    0  CancelIoEx",
+      "71ee9a\t    0  GetFileType",
+      "71ec98\t    0  GetCurrentThread",
+      "71f028\t    0  SetLastError",
+      "71f00e\t    0  SetThreadStackGuarantee",
+      "71ee6a\t    0  GetOverlappedResult",
+      "71ee5e\t    0  WriteFile",
+      "71ee52\t    0  ReadFile",
+      "71efee\t    0  GetFileInformationByHandleEx",
+      "71ee20\t    0  SetFileCompletionNotificationModes",
+      "71ef36\t    0  CreateThread",
+      "71edf2\t    0  GetQueuedCompletionStatusEx",
+      "71f366\t    0  CreateWaitableTimerExW",
+      "71efd0\t    0  GetFileInformationByHandle",
+      "71efb2\t    0  SetFileInformationByHandle",
+      "71efa4\t    0  SetFileTime",
+      "71ed90\t    0  PostQueuedCompletionStatus",
+      "71ef46\t    0  WaitForSingleObject",
+      "71ea18\t    0  GetCurrentThreadId",
+      "71f380\t    0  SetWaitableTimer"
+    ],
+    "ntdll.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f0f0\t    0  NtWriteFile",
+      "71edda\t    0  NtDeviceIoControlFile",
+      "71ee10\t    0  NtCreateFile",
+      "71ed4a\t    0  NtCancelIoFileEx",
+      "71ed5e\t    0  RtlNtStatusToDosError"
+    ],
+    "ole32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f8e6\t   20  CoCreateInstance",
+      "71f948\t   62  CoInitializeEx",
+      "71f95a\t  102  CoUninitialize",
+      "71f96c\t  276  RevokeDragDrop",
+      "71f9e8\t  244  OleInitialize",
+      "71f9f8\t  274  RegisterDragDrop"
+    ],
+    "shell32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71f1cc\t    0  DragFinish",
+      "71f1ba\t    0  DragQueryFileW"
+    ],
+    "user32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71eaf2\t    0  LoadCursorW",
+      "71eb00\t    0  SetCursor",
+      "71eb0c\t    0  ChangeDisplaySettingsExW",
+      "71eb28\t    0  PeekMessageW",
+      "71ea3e\t    0  SetWindowPos",
+      "71eee2\t    0  ReleaseDC",
+      "71eb38\t    0  GetWindowPlacement",
+      "71eb4e\t    0  SetWindowPlacement",
+      "71eb64\t    0  MonitorFromWindow",
+      "71eb78\t    0  GetSystemMetrics",
+      "71eb8c\t    0  FlashWindowEx",
+      "71ebac\t    0  SetWindowLongPtrW",
+      "71ebc0\t    0  DispatchMessageW",
+      "71ebd4\t    0  TranslateMessage",
+      "71ebe8\t    0  GetWindowLongPtrW",
+      "71ebfc\t    0  RedrawWindow",
+      "71ec0c\t    0  MonitorFromPoint",
+      "71ec20\t    0  GetWindowRect",
+      "71ec30\t    0  IsWindowVisible",
+      "71eeda\t    0  GetDC",
+      "71ec4e\t    0  GetForegroundWindow",
+      "71ec64\t    0  SetForegroundWindow",
+      "71ea9e\t    0  GetMonitorInfoW",
+      "71eaca\t    0  ValidateRect",
+      "71eada\t    0  SystemParametersInfoA",
+      "71ea2e\t    0  PostMessageW",
+      "71f394\t    0  MsgWaitForMultipleObjectsEx",
+      "71f34a\t    0  SetWindowDisplayAffinity",
+      "71f326\t    0  IsProcessDPIAware",
+      "71f306\t    0  DestroyCursor",
+      "71f2ec\t    0  RegisterWindowMessageA",
+      "71f2de\t    0  ShowCursor",
+      "71f2d0\t    0  ClipCursor",
+      "71f2c0\t    0  GetClipCursor",
+      "71f2b2\t    0  DestroyIcon",
+      "71f2a4\t    0  CreateIcon",
+      "71f28e\t    0  AdjustWindowRectEx",
+      "71f27c\t    0  GetWindowLongW",
+      "71f26a\t    0  SetWindowLongW",
+      "71f25c\t    0  ShowWindow",
+      "71f24a\t    0  CreateWindowExW",
+      "71f236\t    0  RegisterClassExW",
+      "71f224\t    0  TrackPopupMenu",
+      "71f20e\t    0  SetMenuDefaultItem",
+      "71f1fc\t    0  EnableMenuItem",
+      "71f1ec\t    0  GetSystemMenu",
+      "71f1da\t    0  ClientToScreen",
+      "71ec7a\t    0  SendMessageW",
+      "71ea80\t    0  DestroyWindow",
+      "71f1a8\t    0  DefWindowProcW",
+      "71f196\t    0  MonitorFromRect",
+      "71f184\t    0  ScreenToClient",
+      "71f17a\t    0  GetMenu",
+      "71f16a\t    0  GetCursorPos",
+      "71ec42\t    0  IsIconic",
+      "71ea08\t    0  GetClientRect",
+      "71e9f6\t    0  SetWindowTextW",
+      "71ea4e\t    0  InvalidateRgn"
+    ],
+    "uxtheme.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71fa24\t   74  SetWindowTheme"
+    ],
+    "ws2_32.dll": [
+      "vma:  Hint/Ord Member-Name Bound-To",
+      "71ed16\t    0  closesocket",
+      "71ed0e\t    0  bind",
+      "71ed00\t    0  ioctlsocket",
+      "71ecf2\t    0  setsockopt",
+      "71edae\t    0  getsockopt",
+      "71edbc\t    0  WSAGetLastError",
+      "71edce\t    0  shutdown",
+      "71ee46\t    0  WSAIoctl",
+      "71ee80\t    0  recv",
+      "71ee88\t    0  WSASend",
+      "71eec4\t    0  connect",
+      "71ef28\t    0  getaddrinfo",
+      "71ef88\t    0  getsockname",
+      "71ece4\t    0  WSASocketW",
+      "71f142\t    0  freeaddrinfo",
+      "71f134\t    0  WSAStartup",
+      "71ef96\t    0  getpeername",
+      "71ee92\t    0  send"
+    ]
+  },
+  "ring_symbol_candidates": [
+    "6646: 00000000005cc0f0   758 FUNC    LOCAL  DEFAULT   15 _RNvMNtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed255197signingNtB2_14Ed25519KeyPair10from_seed_",
+    "6647: 00000000005d7100   628 FUNC    LOCAL  DEFAULT   15 _RNvNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed2551912eddsa_digest",
+    "6710: 00000000005d70fc     3 FUNC    LOCAL  HIDDEN    15 _RNvNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255196x2551930x25519_check_private_key_bytes.llvm.12061940962534139458",
+    "7086: 00000000005fd350   373 FUNC    LOCAL  DEFAULT   15 _RINvNtNtCs5fHAGafrAZC_6rustls6crypto6signer18public_key_to_spkiRNtNtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed255197signing9PublicKeyEB6_",
+    "14531: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS curve25519.c",
+    "14532: 000000000097d790   691 FUNC    LOCAL  DEFAULT   15 fiat_25519_carry_mul",
+    "14533: 000000000097da50   451 FUNC    LOCAL  DEFAULT   15 fiat_25519_to_bytes",
+    "14534: 000000000097dc20   421 FUNC    LOCAL  DEFAULT   15 fiat_25519_from_bytes",
+    "14547: 0000000000994cc0    21 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_sc_mask",
+    "14548: 000000000098de10 13344 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_ge_scalarmult_base",
+    "14549: 0000000000994680    86 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_fe_invert",
+    "14550: 0000000000994760   695 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_fe_mul_ttt",
+    "14551: 0000000000994ae0   457 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_fe_tobytes",
+    "14552: 00000000009946e0   122 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_fe_isnegative",
+    "14553: 0000000000991230  3016 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_sc_reduce",
+    "14554: 0000000000994ce0  6108 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_sc_muladd",
+    "14555: 0000000000991e00  9016 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_scalar_mult_generic_masked",
+    "14556: 0000000000994140  1335 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_public_from_private_generic_masked",
+    "14557: 00000000009893d0 18997 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_ge_frombytes_vartime",
+    "14558: 0000000000994a20   185 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_fe_neg",
+    "14559: 0000000000994cb0     9 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_ge_double_scalarmult_vartime",
+    "14560: 00000000001b03a0 24576 OBJECT  LOCAL  HIDDEN    11 ring_core_0_17_14__k25519Precomp",
+    "14565: 0000000000998690  2660 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_nohw_ctr32_encrypt_blocks",
+    "14566: 00000000009983e0   679 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_nohw_encrypt",
+    "14567: 00000000009973b0  4134 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_nohw_set_encrypt_key",
+    "14569: 0000000000999100   353 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_from_montgomery_in_place",
+    "14571: 0000000000999270    78 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_neg_inv_mod_r_u64",
+    "14584: 000000000099a1b0    29 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p384_elem_mul_mont",
+    "14585: 000000000099a760    29 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p384_scalar_mul_mont",
+    "14586: 000000000099a910   174 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p384_point_mul",
+    "14587: 000000000099a780   396 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p384_point_add",
+    "14588: 000000000099a1d0   278 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p384_elem_neg",
+    "14590: 000000000099a9c0  1519 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__little_endian_bytes_from_scalar",
+    "14592: 000000000099b0c0    88 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_less_than",
+    "14593: 000000000099afb0    22 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMB_is_zero",
+    "14594: 000000000099b5b0    13 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMB_shr",
+    "14595: 000000000099b420   337 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_shl_mod",
+    "14596: 000000000099b120   179 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_reduce_once",
+    "14597: 000000000099b1e0   362 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_add_mod",
+    "14598: 000000000099b580    29 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_window5_split_window",
+    "14599: 000000000099b5a0    16 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_window5_unsplit_window",
+    "14600: 000000000099b350   196 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_sub_mod",
+    "14601: 000000000099b5c0   115 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__limbs_mul_add_limb",
+    "14602: 000000000099afd0   126 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_are_zero",
+    "14603: 000000000099b050    99 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__LIMBS_equal",
+    "14605: 000000000099b640   432 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__CRYPTO_memcmp",
+    "14607: 000000000099b7f0   141 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__CRYPTO_poly1305_init",
+    "14608: 000000000099b880  1250 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__CRYPTO_poly1305_update",
+    "14609: 000000000099bd70   399 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__CRYPTO_poly1305_finish",
+    "14611: 0000000000a257fc     4 OBJECT  LOCAL  HIDDEN    30 ring_core_0_17_14__avx2_available",
+    "14612: 0000000000a257f8     4 OBJECT  LOCAL  HIDDEN    30 ring_core_0_17_14__adx_bmi2_available",
+    "14614: 000000000099bf00   400 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__OPENSSL_cpuid_setup",
+    "14615: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS curve25519_64_adx.c",
+    "14620: 000000000099c670  2059 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_scalar_mult_adx",
+    "14621: 000000000099ce80 10089 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__x25519_ge_scalarmult_base_adx",
+    "14626: 00000000009a06c0   712 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_point_mul_base_vartime",
+    "14627: 00000000009a02a0   129 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_point_mul",
+    "14628: 00000000009a0270    37 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_point_add",
+    "14629: 00000000009a01e0    37 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_sqr_mont",
+    "14630: 00000000009a01b0    37 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_mul_mont",
+    "14631: 00000000009a0240    37 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_scalar_sqr_rep_mont",
+    "14632: 00000000009a0210    37 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_scalar_mul_mont",
+    "14633: 00000000009a0330   903 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__p256_point_mul_base",
+    "14636: 00000000009a37a0   301 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aesni_gcm_decrypt",
+    "14637: 00000000009a3a60  1073 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aesni_gcm_encrypt",
+    "14643: 00000000009a41f0  1982 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_hw_ctr32_encrypt_blocks",
+    "14644: 00000000009a49b0   493 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_hw_set_encrypt_key_base",
+    "14645: 00000000009a4ba0   532 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_hw_set_encrypt_key_alt",
+    "14655: 00000000009a6530   198 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__vpaes_ctr32_encrypt_blocks",
+    "14656: 00000000009a6500    37 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__vpaes_set_encrypt_key",
+    "14665: 00000000009a9d90    36 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_scatter5",
+    "14666: 00000000009a8980   207 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_mulx4x_mont_gather5",
+    "14667: 00000000009a75c0   231 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_mul4x_mont_gather5",
+    "14668: 00000000009a9dc0   639 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_gather5",
+    "14669: 00000000009a9240   334 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_powerx5",
+    "14670: 00000000009a7ea0   332 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_power5_nohw",
+    "14671: 00000000009a93a0  2396 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_sqrx8x_internal",
+    "14672: 00000000009a8000  2250 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_sqr8x_internal",
+    "14685: 00000000009acd80   773 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_point_double_adx",
+    "14686: 00000000009ad0a0  1867 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_point_add_adx",
+    "14687: 00000000009ab8e0   198 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_select_w5_avx2",
+    "14688: 00000000009aa040   125 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_neg",
+    "14689: 00000000009abc20   769 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_point_double_nohw",
+    "14690: 00000000009abf40  1868 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_point_add_nohw",
+    "14691: 00000000009ab740   206 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_select_w5_nohw",
+    "14692: 00000000009ab260    79 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_mul_mont_adx",
+    "14693: 00000000009aadc0    75 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_mul_mont_nohw",
+    "14694: 00000000009ab520    73 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_sqr_mont_adx",
+    "14695: 00000000009ab060    69 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_sqr_mont_nohw",
+    "14696: 00000000009aa6e0   937 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_ord_mul_mont_adx",
+    "14697: 00000000009aa0c0   815 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_ord_mul_mont_nohw",
+    "14698: 00000000009aaaa0   778 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_ord_sqr_mont_adx",
+    "14699: 00000000009aa400   731 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_ord_sqr_mont_nohw",
+    "14700: 00000000009ad800  1369 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_point_add_affine_adx",
+    "14701: 00000000009ac6a0  1376 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_point_add_affine_nohw",
+    "14702: 00000000009ab9c0   232 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_select_w7_avx2",
+    "14703: 00000000009ab820   164 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ecp_nistz256_select_w7_nohw",
+    "14705: 00000000009aef80  4494 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__sha512_block_data_order_avx",
+    "14706: 00000000009add80  4599 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__sha512_block_data_order_nohw",
+    "14710: 00000000009b4700  9796 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__chacha20_poly1305_open_avx2",
+    "14711: 00000000009b0340  8560 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__chacha20_poly1305_open_sse41",
+    "14712: 00000000009b6d80 12269 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__chacha20_poly1305_seal_avx2",
+    "14713: 00000000009b24c0  8737 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__chacha20_poly1305_seal_sse41",
+    "14715: 00000000009baf40   829 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__sha256_block_data_order_hw",
+    "14716: 00000000009bc180  3831 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__sha256_block_data_order_avx",
+    "14717: 00000000009b9d80  4491 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__sha256_block_data_order_nohw",
+    "14718: 00000000009bb280  3788 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__sha256_block_data_order_ssse3",
+    "14780: 00000000009a6640   613 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_mul_mont_nohw",
+    "14781: 00000000009a7020  1338 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_mulx4x_mont",
+    "14782: 00000000009a68b0  1333 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_mul4x_mont",
+    "14783: 00000000009a6e00   515 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__bn_sqr8x_mont",
+    "14784: 00000000009a5020  1605 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__gcm_ghash_clmul",
+    "14785: 00000000009a5680   415 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__gcm_init_avx",
+    "14786: 00000000009a4dc0   603 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__gcm_init_clmul",
+    "14787: 00000000009a5820  1721 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__gcm_ghash_avx",
+    "14788: 00000000009a2280   383 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__gcm_init_vpclmulqdq_avx2",
+    "14789: 00000000009a2400   126 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__gcm_ghash_vpclmulqdq_avx2_1",
+    "14790: 00000000009a2c20  1497 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_gcm_dec_update_vaes_avx2",
+    "14791: 00000000009a2480  1948 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__aes_gcm_enc_update_vaes_avx2",
+    "14792: 00000000009a09c0   891 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ChaCha20_ctr32_nohw",
+    "14793: 00000000009a0d40  2515 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ChaCha20_ctr32_ssse3_4x",
+    "14794: 00000000009a1720  2892 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__ChaCha20_ctr32_avx2",
+    "14795: 000000000099f89c   504 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__fiat_curve25519_adx_square",
+    "14796: 000000000099f5e9   691 FUNC    LOCAL  HIDDEN    15 ring_core_0_17_14__fiat_curve25519_adx_mul",
+    "16758: 00000000005cc3f0   740 FUNC    GLOBAL DEFAULT   15 _RNvMNtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed255197signingNtB2_14Ed25519KeyPair26from_pkcs8_maybe_unchecked",
+    "16759: 00000000005cc6e0  1684 FUNC    GLOBAL DEFAULT   15 _RNvMNtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed255197signingNtB2_14Ed25519KeyPair4sign",
+    "16784: 00000000005d6f80   219 FUNC    GLOBAL DEFAULT   15 _RNvNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255196x2551911x25519_ecdh",
+    "16785: 00000000005d7060   144 FUNC    GLOBAL DEFAULT   15 _RNvNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255196x2551926x25519_public_from_private",
+    "16786: 00000000005d70f0    12 FUNC    GLOBAL DEFAULT   15 _RNvNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255196x2551927x25519_generate_private_key",
+    "16812: 00000000005dcfb0    22 FUNC    GLOBAL DEFAULT   15 _RNvXNtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed2551912verificationNtB2_15EdDSAParametersNtNtCsiNekjdl96nZ_4core3fmt5Debug3fmt",
+    "16820: 00000000005df160  1052 FUNC    GLOBAL DEFAULT   15 _RNvXs_NtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed2551912verificationNtB4_15EdDSAParametersNtNtBc_9signature21VerificationAlgorithm6verify",
+    "16848: 00000000009e6980    48 OBJECT  GLOBAL DEFAULT   23 _RNvNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255196x2551910CURVE25519",
+    "16849: 00000000009e69b0    16 OBJECT  GLOBAL DEFAULT   23 _RNvNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255196x255196X25519",
+    "16854: 000000000016206a     0 OBJECT  GLOBAL DEFAULT   11 _RNvNtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed2551912verification7ED25519",
+    "16916: 0000000000623730    23 FUNC    GLOBAL DEFAULT   15 _RNvMsn_NtCs5SeityxpVkl_5alloc4syncINtB5_3ArcNtNtNtNtNtCs5wfX7RFtBjv_4ring2ec10curve255197ed255197signing14Ed25519KeyPairE9drop_slowCs5fHAGafrAZC_6rustls"
+  ],
+  "undefined": [
+    "",
+    "__libc_start_main@GLIBC_2.34 (2)",
+    "__gmon_start__",
+    "_ITM_deregisterTMCloneTable",
+    "_ITM_registerTMCloneTable",
+    "__cxa_finalize@GLIBC_2.2.5 (3)",
+    "free@GLIBC_2.2.5 (3)",
+    "realloc@GLIBC_2.2.5 (3)",
+    "malloc@GLIBC_2.2.5 (3)",
+    "posix_memalign@GLIBC_2.2.5 (3)",
+    "_Unwind_Resume@GCC_3.0 (4)",
+    "calloc@GLIBC_2.2.5 (3)",
+    "memcpy@GLIBC_2.14 (5)",
+    "strlen@GLIBC_2.2.5 (3)",
+    "memmove@GLIBC_2.2.5 (3)",
+    "memset@GLIBC_2.2.5 (3)",
+    "close@GLIBC_2.2.5 (3)",
+    "syscall@GLIBC_2.2.5 (3)",
+    "bcmp@GLIBC_2.2.5 (3)",
+    "pthread_detach@GLIBC_2.34 (2)",
+    "sched_yield@GLIBC_2.2.5 (3)",
+    "sysconf@GLIBC_2.2.5 (3)",
+    "munmap@GLIBC_2.2.5 (3)",
+    "fcntl@GLIBC_2.2.5 (3)",
+    "__errno_location@GLIBC_2.2.5 (3)",
+    "memcmp@GLIBC_2.2.5 (3)",
+    "setlocale@GLIBC_2.2.5 (3)",
+    "write@GLIBC_2.2.5 (3)",
+    "powf@GLIBC_2.27 (6)",
+    "__tls_get_addr@GLIBC_2.3 (7)",
+    "realpath@GLIBC_2.3 (8)",
+    "mmap64@GLIBC_2.2.5 (3)",
+    "pthread_mutex_lock@GLIBC_2.2.5 (3)",
+    "pthread_mutex_unlock@GLIBC_2.2.5 (3)",
+    "read@GLIBC_2.2.5 (3)",
+    "open@GLIBC_2.2.5 (3)",
+    "poll@GLIBC_2.2.5 (3)",
+    "dlsym@GLIBC_2.34 (2)",
+    "socket@GLIBC_2.2.5 (3)",
+    "setsockopt@GLIBC_2.2.5 (3)",
+    "sincosf@GLIBC_2.2.5 (9)",
+    "hypotf@GLIBC_2.35 (10)",
+    "atan2f@GLIBC_2.2.5 (9)",
+    "tan@GLIBC_2.2.5 (9)",
+    "sincos@GLIBC_2.2.5 (9)",
+    "pow@GLIBC_2.29 (11)",
+    "atan2@GLIBC_2.2.5 (9)",
+    "dlclose@GLIBC_2.34 (2)",
+    "fstat64@GLIBC_2.33 (12)",
+    "epoll_create1@GLIBC_2.9 (13)",
+    "epoll_wait@GLIBC_2.3.2 (14)",
+    "eventfd@GLIBC_2.7 (15)",
+    "epoll_ctl@GLIBC_2.3.2 (14)",
+    "getsockopt@GLIBC_2.2.5 (3)",
+    "shutdown@GLIBC_2.2.5 (3)",
+    "connect@GLIBC_2.2.5 (3)",
+    "recv@GLIBC_2.2.5 (3)",
+    "writev@GLIBC_2.2.5 (3)",
+    "send@GLIBC_2.2.5 (3)",
+    "_Unwind_RaiseException@GCC_3.0 (4)",
+    "_Unwind_DeleteException@GCC_3.0 (4)",
+    "tanf@GLIBC_2.2.5 (9)",
+    "expf@GLIBC_2.27 (6)",
+    "ftruncate64@GLIBC_2.2.5 (3)",
+    "pthread_join@GLIBC_2.34 (2)",
+    "bind@GLIBC_2.2.5 (3)",
+    "dl_iterate_phdr@GLIBC_2.2.5 (3)",
+    "pthread_attr_destroy@GLIBC_2.2.5 (3)",
+    "opendir@GLIBC_2.2.5 (3)",
+    "gettid@GLIBC_2.30 (16)",
+    "_Unwind_GetIP@GCC_3.0 (4)",
+    "_Unwind_GetTextRelBase@GCC_3.0 (4)",
+    "_Unwind_GetDataRelBase@GCC_3.0 (4)",
+    "getenv@GLIBC_2.2.5 (3)",
+    "unsetenv@GLIBC_2.2.5 (3)",
+    "getaddrinfo@GLIBC_2.2.5 (3)",
+    "__res_init@GLIBC_2.2.5 (3)",
+    "gai_strerror@GLIBC_2.2.5 (3)",
+    "ioctl@GLIBC_2.2.5 (3)",
+    "pthread_key_create@GLIBC_2.34 (2)",
+    "pthread_key_delete@GLIBC_2.34 (2)",
+    "clock_gettime@GLIBC_2.17 (17)",
+    "getpid@GLIBC_2.2.5 (3)",
+    "sendmsg@GLIBC_2.2.5 (3)",
+    "dup2@GLIBC_2.2.5 (3)",
+    "setgroups@GLIBC_2.2.5 (3)",
+    "setgid@GLIBC_2.2.5 (3)",
+    "setuid@GLIBC_2.2.5 (3)",
+    "chroot@GLIBC_2.2.5 (3)",
+    "chdir@GLIBC_2.2.5 (3)",
+    "setpgid@GLIBC_2.2.5 (3)",
+    "setsid@GLIBC_2.2.5 (3)",
+    "signal@GLIBC_2.2.5 (3)",
+    "environ@GLIBC_2.2.5 (3)",
+    "execvp@GLIBC_2.2.5 (3)",
+    "pidfd_getpid@GLIBC_2.39 (18)",
+    "pthread_attr_init@GLIBC_2.2.5 (3)",
+    "pthread_attr_setstacksize@GLIBC_2.34 (2)",
+    "pthread_create@GLIBC_2.34 (2)",
+    "getsockname@GLIBC_2.2.5 (3)",
+    "getpeername@GLIBC_2.2.5 (3)",
+    "waitid@GLIBC_2.2.5 (3)",
+    "waitpid@GLIBC_2.2.5 (3)",
+    "dirfd@GLIBC_2.2.5 (3)",
+    "fstatat64@GLIBC_2.33 (12)",
+    "pidfd_spawnp@GLIBC_2.39 (18)",
+    "socketpair@GLIBC_2.2.5 (3)",
+    "fork@GLIBC_2.2.5 (3)",
+    "recvmsg@GLIBC_2.2.5 (3)",
+    "posix_spawn_file_actions_addchdir_np@GLIBC_2.29 (19)",
+    "posix_spawn_file_actions_addchdir",
+    "posix_spawnattr_init@GLIBC_2.2.5 (3)",
+    "posix_spawn_file_actions_init@GLIBC_2.2.5 (3)",
+    "posix_spawnattr_destroy@GLIBC_2.2.5 (3)",
+    "posix_spawn_file_actions_adddup2@GLIBC_2.2.5 (3)",
+    "posix_spawnattr_setpgroup@GLIBC_2.2.5 (3)",
+    "posix_spawnattr_setflags@GLIBC_2.2.5 (3)",
+    "posix_spawn_file_actions_destroy@GLIBC_2.2.5 (3)",
+    "sigemptyset@GLIBC_2.2.5 (3)",
+    "sigaddset@GLIBC_2.2.5 (3)",
+    "posix_spawnattr_setsigdefault@GLIBC_2.2.5 (3)",
+    "posix_spawnp@GLIBC_2.15 (20)",
+    "_exit@GLIBC_2.2.5 (3)",
+    "open64@GLIBC_2.2.5 (3)",
+    "lseek64@GLIBC_2.2.5 (3)",
+    "dup@GLIBC_2.2.5 (3)",
+    "abort@GLIBC_2.2.5 (3)",
+    "pthread_self@GLIBC_2.2.5 (3)",
+    "pthread_getattr_np@GLIBC_2.32 (21)",
+    "pthread_attr_getstack@GLIBC_2.34 (2)",
+    "sigaction@GLIBC_2.2.5 (3)",
+    "pause@GLIBC_2.2.5 (3)",
+    "getcwd@GLIBC_2.2.5 (3)",
+    "readlink@GLIBC_2.2.5 (3)",
+    "stat64@GLIBC_2.33 (12)",
+    "pthread_setspecific@GLIBC_2.34 (2)",
+    "sched_getaffinity@GLIBC_2.3.4 (22)",
+    "statx@GLIBC_2.28 (23)",
+    "pipe2@GLIBC_2.9 (13)",
+    "getrandom@GLIBC_2.25 (24)",
+    "__cxa_thread_atexit_impl@GLIBC_2.18 (25)",
+    "__xpg_strerror_r@GLIBC_2.3.4 (22)",
+    "gnu_get_libc_version@GLIBC_2.2.5 (3)",
+    "pthread_attr_getguardsize@GLIBC_2.34 (2)",
+    "sigaltstack@GLIBC_2.2.5 (3)",
+    "getauxval@GLIBC_2.16 (26)",
+    "mprotect@GLIBC_2.2.5 (3)",
+    "pthread_setname_np@GLIBC_2.34 (2)",
+    "_Unwind_Backtrace@GCC_3.3 (27)",
+    "freeaddrinfo@GLIBC_2.2.5 (3)",
+    "readdir64@GLIBC_2.2.5 (3)",
+    "closedir@GLIBC_2.2.5 (3)",
+    "_Unwind_GetLanguageSpecificData@GCC_3.0 (4)",
+    "_Unwind_GetIPInfo@GCC_4.2.0 (28)",
+    "_Unwind_GetRegionStart@GCC_3.0 (4)",
+    "_Unwind_SetGR@GCC_3.0 (4)",
+    "_Unwind_SetIP@GCC_3.0 (4)",
+    "acosf@GLIBC_2.2.5 (9)",
+    "acos@GLIBC_2.2.5 (9)",
+    "cos@GLIBC_2.2.5 (9)",
+    "cosf@GLIBC_2.2.5 (9)",
+    "dlerror@GLIBC_2.34 (2)",
+    "dlopen@GLIBC_2.34 (2)",
+    "__stack_chk_fail@GLIBC_2.4 (29)"
+  ],
+  "version_needs": [
+    " '.gnu.version_r' contains 4 entries:",
+    " Addr: 0x00000000000013e8  Offset: 0x000013e8  Link: 8 (.dynstr)",
+    "  000000: Version: 1  File: libgcc_s.so.1  Cnt: 3",
+    "  0x0040:   Name: GCC_3.0  Flags: none  Version: 4",
+    "  0x0050:   Name: GCC_3.3  Flags: none  Version: 27",
+    "  0x0060:   Name: GCC_4.2.0  Flags: none  Version: 28",
+    "  0x0010: Version: 1  File: libm.so.6  Cnt: 4",
+    "  0x0070:   Name: GLIBC_2.2.5  Flags: none  Version: 9",
+    "  0x0080:   Name: GLIBC_2.27  Flags: none  Version: 6",
+    "  0x0090:   Name: GLIBC_2.29  Flags: none  Version: 11",
+    "  0x00a0:   Name: GLIBC_2.35  Flags: none  Version: 10",
+    "  0x0020: Version: 1  File: libc.so.6  Cnt: 20",
+    "  0x00b0:   Name: GLIBC_2.2.5  Flags: none  Version: 3",
+    "  0x00c0:   Name: GLIBC_2.3  Flags: none  Version: 8",
+    "  0x00d0:   Name: GLIBC_2.3.2  Flags: none  Version: 14",
+    "  0x00e0:   Name: GLIBC_2.3.4  Flags: none  Version: 22",
+    "  0x00f0:   Name: GLIBC_2.4  Flags: none  Version: 29",
+    "  0x0100:   Name: GLIBC_2.7  Flags: none  Version: 15",
+    "  0x0110:   Name: GLIBC_2.9  Flags: none  Version: 13",
+    "  0x0120:   Name: GLIBC_2.14  Flags: none  Version: 5",
+    "  0x0130:   Name: GLIBC_2.15  Flags: none  Version: 20",
+    "  0x0140:   Name: GLIBC_2.16  Flags: none  Version: 26",
+    "  0x0150:   Name: GLIBC_2.17  Flags: none  Version: 17",
+    "  0x0160:   Name: GLIBC_2.18  Flags: WEAK  Version: 25",
+    "  0x0170:   Name: GLIBC_2.25  Flags: WEAK  Version: 24",
+    "  0x0180:   Name: GLIBC_2.28  Flags: WEAK  Version: 23",
+    "  0x0190:   Name: GLIBC_2.29  Flags: WEAK  Version: 19",
+    "  0x01a0:   Name: GLIBC_2.30  Flags: WEAK  Version: 16",
+    "  0x01b0:   Name: GLIBC_2.32  Flags: none  Version: 21",
+    "  0x01c0:   Name: GLIBC_2.33  Flags: none  Version: 12",
+    "  0x01d0:   Name: GLIBC_2.34  Flags: none  Version: 2",
+    "  0x01e0:   Name: GLIBC_2.39  Flags: WEAK  Version: 18",
+    "  0x0030: Version: 1  File: ld-linux-x86-64.so.2  Cnt: 1",
+    "  0x01f0:   Name: GLIBC_2.3  Flags: none  Version: 7"
+  ],
+  "windows-x64": [
+    "ADVAPI32.dll",
+    "DarkMode_Explorerntdll.dll",
+    "KERNEL32.dll",
+    "Targetuser32.dll",
+    "USER32.dll",
+    "VCRUNTIME140.dll",
+    "advapi32.dll",
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "bcrypt.dll",
+    "bcryptprimitives.dll",
+    "dbghelp.dll",
+    "dwmapi.dll",
+    "gdi32.dll",
+    "imm32.dll",
+    "kernel32.dll",
+    "ntdll.dll",
+    "ole32.dll",
+    "shcore.dll",
+    "shell32.dll",
+    "user32.dll",
+    "uxtheme.dll",
+    "ws2_32.dll"
+  ]
+}

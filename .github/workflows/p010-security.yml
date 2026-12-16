@@ -4,6 +4,7 @@ on:
     branches: [candidate/p010-distribution-readiness]
     paths:
       - 'tools/p010-security.py'
+      - 'tools/p010-security-verify.py'
       - 'tools/test-p010-security.py'
       - '.github/workflows/p010-security.yml'
   workflow_dispatch:
@@ -15,6 +16,9 @@ jobs:
     if: github.ref == 'refs/heads/candidate/p010-distribution-readiness'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    outputs:
+      artifact: ${{ steps.publish.outputs.artifact-id }}
+      digest: ${{ steps.publish.outputs.artifact-digest }}
     defaults:
       run:
         shell: bash
@@ -60,9 +64,9 @@ jobs:
           db="$RUNNER_TEMP/p010-rustsec-db"
           git init "$db"
           git -C "$db" remote add origin https://github.com/RustSec/advisory-db.git
-          git -C "$db" fetch --depth=1 origin e38d1f9528843c0beafa140dfd9f646e74728dec
+          git -C "$db" fetch --depth=1 origin e6a4960f44887d97ef7978baf51dbfcb12c89ef2
           git -C "$db" checkout --detach FETCH_HEAD
-          test "$(git -C "$db" rev-parse HEAD)" = "e38d1f9528843c0beafa140dfd9f646e74728dec"
+          test "$(git -C "$db" rev-parse HEAD)" = "e6a4960f44887d97ef7978baf51dbfcb12c89ef2"
           git -C "$db" log -1 --format='%H%n%cI%n%s' > evidence-p010-security/rustsec-db.txt
       - name: Run full-lock RustSec snapshot audit without ignoring findings
         env:
@@ -80,9 +84,35 @@ jobs:
           python3 tools/p010-security.py scan --out "$out" --db "$db"
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - name: Preserve actual audit outputs even on failure
+        id: publish
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # observed v4
         with:
           name: p010-security-evidence
           path: evidence-p010-security/
           if-no-files-found: error
+  verify:
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify security ZIP, full-lock scope and original P010.4e bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.audit.outputs.artifact }}
+          EXPECTED: ${{ needs.audit.outputs.digest }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > security.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16961519661/zip" > previous.zip
+          python3 tools/p010-security-verify.py
+      - name: Verify notice and target graph ZIPs for this push
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_CURRENT: 'true'
+        run: python3 tools/p010-static-siblings.py

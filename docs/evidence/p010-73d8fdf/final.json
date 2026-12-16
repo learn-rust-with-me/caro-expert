@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "audit_head": "73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9",
+  "previous_head": "ea66bd957633085020dce4afd17a78cef2c2b39a",
+  "disposition": "P010.2_AUDIT_EXECUTION_PASS",
+  "security_disposition": "REVIEW_REQUIRED",
+  "distribution": "BLOCKED",
+  "ci": [
+    {
+      "head": "ea66bd957633085020dce4afd17a78cef2c2b39a",
+      "run": 49512441975,
+      "jobs": [
+        152430392323,
+        152430392733
+      ],
+      "tests_per_os": 392,
+      "attempt": 1,
+      "status": "PASS"
+    },
+    {
+      "head": "ea66bd957633085020dce4afd17a78cef2c2b39a",
+      "run": 49512442023,
+      "jobs": [
+        152430392128
+      ],
+      "assertion_groups": 8,
+      "attempt": 1,
+      "status": "PASS"
+    },
+    {
+      "head": "73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9",
+      "run": 49514215908,
+      "jobs": [
+        152436513596,
+        152436514202
+      ],
+      "tests_per_os": 392,
+      "attempt": 1,
+      "status": "PASS"
+    },
+    {
+      "head": "73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9",
+      "run": 49514215972,
+      "jobs": [
+        152436513976
+      ],
+      "assertion_groups": 8,
+      "attempt": 1,
+      "status": "PASS"
+    },
+    {
+      "head": "73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9",
+      "run": 49514216073,
+      "jobs": [
+        152436513397
+      ],
+      "assertion_groups": 10,
+      "attempt": 1,
+      "status": "PASS"
+    }
+  ],
+  "job_logs_reviewed": 7,
+  "original_zip_rehashes": 5,
+  "artifacts": [
+    {
+      "id": 16864229050,
+      "run": 49512442023,
+      "sha256": "997fe7b264df077c84541646b5962df3b73262d40cb1424699393eb774837c3a",
+      "size": 5149,
+      "json_sha256": "da3cae0b2cafa82d0b0b4c75f18f60da91a806abe07aa405b2cffc40ea676df8"
+    },
+    {
+      "id": 16866340774,
+      "run": 49514215972,
+      "sha256": "d98fad295514a81a01a3616c1420674b3a06359733031e3ccef72995f8d552f1",
+      "size": 5149,
+      "json_sha256": "ce1619cd180e658c586e353f1ddeac406a01532da6e0b6a3ed7a348e12b5b258"
+    },
+    {
+      "id": 16865294441,
+      "run": 49514216073,
+      "sha256": "4297dac591698ec897a4da17a2d1e60a7452c7277568178e2e36b72d6fe192bf",
+      "size": 779033,
+      "member_hashes": {
+        "rustsec.json": "51b0df68a94457d88abe27e52fd83b0e2e7c8e460cd518c6df07ee64199d4cfc",
+        "rustsec-disposition.json": "90c08376dda52b468ea5371bfb0df9be8cfde89e0d82231a29c1e56928e0478d",
+        "crate-provenance.json": "18bc2aefa60173122100f72003046a7a4ef28007296b644d103589cf837e6899",
+        "native-runtime.json": "1b0ca11f51d28342c60f91fb707686b4d36acc3c3d7c732314ef2a8af454a43b",
+        "ci-supply-chain.json": "194da10a75e657120c5b62d3006fd3d7759d5be5d05c69b0f7e1b823ef1e409b",
+        "inventory-recheck.json": "0d87fc652a569acf36292ba8748d25c0a8bfada9ffe7aa27da69be25d2260d7c"
+      }
+    },
+    {
+      "id": 16857644345,
+      "run": 49496358146,
+      "sha256": "09c3a32900ad007128bc3acdb1276785e2d7846894ccb22f0d33dfb4dfd317a8"
+    },
+    {
+      "id": 16858296275,
+      "run": 49496358146,
+      "sha256": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568"
+    }
+  ],
+  "inventory": {
+    "windows": 223,
+    "linux": 268,
+    "shared": 216,
+    "union": 275,
+    "lock": 371,
+    "lock_only": 96,
+    "metadata_conflicts": 0,
+    "registry": 370,
+    "ci_archive_matches": 370,
+    "local_redownloaded_crate_archives": 0,
+    "local_registry_tuple_sha256": "61f75c27b17a61e9f7ecf527edfe141e64d49b1bf737779939deb23217a18398",
+    "frozen_git_blobs_match": 8,
+    "lock_sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0",
+    "manifest_entries_rehashed": 10
+  },
+  "rustsec": {
+    "utc": "2026-12-15T10:05:34.935251+00:00",
+    "version": "0.23.0",
+    "database_commit": "e38d1f9528843c0beafa140dfd9f646e74728dec",
+    "advisories": 1650,
+    "vulnerabilities": 0,
+    "informational_warnings": 2,
+    "ignored": [],
+    "exit_code": 0,
+    "findings": [
+      {
+        "id": "RUSTSEC-2026-0192",
+        "package": "ttf-parser",
+        "version": "0.25.1",
+        "kind": "unmaintained",
+        "platform_inventories": [
+          "windows-x64",
+          "linux-x64"
+        ],
+        "patched": [],
+        "lock_path": [
+          "caro-iced 0.2.0",
+          "iced 0.14.0",
+          "iced_renderer 0.14.0",
+          "iced_graphics 0.14.0",
+          "cosmic-text 0.15.0",
+          "fontdb 0.23.0",
+          "ttf-parser 0.25.1"
+        ],
+        "disposition": "OPEN_MAINTENANCE_REVIEW",
+        "binary_reachability": "NOT_ESTABLISHED"
+      },
+      {
+        "id": "RUSTSEC-2026-0253",
+        "package": "lru",
+        "version": "0.16.4",
+        "kind": "unsound",
+        "platform_inventories": [
+          "windows-x64",
+          "linux-x64"
+        ],
+        "patched": [
+          ">=0.18.2"
+        ],
+        "lock_path": [
+          "caro-iced 0.2.0",
+          "iced 0.14.0",
+          "iced_renderer 0.14.0",
+          "iced_wgpu 0.14.0",
+          "cryoglyph 0.1.0",
+          "lru 0.16.4"
+        ],
+        "disposition": "OPEN_PRIORITY_FEATURE_AND_PANIC_SAFETY_REVIEW",
+        "binary_reachability": "NOT_ESTABLISHED"
+      }
+    ],
+    "yank_coverage": "UNVERIFIED"
+  },
+  "native": {
+    "windows_direct_imports": 20,
+    "windows_certificate_table": "ABSENT",
+    "windows_delay_import_table": "ABSENT",
+    "linux_dt_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libm.so.6"
+    ],
+    "linux_highest_glibc_version_entry": "GLIBC_2.39",
+    "entry_flag": "WEAK",
+    "dynamic_closure": "NOT_RUN",
+    "system_component_advisories": "NOT_RUN"
+  },
+  "ci_supply_chain": {
+    "workflows": 12,
+    "uses_references": 66,
+    "full_sha_refs": 8,
+    "mutable_refs": 58,
+    "historical_workflows_with_mutable_refs": 9,
+    "build_attestation": "NOT_ESTABLISHED"
+  },
+  "root_license": "NOT_DECLARED",
+  "notice_review": "NOT_RUN",
+  "runtime_uat": "DEFERRED",
+  "profiling": "DEFERRED"
+}

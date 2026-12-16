@@ -1,0 +1,448 @@
+[
+  {
+    "sha": "39abec8e2cddd939d8cc38f680752226cf083aed",
+    "jobs": [
+      {
+        "run": 49707616459,
+        "attempt": 1,
+        "job": 153120032331,
+        "name": "validate (ubuntu-latest)",
+        "conclusion": "success",
+        "lines": 2092,
+        "decoded_log_sha256": "d56dffdcc4aae6874e10318099f8d6242f41310248a7ce93ddb79966f86abc5c",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Validate Windows operator harness syntax",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49707616459/job/153120032331"
+      },
+      {
+        "run": 49707616459,
+        "attempt": 1,
+        "job": 153120032807,
+        "name": "validate (windows-latest)",
+        "conclusion": "success",
+        "lines": 1561,
+        "decoded_log_sha256": "a5dfce14128d7f03c86cb1c81d0a17dda0a489ef46722fe1605004239e8bd322",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Linux build dependencies",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49707616459/job/153120032807"
+      }
+    ],
+    "artifacts": []
+  },
+  {
+    "sha": "bd497f23422071318ff7dc113ab72381339194e8",
+    "jobs": [
+      {
+        "run": 49710217416,
+        "attempt": 1,
+        "job": 153128673553,
+        "name": "inspect",
+        "conclusion": "success",
+        "lines": 848,
+        "decoded_log_sha256": "909155e0c999265f726da5f35f7574473cf83daeb92c6c22380c7b7936ed2a88",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49710217416/job/153128673553"
+      },
+      {
+        "run": 49710217416,
+        "attempt": 1,
+        "job": 153128994176,
+        "name": "verify",
+        "conclusion": "success",
+        "lines": 1690,
+        "decoded_log_sha256": "9eb0afacd60432b47850c804cef7090c9159680c3c4cc5a049d1a6e18b25fa2c",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49710217416/job/153128994176"
+      },
+      {
+        "run": 49710217251,
+        "attempt": 1,
+        "job": 153128672537,
+        "name": "features (ubuntu-24.04, linux-x64, 16858296275)",
+        "conclusion": "success",
+        "lines": 846,
+        "decoded_log_sha256": "ae89012d51b753bf33b874252746cf51fea38803c71c39f454eefc21e667e653",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49710217251/job/153128672537"
+      },
+      {
+        "run": 49710217251,
+        "attempt": 1,
+        "job": 153128673027,
+        "name": "notices",
+        "conclusion": "success",
+        "lines": 785,
+        "decoded_log_sha256": "30f0b317c1e7f329370353640bf9af0ef63faeb210242f56b2e0a0a2cde00349",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49710217251/job/153128673027"
+      },
+      {
+        "run": 49710217251,
+        "attempt": 1,
+        "job": 153128673097,
+        "name": "features (windows-latest, windows-x64, 16857644345)",
+        "conclusion": "success",
+        "lines": 829,
+        "decoded_log_sha256": "ad6df47c2a4e636db07aa43c87a9fdf0d8d64f1d7424c5605cc29f6c8184e748",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49710217251/job/153128673097"
+      },
+      {
+        "run": 49710217226,
+        "attempt": 1,
+        "job": 153128672532,
+        "name": "validate (windows-latest)",
+        "conclusion": "success",
+        "lines": 1561,
+        "decoded_log_sha256": "f5ae762e7a214f916307180732553c92cda28be3a62d14c5c732c93e8c4cfa8e",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Linux build dependencies",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49710217226/job/153128672532"
+      },
+      {
+        "run": 49710217226,
+        "attempt": 1,
+        "job": 153128672880,
+        "name": "validate (ubuntu-latest)",
+        "conclusion": "success",
+        "lines": 2092,
+        "decoded_log_sha256": "b46812a0d2a3485cc31e8f9c5c8c16033f97b2960058b8e18d664b13d062f2b5",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Validate Windows operator harness syntax",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49710217226/job/153128672880"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16959576800,
+        "name": "p010-static-review",
+        "digest": "sha256:1167448042f5ab4fbcff03be42ccc824676e0577a5e24f4d85bffdad138d7988",
+        "size": 57816,
+        "run": 49710217416
+      },
+      {
+        "id": 16959452035,
+        "name": "p0103-notice-evidence",
+        "digest": "sha256:8945e5b2ff548cc767010ae0ebdbf396cde44b80b0c0d7cc1370c17b57bd75f7",
+        "size": 789105,
+        "run": 49710217251
+      },
+      {
+        "id": 16959101537,
+        "name": "p0103-features-linux-x64",
+        "digest": "sha256:1572a5b96452f8f06bb0a1b2d12e2797feedbaf2884a1c658c7758185df97a25",
+        "size": 126340,
+        "run": 49710217251
+      },
+      {
+        "id": 16958892073,
+        "name": "p0103-features-windows-x64",
+        "digest": "sha256:835111043589d361623331b8bcfbe976332199b79c9720cf554953480fd53ffa",
+        "size": 108776,
+        "run": 49710217251
+      }
+    ]
+  },
+  {
+    "sha": "bb12d571d6f53db15d2db8c508c9ce4448866d98",
+    "jobs": [
+      {
+        "run": 49711214864,
+        "attempt": 1,
+        "job": 153131948784,
+        "name": "notices",
+        "conclusion": "success",
+        "lines": 785,
+        "decoded_log_sha256": "a9ddf6db624a7b4133bdbe1590a3ce71737eefe5da6a8c0b19712eed927b0fa4",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711214864/job/153131948784"
+      },
+      {
+        "run": 49711214864,
+        "attempt": 1,
+        "job": 153131949266,
+        "name": "features (ubuntu-24.04, linux-x64, 16858296275)",
+        "conclusion": "success",
+        "lines": 846,
+        "decoded_log_sha256": "c96415d8b600150c87c44b3aec2d1b7cd4c2949220f8ff8dc452f5fc5a9737d1",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711214864/job/153131949266"
+      },
+      {
+        "run": 49711214864,
+        "attempt": 1,
+        "job": 153131949426,
+        "name": "features (windows-latest, windows-x64, 16857644345)",
+        "conclusion": "success",
+        "lines": 829,
+        "decoded_log_sha256": "9312699896e0fdc4fb89b7df2b96edbf89a6d5268c6b979076e653761815df35",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711214864/job/153131949426"
+      },
+      {
+        "run": 49711215002,
+        "attempt": 1,
+        "job": 153131949404,
+        "name": "inspect",
+        "conclusion": "success",
+        "lines": 866,
+        "decoded_log_sha256": "722b3ecf37204fdbf6ac855ffe163db0bdd6f7b62978a51b3e953aa4ff0024f8",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711215002/job/153131949404"
+      },
+      {
+        "run": 49711215002,
+        "attempt": 1,
+        "job": 153132268936,
+        "name": "verify",
+        "conclusion": "success",
+        "lines": 2796,
+        "decoded_log_sha256": "8bd70f8612e0399a3b0d932ef370409d459c60d677fadd867b50031f04794b78",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711215002/job/153132268936"
+      },
+      {
+        "run": 49711214984,
+        "attempt": 1,
+        "job": 153131948887,
+        "name": "validate (ubuntu-latest)",
+        "conclusion": "success",
+        "lines": 2092,
+        "decoded_log_sha256": "2d3c2b8a644fd58df33a28e2e323615de595c360c7a086ed8f2b52c15bec7b49",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Validate Windows operator harness syntax",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711214984/job/153131948887"
+      },
+      {
+        "run": 49711214984,
+        "attempt": 1,
+        "job": 153131949305,
+        "name": "validate (windows-latest)",
+        "conclusion": "success",
+        "lines": 1561,
+        "decoded_log_sha256": "39625ddcbc7987f9cdcbb75370c584019219f89699b4e1b69c0b69ccf77f3ad0",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Linux build dependencies",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711214984/job/153131949305"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16960160266,
+        "name": "p0103-features-windows-x64",
+        "digest": "sha256:3e201a6b4a9f095ccc59a73c189c60ff3f8437f97500315a078b737fb7171cf1",
+        "size": 108777,
+        "run": 49711214864
+      },
+      {
+        "id": 16959518404,
+        "name": "p0103-features-linux-x64",
+        "digest": "sha256:28fb5b32bf4971646a7bd6e1c09e7d17ebf78e902198070164edacef04b2722a",
+        "size": 126340,
+        "run": 49711214864
+      },
+      {
+        "id": 16958654899,
+        "name": "p0103-notice-evidence",
+        "digest": "sha256:886cd288650f0236f6df0fd17976248ff42502993b5a4cf0483de22d9168d7e0",
+        "size": 789098,
+        "run": 49711214864
+      },
+      {
+        "id": 16958489594,
+        "name": "p010-static-review",
+        "digest": "sha256:8a0e974a2c0fa95cf50212e6421570d28b5a3b42c80edb008648b037edc54c4a",
+        "size": 61048,
+        "run": 49711215002
+      }
+    ]
+  },
+  {
+    "sha": "c6bad67bff3510daa42ec3b4b3991c3c9efdb69c",
+    "jobs": [
+      {
+        "run": 49711537947,
+        "attempt": 1,
+        "job": 153132997544,
+        "name": "inspect",
+        "conclusion": "success",
+        "lines": 866,
+        "decoded_log_sha256": "ccd3d1ee8538430cc728935a264fa56b2b30667853bee0314f0846bb509ddbd2",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947/job/153132997544"
+      },
+      {
+        "run": 49711537947,
+        "attempt": 1,
+        "job": 153133324218,
+        "name": "verify",
+        "conclusion": "success",
+        "lines": 2841,
+        "decoded_log_sha256": "e4b3a66181b4674172ba543c9b655fd60be64b64dceea37755847850b3aeed8a",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [],
+        "tests": 0,
+        "bench": [],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947/job/153133324218"
+      },
+      {
+        "run": 49711537777,
+        "attempt": 1,
+        "job": 153132997535,
+        "name": "validate (windows-latest)",
+        "conclusion": "success",
+        "lines": 1561,
+        "decoded_log_sha256": "f5ac172ebc7421ae5007e8cac168bd4a0095992d8e2b8de9ace6e6413821d05b",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Linux build dependencies",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777/job/153132997535"
+      },
+      {
+        "run": 49711537777,
+        "attempt": 1,
+        "job": 153132997996,
+        "name": "validate (ubuntu-latest)",
+        "conclusion": "success",
+        "lines": 2092,
+        "decoded_log_sha256": "60b5e49b9e1cf1cea36c9ab990009fb0acbf8bc2da8c2d7da1e6aadf767d291c",
+        "warnings": 1,
+        "errors": 0,
+        "steps_skipped": [
+          "Validate Windows operator harness syntax",
+          "P006 full-budget paired pilot (Linux candidate only)",
+          "Preserve P006 pilot evidence"
+        ],
+        "tests": 392,
+        "bench": [
+          1700,
+          1700
+        ],
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777/job/153132997996"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16960610893,
+        "name": "p010-static-review",
+        "digest": "sha256:5b9ec4afbb98f08f2f655af1a040e8776d572914b4cb54fc820659cf1b82d51d",
+        "size": 61322,
+        "run": 49711537947
+      }
+    ]
+  }
+]

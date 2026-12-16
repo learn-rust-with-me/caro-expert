@@ -1,0 +1,11 @@
+{
+  "bytes": 4534,
+  "sha256": "7bb92a19f8f5485713f6e96a8331289b3aae49e8e44e7cad58b567e03be16d76",
+  "utf8_lines": 94,
+  "negative_controls": 2,
+  "offline_text_roundtrip": "PASS",
+  "original_package_modified": false,
+  "actual_delivery": "NOT_ESTABLISHED",
+  "user_accessibility_test": "NOT_RUN",
+  "distribution": "BLOCKED"
+}
