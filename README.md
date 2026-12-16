@@ -1,4 +1,22 @@
-## P011.2c — Neon Arena UI candidate (isolated)
+# Caro Expert
+
+Ứng dụng desktop Rust + Iced 0.14 cho cờ Caro Freestyle 15×15. Chơi với Engine Rust, AI Provider hoặc người chơi thứ hai. Giao diện Neon Arena dùng Tiny-Skia. Chạy từ mã nguồn bằng `cargo run --locked --release`.
+
+## Trạng thái chuẩn bị phát hành trên master
+
+Nhánh `master` hợp nhất 13 nhánh candidate và `main`. Mã ứng dụng giữ nguyên cây `src` của P011 tại `d5f01b2`, với Expert 12 ply, ngân sách 1.700 ms và một worker mặc định. [Giấy phép Apache-2.0](LICENSE) áp dụng cho mã của dự án. Các thành phần bên thứ ba có điều khoản riêng.
+
+**Chưa phát hành.** Cần hoàn tất kiểm tra desktop thực tế, rà soát quyền phân phối và bảo mật, rồi xác minh gói mới từ đúng commit dự kiến phát hành. Các gói P008 và báo cáo P010 dưới đây thuộc bản cũ.
+
+- [Kết quả kiểm tra giao diện P011](docs/evidence/P011.2c.1-pixels-e9853c1.md) và [kiểm thử desktop](docs/P000_DESKTOP_UAT.md)
+- [Hồ sơ phân phối P010](docs/P010_4_READINESS_REPORT.md) và [các mục còn mở](docs/evidence/P010.4f-target-audit.md)
+- Kiểm tra mã nguồn bằng `cargo test --locked --all-targets` và `cargo build --locked --release`.
+
+## Lịch sử các nhánh và kết quả kiểm thử
+
+Các trạng thái, chỉ dẫn và giới hạn bên dưới được ghi tại từng commit trước khi hợp nhất. Các kết luận về giấy phép gốc trong hồ sơ P010 chỉ áp dụng cho phiên bản được kiểm toán khi đó.
+
+## P011.2c — Neon Arena UI
 
 **P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_XVFB_TECHNICAL_PASS_AT_93ee5de; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
 
@@ -70,7 +88,7 @@ One Ubuntu 24.04 Xvfb runner executes six balanced permutations (5 fixed positio
 
 P011 attribution preflight: [first-attempt failure and targeted harness remediation](docs/evidence/P011.2b-attribution-preflight-160a48f.md). Run 49701333208 stopped before runtime because shallow checkout lacks prior commit object; independently matched original 172-byte failure artifact (head.txt only). Pin the exact source tree and Cargo blobs instead. Actual local original 72-stone fixture verified; 112-pixel adjacent-hover residual in frozen original reference is preserved as diagnostic, not a candidate gate failure. Both Neon variants must still restore exactly. Explicit X11 input focus corrected local no-keyboard-input failure; preserve actual typed-field evidence. No new CI latency samples, no causal bottleneck established. See the later attempts and status above.
 
-# Caro Iced v0.2.0 — Đấu AI
+## Caro Iced v0.2.0 — Đấu AI
 
 Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Bản P000 đã qua CI build/test Windows/Linux; kiểm thử desktop thực tế vẫn chưa thực hiện.
 
@@ -127,9 +145,7 @@ Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs
 
 **EXECUTION_PASS / PERFORMANCE_NOT_ESTABLISHED / NO_PROMOTION.** Exact bfe556cc54385dece4c6b2fcf27286b420c4c1ca: 1353 historical positions, 2706 full-turn calls, 3066/3066 identical fixed-work tuples, 9/9 original artifact ZIP hashes and manifests independently verified. Aggregate 1.0050776x < registered 1.03x; summary job intentionally failed performance assertion only. Preserve the rejected experiment at [independent final audit](https://github.com/learn-rust-with-me/caro-expert/blob/a531119b5b1faad1a797295b1f4422afbdbbe19b/docs/evidence/p0067-bfe556c/INDEPENDENT_REVIEW.md). Do not cherry-pick its engine patch.
 
-### P006.7 — Winning-hole experiment
-
-The [independent review](docs/evidence/p0067-bfe556c/INDEPENDENT_REVIEW.md) measured a 1.00508× speedup against a 1.03× threshold. The [benchmark](examples/p0067_hole_scan.rs) keeps both engines under `examples/support`. The application retains the P006.4 engine used by P006.8 and P011. [Protocol and archived results](docs/P006_7_HOLE_SCAN.md).
+The [benchmark](examples/p0067_hole_scan.rs) keeps both engines under `examples/support`. The application retains the P006.4 engine used by P006.8 and P011. [Protocol](docs/P006_7_HOLE_SCAN.md) · [Independent review](docs/evidence/p0067-bfe556c/INDEPENDENT_REVIEW.md).
 
 ### P006.8b — Native/symbol calibration acceptance
 
