@@ -164,7 +164,8 @@ class ObjectReview(unittest.TestCase):
         base = dict(platform="linux-x64", section=".text", member="f.o")
         rows = [dict(base, size="80", relocations="1", relocation_review="UNIQUE_FIXED_BYTES")]
         r = dict(base, place="999", encoded="10", addend="-4", kind="2", offset="3",
-                 candidate="1013", expected="1013", outcome="SYMBOL_MATCH", region=".text")
+                 candidate="1013", expected="1013", outcome="SYMBOL_MATCH", region=".text",
+                 block_check="UNTESTED", block_size="", block_sha256="")
         validate = rel["verify_relocations"]
         validate(rows, [r])
         for bad in ([], [r, r], [dict(r, candidate="1014")], [dict(r, expected="1020")],
@@ -179,6 +180,40 @@ class ObjectReview(unittest.TestCase):
                 f(x)
         self.assertTrue(f({"yanked": True}))
         self.assertFalse(f({"yanked": False}))
+
+
+    def test_plt_slot_requires_matching_got(self):
+        from struct import pack_into
+        b = bytearray(32)
+        b[16:18] = b"\xff\x25"
+        pack_into("<i", b, 18, 0x280-0x116)
+        regions = {1: (".plt", 0x100, 0, 32, True, True)}
+        line = "00000280 0000 R_X86_64_JUMP_SLOT 00000 memset@GLIBC_2.2.5 + 0"
+        self.assertEqual(rel["plt_slots"](b, regions, line), {"memset": {0x110}})
+        b[18] += 1
+        self.assertFalse(rel["plt_slots"](b, regions, line))
+
+    def test_pe_lookup_uses_iat_not_name_table(self):
+        from struct import pack_into
+        b = bytearray(1024)
+        pack_into("<I", b, 60, 80)
+        pack_into("<H", b, 104, 0x20b)
+        pack_into("<II", b, 224, 300, 40)
+        pack_into("<5I", b, 300, 400, 0, 0, 720, 500)
+        pack_into("<Q", b, 400, 600)
+        b[602:608] = b"memset"
+        regions = {1: (".rdata", 0, 0, len(b), False, True)}
+        self.assertEqual(rel["import_slots"](bytes(b), regions), {"__imp_memset": {500}})
+        with self.assertRaises(ValueError):
+            rel["file_at"]({**regions, 2: regions[1]}, 300, 40)
+
+    def test_constant_bytes_are_not_address_proof(self):
+        f = rel["compare_block"]
+        regions = {1: (".rodata", 650, 0, 8, False, True)}
+        self.assertEqual(f(b"abcdabcd", regions, 650, b"abcd")[2], "EQUAL")
+        self.assertEqual(f(b"abcdabcd", regions, 654, b"abcd")[2], "EQUAL")
+        self.assertEqual(f(b"abcdabcd", regions, 650, b"abce")[2], "DIFFERENT")
+        self.assertEqual(f(b"abcdabcd", regions, 655, b"abcd")[2], "OUT_OF_RANGE")
 
 
 unittest.main()
