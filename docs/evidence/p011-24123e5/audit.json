@@ -1,0 +1,3100 @@
+{
+  "head": "24123e5c4b1267406c42a5705b9b206c907b263d",
+  "attempt": 1,
+  "scope": "DIAGNOSTIC_ONLY",
+  "performance_acceptance": "NOT_RUN",
+  "physical_uat": "NOT_RUN",
+  "ci": {
+    "49701739097": {
+      "153100488513": {
+        "job": "attribution",
+        "status": "failure",
+        "lines": 434,
+        "decoded_log_sha256": "d122bda5eba6c78427bd43db60f0cd3d292b004037e0d183777ca01d11db357d",
+        "failed_steps": [
+          "Balanced untraced and intrusive attribution (same runner)"
+        ],
+        "alerts": [
+          "##[error]Process completed with exit code 1.",
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced "
+        ]
+      }
+    },
+    "49701739125": {
+      "153100488717": {
+        "job": "validate (ubuntu-latest)",
+        "status": "success",
+        "lines": 2100,
+        "decoded_log_sha256": "52ab39b30c861194bbe8bfd30ce6123dbc05136a66e63c8a4d8e511e777b28d3",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 400,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      },
+      "153100489238": {
+        "job": "validate (windows-latest)",
+        "status": "success",
+        "lines": 1569,
+        "decoded_log_sha256": "38474cb976d4ea688b4cc6c2980614386fb8a7263fa09799168c7386d5d2b177",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 400,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      }
+    }
+  },
+  "pins": {
+    "original": {
+      "run": "49496358146",
+      "head": "53dbe31517e7b5b7e60859946e7fe6a073b27f91",
+      "sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+      "elf64_x86_64_pie": true
+    },
+    "overdraw": {
+      "run": "49600104523",
+      "head": "50f920f701f82294e3370e7f5b1280b3ed642394",
+      "sha256": "85617123854442f06d86c6143ba4ea3add29b0d67aa32891a8974772215d74d2",
+      "elf64_x86_64_pie": true
+    },
+    "cache": {
+      "run": "49671696480",
+      "head": "86d826b936044ae9a616fb95e70b6d62a3a0c33d",
+      "sha256": "b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af",
+      "elf64_x86_64_pie": true
+    }
+  },
+  "archives": {
+    "16955876823": {
+      "sha256": "2bead01a401f574288a8fd5266d77a0228445761b1042c81d56f658bd1d3a59c",
+      "bytes": 10508423,
+      "unique_members": 306,
+      "crc": "OK"
+    },
+    "16858296275": {
+      "sha256": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568",
+      "bytes": 5004611,
+      "unique_members": 2,
+      "crc": "OK",
+      "manifest": 5,
+      "tar_sha256": "b14e30e9bdab873a0dba8cf97e1d85e9cc4d02f62fa2da84fa54e0378d1ca54d",
+      "frozen_blobs": 6
+    },
+    "16908862557": {
+      "sha256": "a438d1036a9af99d8fd997d77bff1ce2abe100fe86bca35efd810b6a45928128",
+      "bytes": 9298136,
+      "unique_members": 125,
+      "crc": "OK"
+    },
+    "16942741842": {
+      "sha256": "438c94fbb196eadbb48757f212213aa6d0dd0631c845a06c4266351c70825d91",
+      "bytes": 10701867,
+      "unique_members": 162,
+      "crc": "OK"
+    }
+  },
+  "status": "INCOMPLETE",
+  "error": "RuntimeError('coordinate edit did not visibly change field')",
+  "schema": 1,
+  "unavailable": {
+    "cache_hits_misses": "UNAVAILABLE: no hit/miss counter in pinned executable",
+    "cache_invalidation_duration": "UNAVAILABLE: no timed cache counter in pinned executable",
+    "clip_mask_exact_duration": "UNAVAILABLE: IP observations are not duration",
+    "damage_region_actual": "UNAVAILABLE: no renderer damage counter in pinned executable",
+    "mark_raster_exact_duration": "UNAVAILABLE: IP observations are not duration"
+  },
+  "schedstats_sysctl": "0",
+  "tree": {
+    "Cargo.lock": "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8",
+    "Cargo.toml": "cd0ef076810998195c2aade6ad77c8f2f268ae0f",
+    "src": "94d6fe8287ace0c9925c7e84ebc6cda84dcb554d"
+  },
+  "lock_sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0",
+  "timing_schedule": [
+    [
+      "original",
+      "overdraw",
+      "cache"
+    ],
+    [
+      "original",
+      "cache",
+      "overdraw"
+    ],
+    [
+      "overdraw",
+      "original",
+      "cache"
+    ],
+    [
+      "overdraw",
+      "cache",
+      "original"
+    ],
+    [
+      "cache",
+      "original",
+      "overdraw"
+    ],
+    [
+      "cache",
+      "overdraw",
+      "original"
+    ]
+  ],
+  "dense_and_profile_plan": [
+    [
+      "original",
+      "overdraw",
+      "cache"
+    ],
+    [
+      "overdraw",
+      "cache",
+      "original"
+    ],
+    [
+      "cache",
+      "original",
+      "overdraw"
+    ]
+  ],
+  "first_move_ms": {
+    "original": {
+      "n": 30,
+      "p50": 6.6556,
+      "p95": 9.8164,
+      "maximum": 9.9405
+    },
+    "overdraw": {
+      "n": 30,
+      "p50": 22.6248,
+      "p95": 28.6958,
+      "maximum": 31.589
+    },
+    "cache": {
+      "n": 30,
+      "p50": 25.4473,
+      "p95": 28.6845,
+      "maximum": 28.6882
+    }
+  },
+  "positions_zero_based": [
+    [
+      7,
+      7
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      7,
+      5
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      9,
+      5
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      10,
+      4
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      11,
+      7
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      3,
+      11
+    ],
+    [
+      11,
+      3
+    ],
+    [
+      7,
+      8
+    ]
+  ],
+  "first_raw_ms": {
+    "original": [
+      9.7909,
+      9.6084,
+      6.6627,
+      9.9405,
+      9.7093,
+      6.5926,
+      6.6744,
+      6.5952,
+      6.5785,
+      9.6313,
+      6.6152,
+      6.6257,
+      9.6644,
+      9.8164,
+      6.7263,
+      6.6556,
+      6.6284,
+      6.6156,
+      6.5529,
+      6.5956,
+      6.5733,
+      6.5861,
+      6.6636,
+      6.5793,
+      6.5861,
+      9.6208,
+      9.6819,
+      9.6745,
+      9.6553,
+      6.6536
+    ],
+    "overdraw": [
+      22.5303,
+      28.6958,
+      25.5666,
+      22.4763,
+      22.4813,
+      22.5169,
+      28.5805,
+      22.5254,
+      25.6124,
+      22.5879,
+      25.5153,
+      25.4517,
+      22.4892,
+      22.4735,
+      22.6248,
+      22.4408,
+      25.5883,
+      22.5131,
+      25.3624,
+      25.7773,
+      31.589,
+      22.6054,
+      25.6538,
+      25.5613,
+      25.5374,
+      22.55,
+      22.5567,
+      25.4542,
+      22.5148,
+      28.3751
+    ],
+    "cache": [
+      19.42,
+      22.5721,
+      28.6882,
+      22.4884,
+      25.3849,
+      22.4593,
+      22.6931,
+      22.4715,
+      25.5421,
+      25.5307,
+      25.6916,
+      22.5392,
+      25.4645,
+      25.5147,
+      22.5501,
+      25.4938,
+      22.4442,
+      25.5102,
+      28.5379,
+      22.5212,
+      25.4829,
+      25.4473,
+      22.5395,
+      28.5298,
+      28.5643,
+      25.5399,
+      22.5529,
+      28.6845,
+      22.4811,
+      25.5122
+    ]
+  },
+  "fixture_zero_based": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      8,
+      14
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      14,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      13
+    ],
+    [
+      10,
+      3
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      11,
+      13
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      7,
+      13
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      10,
+      13
+    ],
+    [
+      13,
+      11
+    ],
+    [
+      10,
+      9
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      14
+    ],
+    [
+      3,
+      12
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      13
+    ],
+    [
+      13,
+      6
+    ],
+    [
+      12,
+      3
+    ],
+    [
+      13,
+      2
+    ],
+    [
+      0,
+      11
+    ],
+    [
+      6,
+      9
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      14,
+      3
+    ],
+    [
+      5,
+      11
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      13,
+      12
+    ],
+    [
+      4,
+      11
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      13,
+      4
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      14,
+      5
+    ],
+    [
+      5,
+      13
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      6,
+      14
+    ],
+    [
+      11,
+      3
+    ],
+    [
+      14,
+      0
+    ],
+    [
+      5,
+      14
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      0
+    ],
+    [
+      14,
+      10
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      0,
+      9
+    ],
+    [
+      0,
+      10
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      2,
+      11
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      11,
+      4
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      10,
+      8
+    ],
+    [
+      4,
+      14
+    ],
+    [
+      14,
+      8
+    ]
+  ],
+  "counts": {
+    "empty_centers": 6975,
+    "full_boards": 93,
+    "no_cyan_empty": 21,
+    "first_exact": 12,
+    "dense_complete": 9,
+    "exact_dense_boards": 26,
+    "sched_stages": 77,
+    "panel_reported_keys": 144,
+    "field_pairs_verified": 13,
+    "dense_exact": 18,
+    "profile_complete": 3,
+    "elf_ip_verified": 1238,
+    "external_ip": 202,
+    "trace_samples": 1440,
+    "profile_exact": 9,
+    "no_internal_digest": 2,
+    "pngs": 221
+  },
+  "lanes": {
+    "dense/0/original": {
+      "sha256": "51b0d6e9eb59c909bb91a349eb4304978ed55e0f3880d11c8860c0237fff2dc8",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        3248,
+        5135
+      ],
+      "dense_empty_hover": [
+        3248,
+        3248
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 127
+    },
+    "dense/0/overdraw": {
+      "sha256": "66881427691516288c03b6e7b6cb954394d6d8ef548dcdb5dbe70dbb05555541",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        2500,
+        5407
+      ],
+      "dense_empty_hover": [
+        2500,
+        2500
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 171
+    },
+    "dense/0/cache": {
+      "sha256": "c56915a22505a5fdde7a2992decc90282d227c7ecdbe362c8e1cf249dd97b5be",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        2500,
+        5407
+      ],
+      "dense_empty_hover": [
+        2500,
+        2500
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 171
+    },
+    "dense/1/overdraw": {
+      "sha256": "756cd5c5a6fe7eee229445bc197d64680201391a68dc846e1d11c4124b8e6f9a",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        2500,
+        5407
+      ],
+      "dense_empty_hover": [
+        2500,
+        2500
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 171
+    },
+    "dense/1/cache": {
+      "sha256": "a37686b9cb10e124706666eb50406e17008b299767936e3202edac56af4ec0bb",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        2500,
+        5407
+      ],
+      "dense_empty_hover": [
+        2500,
+        2500
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 171
+    },
+    "dense/1/original": {
+      "sha256": "09f6f701f36fb33f57cc2860d2dd2796e2fe38cee40e1e3694a1c09557a49212",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        3248,
+        5135
+      ],
+      "dense_empty_hover": [
+        3248,
+        3248
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 127
+    },
+    "dense/2/cache": {
+      "sha256": "c8985a78711c7225ffb2b2974693520c81b36caf62ea3bf3d90418d457b2f154",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        2500,
+        5407
+      ],
+      "dense_empty_hover": [
+        2500,
+        2500
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 171
+    },
+    "dense/2/original": {
+      "sha256": "58c235e336ebcdf1d11c542efef1596a09ab3ab11bfbfcd45e4b0f7a865b1cd2",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        3248,
+        5135
+      ],
+      "dense_empty_hover": [
+        3248,
+        3248
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 127
+    },
+    "dense/2/overdraw": {
+      "sha256": "0dc22e8fe678c3dda576fdb4735d24778b85b5efd4f0388b6673864eb427da99",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        2500,
+        5407
+      ],
+      "dense_empty_hover": [
+        2500,
+        2500
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "first_key_pixels": 171
+    },
+    "profile/0/original": {
+      "sha256": "e1ef175022c2c2afbbe8eacced8c46ad81e4e36b36833c1156194224b17839a2",
+      "status": "OBSERVATION_COMPLETE",
+      "first_key_pixels": 127
+    },
+    "profile/0/overdraw": {
+      "sha256": "99d59446ff250442fe13968c5afc6a3f71ea2cb9c1491eb69490771b1f185b03",
+      "status": "OBSERVATION_COMPLETE",
+      "first_key_pixels": 171
+    },
+    "profile/0/cache": {
+      "sha256": "0d4bca5e8c39c5a8ceff0cdf7662cb1a442481595ff7f93f977a1f6f93f0c805",
+      "status": "OBSERVATION_COMPLETE",
+      "first_key_pixels": 171
+    },
+    "profile/1/overdraw": {
+      "sha256": "df91fa814e9f448b97d64bab3638d91cd6f08c567c2b0dc6d7049ccbcdfe8fdc",
+      "status": "INCOMPLETE",
+      "error": "RuntimeError('coordinate edit did not visibly change field')",
+      "completed_stages": [
+        "empty_hover",
+        "populate_64",
+        "dense_empty_hover",
+        "occupied_hover",
+        "dense_moves"
+      ],
+      "first_key_pixels": 171,
+      "profile_note": "No retrievable samples for this incomplete lane"
+    }
+  },
+  "original_restoration_histogram": [
+    {
+      "stage": "empty_hover",
+      "pixels": 112,
+      "pairs": 4
+    },
+    {
+      "stage": "dense_empty_hover",
+      "pixels": 112,
+      "pairs": 4
+    },
+    {
+      "stage": "occupied_hover",
+      "pixels": 0,
+      "pairs": 4
+    }
+  ],
+  "profile_ip_by_stage": {
+    "original": {
+      "empty_hover": {
+        "mask_u8": 1,
+        "unresolved": 1,
+        "wait_impl": 46
+      },
+      "populate_64": {
+        "other": 49,
+        "wait_impl": 131,
+        "unresolved": 41,
+        "mask_u8": 19,
+        "fill_path_impl": 16
+      },
+      "dense_empty_hover": {
+        "other": 1,
+        "wait_impl": 47
+      },
+      "occupied_hover": {
+        "wait_impl": 48
+      },
+      "dense_moves": {
+        "other": 12,
+        "wait_impl": 15,
+        "fill_path_impl": 1,
+        "unresolved": 3,
+        "mask_u8": 1
+      },
+      "panel_edit": {
+        "wait_impl": 47,
+        "unresolved": 1
+      }
+    },
+    "overdraw": {
+      "empty_hover": {
+        "unresolved": 2,
+        "other": 2,
+        "mask_u8": 1,
+        "wait_impl": 42,
+        "fill_path_impl": 1
+      },
+      "populate_64": {
+        "other": 67,
+        "wait_impl": 4,
+        "mask_u8": 118,
+        "fill_path_impl": 12,
+        "unresolved": 55
+      },
+      "dense_empty_hover": {
+        "mask_u8": 22,
+        "other": 9,
+        "unresolved": 13,
+        "fill_path_impl": 4
+      },
+      "occupied_hover": {
+        "wait_impl": 48
+      },
+      "dense_moves": {
+        "mask_u8": 20,
+        "other": 8,
+        "unresolved": 4
+      },
+      "panel_edit": {
+        "mask_u8": 19,
+        "other": 19,
+        "unresolved": 4,
+        "fill_path_impl": 6
+      }
+    },
+    "cache": {
+      "empty_hover": {
+        "unresolved": 4,
+        "other": 2,
+        "wait_impl": 42
+      },
+      "populate_64": {
+        "unresolved": 68,
+        "wait_impl": 4,
+        "mask_u8": 50,
+        "other": 106,
+        "fill_path_impl": 28
+      },
+      "dense_empty_hover": {
+        "fill_path_impl": 1,
+        "other": 2,
+        "mask_u8": 2,
+        "wait_impl": 42,
+        "unresolved": 1
+      },
+      "occupied_hover": {
+        "wait_impl": 48
+      },
+      "dense_moves": {
+        "other": 19,
+        "fill_path_impl": 6,
+        "unresolved": 5,
+        "mask_u8": 2
+      },
+      "panel_edit": {
+        "wait_impl": 48
+      }
+    }
+  },
+  "dense_raw_ms": {
+    "original": {
+      "empty_hover": [
+        6.5778,
+        3.328,
+        3.2885,
+        3.2807,
+        3.2899,
+        3.2771,
+        3.2758,
+        3.2932,
+        3.2728,
+        3.2741,
+        3.2786,
+        3.2761,
+        6.5176,
+        3.2801,
+        3.2732,
+        3.2554,
+        3.2588,
+        3.2584,
+        3.2519,
+        3.2547,
+        3.2479,
+        3.2655,
+        3.2482,
+        3.2495,
+        6.5677,
+        3.3163,
+        3.2848,
+        3.2817,
+        3.2757,
+        3.2704,
+        3.2735,
+        3.2744,
+        3.2733,
+        3.276,
+        3.2717,
+        3.2719
+      ],
+      "populate_64": [
+        6.7169,
+        6.5696,
+        6.582,
+        6.9124,
+        9.937,
+        6.6503,
+        10.9024,
+        6.7607,
+        6.6368,
+        6.6014,
+        6.6434,
+        6.6387,
+        9.7658,
+        6.7919,
+        10.0115,
+        6.7367,
+        10.3249,
+        9.9783,
+        6.7649,
+        6.9153,
+        6.8795,
+        6.7444,
+        7.5464,
+        6.9667,
+        6.7895,
+        7.1057,
+        6.7147,
+        6.7402,
+        6.7386,
+        6.7262,
+        6.7532,
+        7.0111,
+        6.9103,
+        7.1539,
+        7.1165,
+        6.8501,
+        10.2591,
+        6.94,
+        7.0359,
+        6.7369,
+        6.7381,
+        6.7363,
+        6.9309,
+        9.9803,
+        6.7399,
+        7.0321,
+        10.0288,
+        7.1553,
+        6.7826,
+        6.7529,
+        6.7314,
+        9.98,
+        6.7827,
+        6.9736,
+        10.2844,
+        10.3818,
+        7.3367,
+        10.0362,
+        10.1029,
+        6.8102,
+        9.9597,
+        6.7317,
+        9.8977,
+        6.6854,
+        6.8308,
+        6.7927,
+        6.7899,
+        6.9541,
+        10.2175,
+        6.875,
+        9.9937,
+        6.7794,
+        6.831,
+        6.7539,
+        6.7669,
+        6.8206,
+        9.9804,
+        6.7648,
+        10.0819,
+        6.8105,
+        10.104,
+        10.0355,
+        6.7232,
+        7.1699,
+        6.9092,
+        6.7699,
+        7.1508,
+        7.262,
+        7.2376,
+        7.052,
+        6.9666,
+        7.0714,
+        7.1569,
+        7.1697,
+        7.0926,
+        7.1335,
+        7.1669,
+        7.1736,
+        7.2183,
+        7.0433,
+        10.324,
+        6.846,
+        6.6163,
+        6.6393,
+        6.898,
+        6.5643,
+        6.9066,
+        9.9126,
+        7.2264,
+        7.3421,
+        10.0759,
+        7.0089,
+        7.1847,
+        7.1694,
+        7.0041,
+        10.0521,
+        6.6352,
+        7.021,
+        10.1244,
+        9.9294,
+        6.9644,
+        9.8642,
+        9.9157,
+        10.0485,
+        9.982,
+        10.0285,
+        10.0108,
+        9.8253,
+        10.5564,
+        11.2355,
+        6.7857,
+        7.0009,
+        10.1527,
+        7.0102,
+        10.1458,
+        7.0288,
+        7.0176,
+        7.0034,
+        6.9439,
+        6.8616,
+        10.0668,
+        6.9272,
+        10.0522,
+        7.3325,
+        10.5917,
+        10.1634,
+        7.0317,
+        6.7582,
+        7.1009,
+        6.7374,
+        7.0633,
+        6.7495,
+        7.0509,
+        7.0914,
+        7.0767,
+        7.049,
+        6.7577,
+        6.7583,
+        6.798,
+        6.7515,
+        6.8116,
+        6.8569,
+        7.019,
+        6.7803,
+        10.003,
+        6.7633,
+        6.7553,
+        7.0274,
+        7.1443,
+        6.8489,
+        7.1278,
+        10.3779,
+        6.9748,
+        6.7806,
+        10.0513,
+        6.7815,
+        6.7498,
+        6.7644,
+        6.7477,
+        10.0487,
+        6.8868,
+        6.8433,
+        10.0866,
+        10.1409,
+        7.0651,
+        10.237,
+        10.197,
+        6.9189,
+        6.7909,
+        6.6693,
+        6.8449,
+        9.8585
+      ],
+      "dense_empty_hover": [
+        6.5397,
+        3.2911,
+        3.2667,
+        3.2729,
+        3.2636,
+        3.2615,
+        3.2761,
+        3.3364,
+        3.3492,
+        3.3041,
+        3.2916,
+        3.2843,
+        6.5779,
+        3.3369,
+        3.2991,
+        3.2881,
+        3.3105,
+        3.2892,
+        3.3322,
+        3.2974,
+        3.2841,
+        3.2926,
+        3.2853,
+        3.2784,
+        6.566,
+        3.3307,
+        3.3081,
+        3.3148,
+        3.3189,
+        3.3164,
+        3.3094,
+        3.2961,
+        3.332,
+        3.3249,
+        3.313,
+        3.32
+      ],
+      "dense_moves": [
+        7.2595,
+        10.1457,
+        7.0436,
+        6.8748,
+        9.9973,
+        10.0018,
+        6.8976,
+        9.9129,
+        10.4524,
+        10.4317,
+        10.3947,
+        10.4426,
+        10.4174,
+        10.5035,
+        10.4349,
+        10.4624,
+        10.0548,
+        9.8103,
+        6.6384,
+        6.6472,
+        9.7715,
+        9.8254,
+        9.7789,
+        9.7194
+      ]
+    },
+    "overdraw": {
+      "empty_hover": [
+        9.6797,
+        3.3364,
+        3.2993,
+        3.2884,
+        3.2866,
+        3.279,
+        3.2775,
+        3.2798,
+        3.272,
+        3.2717,
+        3.2721,
+        3.2694,
+        9.7773,
+        3.3649,
+        3.3421,
+        3.4705,
+        3.3332,
+        3.3221,
+        3.2932,
+        3.297,
+        3.3188,
+        3.3022,
+        3.3003,
+        3.2986,
+        9.7041,
+        3.322,
+        3.2848,
+        3.2685,
+        3.2721,
+        3.2613,
+        3.2591,
+        3.27,
+        3.2637,
+        3.2577,
+        3.2585,
+        3.2761
+      ],
+      "populate_64": [
+        6.7493,
+        13.1331,
+        16.213,
+        19.4429,
+        19.181,
+        22.2743,
+        22.7374,
+        25.6619,
+        28.7488,
+        29.2395,
+        29.1443,
+        28.5545,
+        35.4207,
+        35.0641,
+        32.1412,
+        31.8379,
+        34.8672,
+        35.3523,
+        35.2597,
+        38.0233,
+        41.8138,
+        50.5453,
+        41.1794,
+        41.1392,
+        50.6066,
+        53.8078,
+        59.8821,
+        66.3369,
+        70.4032,
+        74.0746,
+        77.0985,
+        70.8981,
+        76.9105,
+        70.6036,
+        72.7909,
+        75.709,
+        78.9811,
+        79.0701,
+        82.3351,
+        85.3443,
+        89.5427,
+        92.8283,
+        96.1582,
+        96.0171,
+        102.4711,
+        108.9332,
+        111.3682,
+        117.8062,
+        123.183,
+        116.3203,
+        116.8677,
+        124.5759,
+        130.7019,
+        132.4218,
+        139.3694,
+        138.8406,
+        147.7885,
+        151.5118,
+        148.112,
+        155.4683,
+        160.8375,
+        164.9,
+        167.4647,
+        170.3691,
+        6.8605,
+        13.2387,
+        16.3725,
+        19.5002,
+        19.6579,
+        22.9136,
+        22.9453,
+        25.8221,
+        28.9492,
+        29.0019,
+        28.8573,
+        28.8355,
+        35.4375,
+        35.1605,
+        32.1255,
+        32.1046,
+        35.1358,
+        38.1953,
+        38.1746,
+        38.0468,
+        41.4498,
+        50.8816,
+        41.6115,
+        38.5829,
+        50.97,
+        54.1803,
+        63.3611,
+        69.7405,
+        73.0006,
+        72.8695,
+        75.9897,
+        69.759,
+        75.9032,
+        72.8617,
+        73.0631,
+        75.9418,
+        79.0812,
+        79.1044,
+        85.4316,
+        85.1862,
+        85.2623,
+        88.3455,
+        94.5838,
+        91.9204,
+        101.3028,
+        107.259,
+        110.487,
+        117.0867,
+        161.0173,
+        123.7249,
+        123.7336,
+        127.6172,
+        135.3079,
+        134.2921,
+        139.1645,
+        138.9659,
+        147.0394,
+        163.5314,
+        148.6288,
+        161.7676,
+        166.5837,
+        166.666,
+        175.3478,
+        173.5323,
+        6.7265,
+        13.0514,
+        16.1867,
+        19.3814,
+        19.3493,
+        22.4467,
+        25.4392,
+        25.5392,
+        29.03,
+        28.5971,
+        28.524,
+        28.9657,
+        35.1533,
+        35.1867,
+        31.7555,
+        32.5271,
+        35.3456,
+        35.0977,
+        38.4217,
+        38.1394,
+        41.4577,
+        53.7176,
+        44.4932,
+        44.2822,
+        53.6777,
+        56.8404,
+        63.2117,
+        67.2095,
+        70.5056,
+        69.7449,
+        76.0905,
+        73.7589,
+        79.0691,
+        70.667,
+        72.571,
+        75.9237,
+        78.8496,
+        76.9673,
+        95.0035,
+        91.4701,
+        84.9255,
+        89.3487,
+        93.0554,
+        96.2259,
+        102.5261,
+        112.1297,
+        106.9841,
+        115.2189,
+        133.4296,
+        119.9782,
+        117.5777,
+        124.8424,
+        155.0747,
+        135.938,
+        138.4581,
+        138.777,
+        145.9996,
+        152.7309,
+        145.8093,
+        154.8845,
+        161.6749,
+        162.2013,
+        169.4831,
+        172.1683
+      ],
+      "dense_empty_hover": [
+        103.1129,
+        84.4204,
+        84.4196,
+        84.3348,
+        84.2944,
+        84.2668,
+        84.1748,
+        84.1804,
+        84.1857,
+        84.203,
+        84.5544,
+        84.343,
+        103.7364,
+        85.2995,
+        87.3336,
+        87.4033,
+        87.4217,
+        87.3455,
+        84.5628,
+        84.1891,
+        84.2148,
+        87.448,
+        84.6995,
+        87.4771,
+        101.2876,
+        85.076,
+        85.0647,
+        85.0716,
+        84.9951,
+        85.0411,
+        88.2989,
+        88.2577,
+        88.2145,
+        85.1078,
+        85.0511,
+        85.1355
+      ],
+      "dense_moves": [
+        168.9842,
+        176.3013,
+        166.666,
+        167.3323,
+        168.2086,
+        173.6754,
+        179.4311,
+        185.9075,
+        166.8699,
+        171.9421,
+        168.7425,
+        167.7366,
+        172.9659,
+        176.3675,
+        183.0328,
+        192.4858,
+        166.6152,
+        166.6676,
+        166.8523,
+        166.4135,
+        166.3472,
+        170.9776,
+        177.2391,
+        179.315
+      ]
+    },
+    "cache": {
+      "empty_hover": [
+        9.7071,
+        3.3303,
+        3.3181,
+        3.2952,
+        3.2859,
+        3.3006,
+        3.2839,
+        3.2774,
+        3.2966,
+        3.2839,
+        3.2812,
+        3.2853,
+        9.6379,
+        3.2889,
+        3.2466,
+        3.2454,
+        3.3178,
+        3.2478,
+        3.2409,
+        3.251,
+        3.2409,
+        3.2434,
+        3.2466,
+        3.2496,
+        9.671,
+        3.2838,
+        3.2446,
+        3.257,
+        3.249,
+        3.2473,
+        3.2542,
+        3.2432,
+        3.2427,
+        3.2385,
+        3.2524,
+        3.2382
+      ],
+      "populate_64": [
+        9.1846,
+        13.1178,
+        16.3569,
+        16.5995,
+        19.859,
+        16.5512,
+        19.8901,
+        16.7374,
+        16.4138,
+        16.4319,
+        16.3928,
+        16.4757,
+        19.5489,
+        16.5941,
+        19.7936,
+        16.5145,
+        19.4547,
+        19.2503,
+        16.1398,
+        16.9098,
+        16.053,
+        16.0651,
+        16.1234,
+        16.1585,
+        16.044,
+        16.1126,
+        16.0504,
+        15.9979,
+        16.0248,
+        16.373,
+        16.3788,
+        16.3362,
+        16.4594,
+        16.3306,
+        16.3898,
+        16.4099,
+        19.2417,
+        16.2099,
+        16.3551,
+        16.5706,
+        16.4934,
+        16.0711,
+        16.2098,
+        19.4789,
+        16.2301,
+        16.237,
+        19.3336,
+        19.441,
+        19.5092,
+        19.3963,
+        20.011,
+        19.7822,
+        19.8851,
+        19.9475,
+        19.9281,
+        19.6254,
+        19.5962,
+        19.5893,
+        19.6693,
+        19.5838,
+        19.7885,
+        19.3242,
+        19.1537,
+        19.127,
+        7.0871,
+        13.1506,
+        17.0258,
+        36.6886,
+        19.5572,
+        16.1977,
+        19.4896,
+        16.1023,
+        16.2256,
+        16.095,
+        16.2514,
+        16.3437,
+        19.491,
+        16.6174,
+        19.4432,
+        16.1115,
+        19.3881,
+        19.3837,
+        16.1306,
+        16.241,
+        16.3472,
+        16.3486,
+        16.2776,
+        16.2105,
+        16.1882,
+        16.3058,
+        19.441,
+        16.4905,
+        16.7737,
+        20.0055,
+        16.4162,
+        19.5732,
+        19.425,
+        19.3929,
+        19.4283,
+        19.3899,
+        19.3558,
+        16.6131,
+        19.4867,
+        16.5082,
+        16.4834,
+        19.4079,
+        16.5,
+        19.694,
+        19.5089,
+        19.1536,
+        19.2967,
+        19.1848,
+        19.3626,
+        19.4631,
+        19.4341,
+        22.8413,
+        19.6557,
+        19.1911,
+        22.5908,
+        19.3665,
+        19.4797,
+        19.4688,
+        19.6352,
+        19.5677,
+        19.5327,
+        19.3118,
+        19.1415,
+        19.4525,
+        6.6442,
+        13.1515,
+        16.2432,
+        16.2783,
+        19.2305,
+        16.2348,
+        19.6297,
+        16.358,
+        34.1061,
+        16.1847,
+        16.2837,
+        16.1704,
+        19.47,
+        16.2894,
+        19.4894,
+        16.4935,
+        19.1939,
+        19.2068,
+        16.1878,
+        16.3328,
+        16.2509,
+        16.3938,
+        16.3757,
+        16.4629,
+        16.1671,
+        16.4597,
+        16.4381,
+        16.3998,
+        16.1057,
+        16.1619,
+        16.1125,
+        16.1925,
+        19.6944,
+        16.4269,
+        16.2179,
+        16.3713,
+        19.6267,
+        16.207,
+        16.2423,
+        19.6407,
+        19.5276,
+        19.5533,
+        19.5957,
+        19.7647,
+        19.6882,
+        19.3524,
+        19.3809,
+        16.2888,
+        19.1916,
+        19.4993,
+        19.5769,
+        19.2326,
+        19.331,
+        19.1918,
+        19.3021,
+        19.1623,
+        19.3051,
+        19.4861,
+        19.6811,
+        19.5196,
+        19.4403,
+        19.4898,
+        19.4031,
+        19.3559
+      ],
+      "dense_empty_hover": [
+        12.7721,
+        3.3104,
+        3.2721,
+        3.2653,
+        3.2838,
+        3.2594,
+        3.2644,
+        3.2769,
+        3.2624,
+        3.2608,
+        3.254,
+        3.2665,
+        12.7964,
+        3.3094,
+        3.2745,
+        3.2794,
+        3.2624,
+        3.2644,
+        3.2929,
+        3.2617,
+        3.2658,
+        3.2691,
+        3.2764,
+        3.2735,
+        12.8586,
+        3.2794,
+        3.2532,
+        3.2366,
+        3.2923,
+        3.3164,
+        3.2493,
+        3.2389,
+        3.2485,
+        3.2372,
+        3.2385,
+        3.2414
+      ],
+      "dense_moves": [
+        19.9846,
+        19.807,
+        19.5524,
+        19.2782,
+        19.1318,
+        19.4169,
+        19.6077,
+        22.6961,
+        19.4215,
+        19.8104,
+        19.1763,
+        19.2416,
+        22.8244,
+        19.1669,
+        19.1658,
+        22.5086,
+        19.6116,
+        19.4502,
+        19.6583,
+        19.5065,
+        22.5426,
+        19.513,
+        19.3196,
+        22.4254
+      ]
+    }
+  },
+  "dense_ms": {
+    "original": {
+      "empty_hover": {
+        "n": 36,
+        "p50": 3.2744,
+        "p95": 6.5677,
+        "maximum": 6.5778
+      },
+      "populate_64": {
+        "n": 192,
+        "p50": 7.0089,
+        "p95": 10.2591,
+        "maximum": 11.2355
+      },
+      "dense_empty_hover": {
+        "n": 36,
+        "p50": 3.3041,
+        "p95": 6.566,
+        "maximum": 6.5779
+      },
+      "dense_moves": {
+        "n": 24,
+        "p50": 9.9129,
+        "p95": 10.4624,
+        "maximum": 10.5035
+      }
+    },
+    "overdraw": {
+      "empty_hover": {
+        "n": 36,
+        "p50": 3.2866,
+        "p95": 9.7041,
+        "maximum": 9.7773
+      },
+      "populate_64": {
+        "n": 192,
+        "p50": 73.0006,
+        "p95": 163.5314,
+        "maximum": 175.3478
+      },
+      "dense_empty_hover": {
+        "n": 36,
+        "p50": 85.0511,
+        "p95": 103.1129,
+        "maximum": 103.7364
+      },
+      "dense_moves": {
+        "n": 24,
+        "p50": 168.9842,
+        "p95": 185.9075,
+        "maximum": 192.4858
+      }
+    },
+    "cache": {
+      "empty_hover": {
+        "n": 36,
+        "p50": 3.2542,
+        "p95": 9.671,
+        "maximum": 9.7071
+      },
+      "populate_64": {
+        "n": 192,
+        "p50": 19.127,
+        "p95": 19.8851,
+        "maximum": 36.6886
+      },
+      "dense_empty_hover": {
+        "n": 36,
+        "p50": 3.2658,
+        "p95": 12.7964,
+        "maximum": 12.8586
+      },
+      "dense_moves": {
+        "n": 24,
+        "p50": 19.513,
+        "p95": 22.6961,
+        "maximum": 22.8244
+      }
+    }
+  },
+  "untraced_sched_totals": {
+    "original": {
+      "empty_hover": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 60268069,
+        "timeslices": 81,
+        "voluntary_ctxt_switches": 81,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 36,
+        "wall_window_ns": 1439485357
+      },
+      "populate_64": {
+        "runqueue_wait_ns": 486991,
+        "runtime_ns": 2113915035,
+        "timeslices": 985,
+        "voluntary_ctxt_switches": 960,
+        "nonvoluntary_ctxt_switches": 25,
+        "events": 192,
+        "wall_window_ns": 18026710207
+      },
+      "dense_empty_hover": {
+        "runqueue_wait_ns": 3331,
+        "runtime_ns": 60707175,
+        "timeslices": 82,
+        "voluntary_ctxt_switches": 81,
+        "nonvoluntary_ctxt_switches": 1,
+        "events": 36,
+        "wall_window_ns": 1474282937
+      },
+      "occupied_hover": {
+        "runqueue_wait_ns": 40241,
+        "runtime_ns": 2406600,
+        "timeslices": 42,
+        "voluntary_ctxt_switches": 42,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 36,
+        "wall_window_ns": 3194068324
+      },
+      "dense_moves": {
+        "runqueue_wait_ns": 7977,
+        "runtime_ns": 275747832,
+        "timeslices": 122,
+        "voluntary_ctxt_switches": 120,
+        "nonvoluntary_ctxt_switches": 2,
+        "events": 24,
+        "wall_window_ns": 2343051867
+      },
+      "panel_edit": {
+        "runqueue_wait_ns": 99989,
+        "runtime_ns": 42775978,
+        "timeslices": 114,
+        "voluntary_ctxt_switches": 113,
+        "nonvoluntary_ctxt_switches": 1,
+        "events": 36,
+        "wall_window_ns": 5444313824
+      }
+    },
+    "overdraw": {
+      "empty_hover": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 111291074,
+        "timeslices": 81,
+        "voluntary_ctxt_switches": 81,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 36,
+        "wall_window_ns": 1437366282
+      },
+      "populate_64": {
+        "runqueue_wait_ns": 2045291,
+        "runtime_ns": 20810791751,
+        "timeslices": 841,
+        "voluntary_ctxt_switches": 702,
+        "nonvoluntary_ctxt_switches": 139,
+        "events": 192,
+        "wall_window_ns": 31575190582
+      },
+      "dense_empty_hover": {
+        "runqueue_wait_ns": 172620,
+        "runtime_ns": 3382936315,
+        "timeslices": 100,
+        "voluntary_ctxt_switches": 81,
+        "nonvoluntary_ctxt_switches": 19,
+        "events": 36,
+        "wall_window_ns": 4464152022
+      },
+      "occupied_hover": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 2319380,
+        "timeslices": 42,
+        "voluntary_ctxt_switches": 42,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 36,
+        "wall_window_ns": 3185529179
+      },
+      "dense_moves": {
+        "runqueue_wait_ns": 365337,
+        "runtime_ns": 4946730466,
+        "timeslices": 103,
+        "voluntary_ctxt_switches": 72,
+        "nonvoluntary_ctxt_switches": 31,
+        "events": 24,
+        "wall_window_ns": 6264361268
+      },
+      "panel_edit": {
+        "runqueue_wait_ns": 266010,
+        "runtime_ns": 3841562362,
+        "timeslices": 118,
+        "voluntary_ctxt_switches": 89,
+        "nonvoluntary_ctxt_switches": 29,
+        "events": 36,
+        "wall_window_ns": 5438872854
+      }
+    },
+    "cache": {
+      "empty_hover": {
+        "runqueue_wait_ns": 14162,
+        "runtime_ns": 112285315,
+        "timeslices": 82,
+        "voluntary_ctxt_switches": 81,
+        "nonvoluntary_ctxt_switches": 1,
+        "events": 36,
+        "wall_window_ns": 1434540966
+      },
+      "populate_64": {
+        "runqueue_wait_ns": 1030688,
+        "runtime_ns": 5474606519,
+        "timeslices": 1007,
+        "voluntary_ctxt_switches": 960,
+        "nonvoluntary_ctxt_switches": 47,
+        "events": 192,
+        "wall_window_ns": 19989631777
+      },
+      "dense_empty_hover": {
+        "runqueue_wait_ns": 75233,
+        "runtime_ns": 133051354,
+        "timeslices": 83,
+        "voluntary_ctxt_switches": 81,
+        "nonvoluntary_ctxt_switches": 2,
+        "events": 36,
+        "wall_window_ns": 1481152788
+      },
+      "occupied_hover": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 2284538,
+        "timeslices": 42,
+        "voluntary_ctxt_switches": 42,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 36,
+        "wall_window_ns": 3192131226
+      },
+      "dense_moves": {
+        "runqueue_wait_ns": 28272,
+        "runtime_ns": 733753735,
+        "timeslices": 123,
+        "voluntary_ctxt_switches": 120,
+        "nonvoluntary_ctxt_switches": 3,
+        "events": 24,
+        "wall_window_ns": 2600447046
+      },
+      "panel_edit": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 59971021,
+        "timeslices": 108,
+        "voluntary_ctxt_switches": 108,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 36,
+        "wall_window_ns": 5442707612
+      }
+    }
+  },
+  "cache_faster_pairs": {
+    "first_vs_original": 0,
+    "first_vs_overdraw": 15,
+    "empty_hover_vs_overdraw": 27,
+    "populate_64_vs_overdraw": 183,
+    "dense_empty_hover_vs_overdraw": 36,
+    "dense_moves_vs_overdraw": 24
+  },
+  "cpu_ms_per_event": {
+    "original": {
+      "empty_hover": 1.67411,
+      "populate_64": 11.00997,
+      "dense_empty_hover": 1.68631,
+      "occupied_hover": 0.06685,
+      "dense_moves": 11.48949,
+      "panel_edit": 1.18822
+    },
+    "overdraw": {
+      "empty_hover": 3.09142,
+      "populate_64": 108.38954,
+      "dense_empty_hover": 93.97045,
+      "occupied_hover": 0.06443,
+      "dense_moves": 206.11377,
+      "panel_edit": 106.71007
+    },
+    "cache": {
+      "empty_hover": 3.11904,
+      "populate_64": 28.51358,
+      "dense_empty_hover": 3.69587,
+      "occupied_hover": 0.06346,
+      "dense_moves": 30.57307,
+      "panel_edit": 1.66586
+    }
+  },
+  "queue_ms_per_event": {
+    "original": {
+      "empty_hover": 0.0,
+      "populate_64": 0.002536,
+      "dense_empty_hover": 9.3e-05,
+      "occupied_hover": 0.001118,
+      "dense_moves": 0.000332,
+      "panel_edit": 0.002777
+    },
+    "overdraw": {
+      "empty_hover": 0.0,
+      "populate_64": 0.010653,
+      "dense_empty_hover": 0.004795,
+      "occupied_hover": 0.0,
+      "dense_moves": 0.015222,
+      "panel_edit": 0.007389
+    },
+    "cache": {
+      "empty_hover": 0.000393,
+      "populate_64": 0.005368,
+      "dense_empty_hover": 0.00209,
+      "occupied_hover": 0.0,
+      "dense_moves": 0.001178,
+      "panel_edit": 0.0
+    }
+  },
+  "profile_ip_totals": {
+    "original": {
+      "mask_u8": 21,
+      "fill_path_impl": 17,
+      "wait_impl": 334,
+      "unresolved": 46,
+      "other": 62,
+      "highp_mask_u8_subset_of_other": 0
+    },
+    "overdraw": {
+      "mask_u8": 180,
+      "fill_path_impl": 23,
+      "wait_impl": 94,
+      "unresolved": 78,
+      "other": 105,
+      "highp_mask_u8_subset_of_other": 0
+    },
+    "cache": {
+      "mask_u8": 54,
+      "fill_path_impl": 35,
+      "wait_impl": 184,
+      "unresolved": 78,
+      "other": 129,
+      "highp_mask_u8_subset_of_other": 2
+    }
+  },
+  "density_bands": {
+    "original": [
+      {
+        "moves": [
+          1,
+          8
+        ],
+        "n": 24,
+        "p50": 6.9124,
+        "p95": 10.9024,
+        "block_p50": [
+          6.7169,
+          6.8308,
+          7.0288
+        ]
+      },
+      {
+        "moves": [
+          9,
+          16
+        ],
+        "n": 24,
+        "p50": 6.831,
+        "p95": 10.0668,
+        "block_p50": [
+          6.6434,
+          6.8105,
+          7.0034
+        ]
+      },
+      {
+        "moves": [
+          17,
+          24
+        ],
+        "n": 24,
+        "p50": 7.0317,
+        "p95": 10.3249,
+        "block_p50": [
+          6.9153,
+          7.1508,
+          7.0317
+        ]
+      },
+      {
+        "moves": [
+          25,
+          32
+        ],
+        "n": 24,
+        "p50": 7.0111,
+        "p95": 7.1697,
+        "block_p50": [
+          6.7402,
+          7.0926,
+          6.798
+        ]
+      },
+      {
+        "moves": [
+          33,
+          40
+        ],
+        "n": 24,
+        "p50": 6.94,
+        "p95": 10.2591,
+        "block_p50": [
+          6.94,
+          7.0433,
+          6.8116
+        ]
+      },
+      {
+        "moves": [
+          41,
+          48
+        ],
+        "n": 24,
+        "p50": 7.0089,
+        "p95": 10.0759,
+        "block_p50": [
+          6.9309,
+          7.0089,
+          6.9748
+        ]
+      },
+      {
+        "moves": [
+          49,
+          56
+        ],
+        "n": 24,
+        "p50": 7.0041,
+        "p95": 10.2844,
+        "block_p50": [
+          6.7827,
+          7.1694,
+          6.8433
+        ]
+      },
+      {
+        "moves": [
+          57,
+          64
+        ],
+        "n": 24,
+        "p50": 9.8585,
+        "p95": 10.197,
+        "block_p50": [
+          7.3367,
+          9.9157,
+          6.9189
+        ]
+      },
+      {
+        "moves": [
+          65,
+          72
+        ],
+        "n": 24,
+        "p50": 9.9129,
+        "p95": 10.4624,
+        "block_p50": [
+          7.2595,
+          10.4349,
+          9.7715
+        ]
+      }
+    ],
+    "overdraw": [
+      {
+        "moves": [
+          1,
+          8
+        ],
+        "n": 24,
+        "p50": 19.3814,
+        "p95": 25.6619,
+        "block_p50": [
+          19.181,
+          19.5002,
+          19.3493
+        ]
+      },
+      {
+        "moves": [
+          9,
+          16
+        ],
+        "n": 24,
+        "p50": 29.2395,
+        "p95": 35.4207,
+        "block_p50": [
+          29.2395,
+          29.0019,
+          29.03
+        ]
+      },
+      {
+        "moves": [
+          17,
+          24
+        ],
+        "n": 24,
+        "p50": 38.4217,
+        "p95": 50.8816,
+        "block_p50": [
+          38.0233,
+          38.1953,
+          38.4217
+        ]
+      },
+      {
+        "moves": [
+          25,
+          32
+        ],
+        "n": 24,
+        "p50": 69.7405,
+        "p95": 76.0905,
+        "block_p50": [
+          66.3369,
+          69.7405,
+          67.2095
+        ]
+      },
+      {
+        "moves": [
+          33,
+          40
+        ],
+        "n": 24,
+        "p50": 76.9673,
+        "p95": 91.4701,
+        "block_p50": [
+          76.9105,
+          75.9418,
+          76.9673
+        ]
+      },
+      {
+        "moves": [
+          41,
+          48
+        ],
+        "n": 24,
+        "p50": 96.2259,
+        "p95": 117.0867,
+        "block_p50": [
+          96.1582,
+          94.5838,
+          96.2259
+        ]
+      },
+      {
+        "moves": [
+          49,
+          56
+        ],
+        "n": 24,
+        "p50": 132.4218,
+        "p95": 155.0747,
+        "block_p50": [
+          124.5759,
+          134.2921,
+          133.4296
+        ]
+      },
+      {
+        "moves": [
+          57,
+          64
+        ],
+        "n": 24,
+        "p50": 161.6749,
+        "p95": 173.5323,
+        "block_p50": [
+          155.4683,
+          163.5314,
+          154.8845
+        ]
+      },
+      {
+        "moves": [
+          65,
+          72
+        ],
+        "n": 24,
+        "p50": 168.9842,
+        "p95": 185.9075,
+        "block_p50": [
+          168.9842,
+          171.9421,
+          166.6676
+        ]
+      }
+    ],
+    "cache": [
+      {
+        "moves": [
+          1,
+          8
+        ],
+        "n": 24,
+        "p50": 16.3569,
+        "p95": 19.8901,
+        "block_p50": [
+          16.5512,
+          16.1977,
+          16.2432
+        ]
+      },
+      {
+        "moves": [
+          9,
+          16
+        ],
+        "n": 24,
+        "p50": 16.4319,
+        "p95": 19.7936,
+        "block_p50": [
+          16.4757,
+          16.2514,
+          16.2894
+        ]
+      },
+      {
+        "moves": [
+          17,
+          24
+        ],
+        "n": 24,
+        "p50": 16.3328,
+        "p95": 19.3881,
+        "block_p50": [
+          16.1398,
+          16.2776,
+          16.3757
+        ]
+      },
+      {
+        "moves": [
+          25,
+          32
+        ],
+        "n": 24,
+        "p50": 16.3058,
+        "p95": 19.5732,
+        "block_p50": [
+          16.0504,
+          16.4905,
+          16.1671
+        ]
+      },
+      {
+        "moves": [
+          33,
+          40
+        ],
+        "n": 24,
+        "p50": 16.5082,
+        "p95": 19.6407,
+        "block_p50": [
+          16.3898,
+          19.3899,
+          16.3713
+        ]
+      },
+      {
+        "moves": [
+          41,
+          48
+        ],
+        "n": 24,
+        "p50": 19.3336,
+        "p95": 19.694,
+        "block_p50": [
+          16.237,
+          19.1848,
+          19.5276
+        ]
+      },
+      {
+        "moves": [
+          49,
+          56
+        ],
+        "n": 24,
+        "p50": 19.4631,
+        "p95": 22.5908,
+        "block_p50": [
+          19.7822,
+          19.4341,
+          19.2326
+        ]
+      },
+      {
+        "moves": [
+          57,
+          64
+        ],
+        "n": 24,
+        "p50": 19.4797,
+        "p95": 19.6811,
+        "block_p50": [
+          19.5838,
+          19.4688,
+          19.4403
+        ]
+      },
+      {
+        "moves": [
+          65,
+          72
+        ],
+        "n": 24,
+        "p50": 19.513,
+        "p95": 22.6961,
+        "block_p50": [
+          19.5524,
+          19.2416,
+          19.513
+        ]
+      }
+    ]
+  },
+  "note": "Stage CPU and runqueue sums divided by event count include stage setup, waits and adjacent activity. The schedstats sysctl was recorded separately. No per-operation timing is implied. Mask IP counts use the exact lowp::mask_u8 symbol. All latency percentiles are nearest rank in ms. Density bands are descriptive and fixed in move order.",
+  "neon_framebuffer_comparison": {
+    "labels": [
+      "cache_path_vs_overdraw",
+      "pixels",
+      "max_channel_delta"
+    ],
+    "pairs": [
+      [
+        "dense/0/cache/mode-empty.png",
+        0,
+        0
+      ],
+      [
+        "dense/0/cache/dense-64.png",
+        598,
+        2
+      ],
+      [
+        "dense/0/cache/dense-72.png",
+        646,
+        2
+      ],
+      [
+        "dense/0/cache/dense_empty_hover-before.png",
+        0,
+        0
+      ],
+      [
+        "dense/0/cache/dense_empty_hover-after.png",
+        0,
+        0
+      ],
+      [
+        "dense/1/cache/mode-empty.png",
+        0,
+        0
+      ],
+      [
+        "dense/1/cache/dense-64.png",
+        598,
+        2
+      ],
+      [
+        "dense/1/cache/dense-72.png",
+        646,
+        2
+      ],
+      [
+        "dense/1/cache/dense_empty_hover-before.png",
+        0,
+        0
+      ],
+      [
+        "dense/1/cache/dense_empty_hover-after.png",
+        0,
+        0
+      ],
+      [
+        "dense/2/cache/mode-empty.png",
+        0,
+        0
+      ],
+      [
+        "dense/2/cache/dense-64.png",
+        598,
+        2
+      ],
+      [
+        "dense/2/cache/dense-72.png",
+        646,
+        2
+      ],
+      [
+        "dense/2/cache/dense_empty_hover-before.png",
+        0,
+        0
+      ],
+      [
+        "dense/2/cache/dense_empty_hover-after.png",
+        0,
+        0
+      ],
+      [
+        "profile/0/cache/mode-empty.png",
+        0,
+        0
+      ],
+      [
+        "profile/0/cache/dense-64.png",
+        598,
+        2
+      ],
+      [
+        "profile/0/cache/dense-72.png",
+        646,
+        2
+      ],
+      [
+        "profile/0/cache/dense_empty_hover-before.png",
+        0,
+        0
+      ],
+      [
+        "profile/0/cache/dense_empty_hover-after.png",
+        0,
+        0
+      ]
+    ],
+    "dense_slices": {
+      "dense/0/cache/dense-64.png": {
+        "board_pixels": 0,
+        "rows_y_xmin_xmax_count": [
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      },
+      "dense/0/cache/dense-72.png": {
+        "board_pixels": 48,
+        "rows_y_xmin_xmax_count": [
+          [
+            958,
+            577,
+            624,
+            48
+          ],
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      },
+      "dense/1/cache/dense-64.png": {
+        "board_pixels": 0,
+        "rows_y_xmin_xmax_count": [
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      },
+      "dense/1/cache/dense-72.png": {
+        "board_pixels": 48,
+        "rows_y_xmin_xmax_count": [
+          [
+            958,
+            577,
+            624,
+            48
+          ],
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      },
+      "dense/2/cache/dense-64.png": {
+        "board_pixels": 0,
+        "rows_y_xmin_xmax_count": [
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      },
+      "dense/2/cache/dense-72.png": {
+        "board_pixels": 48,
+        "rows_y_xmin_xmax_count": [
+          [
+            958,
+            577,
+            624,
+            48
+          ],
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      },
+      "profile/0/cache/dense-64.png": {
+        "board_pixels": 0,
+        "rows_y_xmin_xmax_count": [
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      },
+      "profile/0/cache/dense-72.png": {
+        "board_pixels": 48,
+        "rows_y_xmin_xmax_count": [
+          [
+            958,
+            577,
+            624,
+            48
+          ],
+          [
+            980,
+            42,
+            331,
+            290
+          ],
+          [
+            995,
+            42,
+            331,
+            290
+          ],
+          [
+            1003,
+            42,
+            47,
+            6
+          ],
+          [
+            1004,
+            42,
+            49,
+            8
+          ],
+          [
+            1005,
+            48,
+            51,
+            4
+          ]
+        ]
+      }
+    }
+  },
+  "profile_note": "mask_u8 counts only lowp. highp_mask_u8_subset_of_other is separately counted within other. Samples are event-window IP observations, not CPU shares or durations.",
+  "measurement_limits": [
+    "First-move lanes have no invasive trace or per-event CPU counters.",
+    "Observed visible pixel differences do not give damage bounds.",
+    "Stage activity overlaps neighboring work, CPU per event is a descriptive normalization.",
+    "No coordinate edit latency inferred.",
+    "Profile counts are observations without sample-duration weighting."
+  ],
+  "acceptance_reference": {
+    "head": "86d826b936044ae9a616fb95e70b6d62a3a0c33d",
+    "p95_baseline_ms": 9.674,
+    "p95_candidate_ms": 28.645,
+    "absolute_limit_ms": 50,
+    "relative_limit_ms": 14.674,
+    "relative_gate": "FAIL",
+    "pool_diagnostic_samples": false
+  },
+  "additional_negative_checks_rejected_by_d42020a_verifier": {
+    "sched_delta_1ns": 77
+  }
+}
