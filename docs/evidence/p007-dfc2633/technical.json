@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "tested_head": "dfc26332c9934bc8fd761e3bb1a03fd6e092e85a",
+  "run_id": 49489477219,
+  "attempt": 1,
+  "jobs": [
+    {
+      "id": 152352299149,
+      "name": "validate (ubuntu-latest)",
+      "conclusion": "success",
+      "log_lines": 2086,
+      "tests_passed": 392,
+      "tests_failed": 0,
+      "provider_tests": [
+        "provider::tests::endpoint_is_root_only_for_both",
+        "provider::tests::invalid_input_does_not_require_server",
+        "provider::tests::mock_bad_responses_fail_closed",
+        "provider::tests::mock_both_dialects_list_and_choose",
+        "provider::tests::mock_deadline_covers_response_wait",
+        "provider::tests::mock_missing_model_and_malformed_list",
+        "provider::tests::rejects_bad_provider_moves",
+        "tests::provider_cancel_in_flight_discards_reply_without_fallback",
+        "tests::provider_change_resets_endpoint_and_rejects_stale_connection_test",
+        "tests::provider_forced_move_bypasses_invalid_endpoint",
+        "tests::provider_http_failure_falls_back_to_real_rust_engine"
+      ],
+      "benchmarks": [
+        "2026-12-15T07:40:43.7159718Z worst_wall_ms=1700, pvs_runs=8, proven_runs=12, budget_ms=1700",
+        "2026-12-15T07:41:02.3309536Z worst_wall_ms=1700, pvs_runs=8, proven_runs=12, budget_ms=1700"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run dtolnay/rust-toolchain@stable",
+          "conclusion": "success"
+        },
+        {
+          "name": "Linux build dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validate Windows operator harness syntax",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run cargo test --locked --all-targets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo build --locked --release",
+          "conclusion": "success"
+        },
+        {
+          "name": "Expert release benchmark (record measurements)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Paired self-play smoke (not strength acceptance)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Optional parallel lane benchmark (record only)",
+          "conclusion": "success"
+        },
+        {
+          "name": "P006 full-budget paired pilot (Linux candidate only)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Preserve P006 pilot evidence",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 152352299513,
+      "name": "validate (windows-latest)",
+      "conclusion": "success",
+      "log_lines": 1555,
+      "tests_passed": 392,
+      "tests_failed": 0,
+      "provider_tests": [
+        "provider::tests::endpoint_is_root_only_for_both",
+        "provider::tests::invalid_input_does_not_require_server",
+        "provider::tests::mock_bad_responses_fail_closed",
+        "provider::tests::mock_both_dialects_list_and_choose",
+        "provider::tests::mock_deadline_covers_response_wait",
+        "provider::tests::mock_missing_model_and_malformed_list",
+        "provider::tests::rejects_bad_provider_moves",
+        "tests::provider_cancel_in_flight_discards_reply_without_fallback",
+        "tests::provider_change_resets_endpoint_and_rejects_stale_connection_test",
+        "tests::provider_forced_move_bypasses_invalid_endpoint",
+        "tests::provider_http_failure_falls_back_to_real_rust_engine"
+      ],
+      "benchmarks": [
+        "2026-12-15T07:40:04.4262265Z worst_wall_ms=1700, pvs_runs=8, proven_runs=12, budget_ms=1700",
+        "2026-12-15T07:40:21.7724286Z worst_wall_ms=1700, pvs_runs=8, proven_runs=12, budget_ms=1700"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run dtolnay/rust-toolchain@stable",
+          "conclusion": "success"
+        },
+        {
+          "name": "Linux build dependencies",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Validate Windows operator harness syntax",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo test --locked --all-targets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run cargo build --locked --release",
+          "conclusion": "success"
+        },
+        {
+          "name": "Expert release benchmark (record measurements)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Paired self-play smoke (not strength acceptance)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Optional parallel lane benchmark (record only)",
+          "conclusion": "success"
+        },
+        {
+          "name": "P006 full-budget paired pilot (Linux candidate only)",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Preserve P006 pilot evidence",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "pins": {
+    "Cargo.lock": "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8",
+    "Cargo.toml": "cd0ef076810998195c2aade6ad77c8f2f268ae0f",
+    "src/board.rs": "0ae2d67fd24059df387801155d4df5136fa69e2d",
+    "src/engine.rs": "9232adb759e11f45cf7f14b9d8b30aeae04d7b05",
+    "src/lib.rs": "051029960ee12e7d4b8dea91839c94c53fc0443a",
+    "src/main.rs": "58c6a2469bfa2806103e18f86afdc2f98aaa56a0",
+    "src/provider.rs": "5878781be21f27108f4ed655d762eb9e54c851ae",
+    "src/ui_board.rs": "6dd74651b3788a5910a1de3952329305ca380eb0"
+  },
+  "workflow_artifacts": [],
+  "scope": "mock HTTP technical acceptance; not real server or GUI runtime",
+  "frozen": {
+    "worker_count": 1,
+    "budget_ms": 1700,
+    "max_depth": 12
+  },
+  "disposition": {
+    "technical": "PASS",
+    "real_provider": "NOT_RUN",
+    "desktop_uat": "NOT_RUN",
+    "p006_operator": "DEFERRED_BY_USER",
+    "promotion": "PROHIBITED"
+  }
+}

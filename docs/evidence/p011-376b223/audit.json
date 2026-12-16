@@ -1,0 +1,1174 @@
+{
+  "head": "376b223e330832aeb849ff66d5b64b8619bf94c6",
+  "attempt": 1,
+  "scope": "DIAGNOSTIC_ONLY",
+  "performance_acceptance": "NOT_RUN",
+  "physical_uat": "NOT_RUN",
+  "ci": {
+    "49704561558": {
+      "153109870319": {
+        "job": "attribution",
+        "status": "failure",
+        "lines": 425,
+        "decoded_log_sha256": "5f66973cb74643bcd5748e30177643d7f6a3f59ef4f4083ae953cbd56258ba44",
+        "failed_steps": [
+          "Balanced untraced and intrusive attribution (same runner)"
+        ],
+        "alerts": [
+          "##[error]Process completed with exit code 1.",
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced "
+        ]
+      }
+    },
+    "49704561725": {
+      "153109870533": {
+        "job": "validate (ubuntu-latest)",
+        "status": "success",
+        "lines": 2100,
+        "decoded_log_sha256": "24c2b812923be698b9a58127152ae36aeafe53d884517862a55a209921d3fcdd",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 400,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      },
+      "153109870906": {
+        "job": "validate (windows-latest)",
+        "status": "success",
+        "lines": 1569,
+        "decoded_log_sha256": "01202fe7c86ed95dc6f2c9b62702a1fc79670ad96ea47ecc36cf442562f76a94",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 400,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      }
+    }
+  },
+  "pins": {
+    "original": {
+      "run": "49496358146",
+      "head": "53dbe31517e7b5b7e60859946e7fe6a073b27f91",
+      "sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+      "elf64_x86_64_pie": true
+    },
+    "overdraw": {
+      "run": "49600104523",
+      "head": "50f920f701f82294e3370e7f5b1280b3ed642394",
+      "sha256": "85617123854442f06d86c6143ba4ea3add29b0d67aa32891a8974772215d74d2",
+      "elf64_x86_64_pie": true
+    },
+    "cache": {
+      "run": "49671696480",
+      "head": "86d826b936044ae9a616fb95e70b6d62a3a0c33d",
+      "sha256": "b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af",
+      "elf64_x86_64_pie": true
+    }
+  },
+  "archives": {
+    "16956528425": {
+      "sha256": "0a942592b7688b571b8f94fa55c4371712507672df694825e9259065547280b8",
+      "bytes": 4933017,
+      "unique_members": 177,
+      "crc": "OK"
+    },
+    "16858296275": {
+      "sha256": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568",
+      "bytes": 5004611,
+      "unique_members": 2,
+      "crc": "OK",
+      "manifest": 5,
+      "tar_sha256": "b14e30e9bdab873a0dba8cf97e1d85e9cc4d02f62fa2da84fa54e0378d1ca54d",
+      "frozen_blobs": 6
+    },
+    "16908862557": {
+      "sha256": "a438d1036a9af99d8fd997d77bff1ce2abe100fe86bca35efd810b6a45928128",
+      "bytes": 9298136,
+      "unique_members": 125,
+      "crc": "OK"
+    },
+    "16942741842": {
+      "sha256": "438c94fbb196eadbb48757f212213aa6d0dd0631c845a06c4266351c70825d91",
+      "bytes": 10701867,
+      "unique_members": 162,
+      "crc": "OK"
+    }
+  },
+  "status": "INCOMPLETE",
+  "error": "RuntimeError('dense_empty_hover strict board restoration failed')",
+  "schema": 2,
+  "unavailable": {
+    "cache_hits_misses": "UNAVAILABLE: no hit/miss counter in pinned executable",
+    "cache_invalidation_duration": "UNAVAILABLE: no timed cache counter in pinned executable",
+    "clip_mask_exact_duration": "UNAVAILABLE: IP observations are not duration",
+    "damage_region_actual": "UNAVAILABLE: no renderer damage counter in pinned executable",
+    "mark_raster_exact_duration": "UNAVAILABLE: IP observations are not duration"
+  },
+  "schedstats_sysctl": "0",
+  "tree": {
+    "Cargo.lock": "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8",
+    "Cargo.toml": "cd0ef076810998195c2aade6ad77c8f2f268ae0f",
+    "src": "94d6fe8287ace0c9925c7e84ebc6cda84dcb554d"
+  },
+  "lock_sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0",
+  "timing_schedule": [
+    [
+      "original",
+      "overdraw",
+      "cache"
+    ],
+    [
+      "original",
+      "cache",
+      "overdraw"
+    ],
+    [
+      "overdraw",
+      "original",
+      "cache"
+    ],
+    [
+      "overdraw",
+      "cache",
+      "original"
+    ],
+    [
+      "cache",
+      "original",
+      "overdraw"
+    ],
+    [
+      "cache",
+      "overdraw",
+      "original"
+    ]
+  ],
+  "dense_and_profile_plan": [
+    [
+      "original",
+      "overdraw",
+      "cache"
+    ],
+    [
+      "overdraw",
+      "cache",
+      "original"
+    ],
+    [
+      "cache",
+      "original",
+      "overdraw"
+    ]
+  ],
+  "first_move_ms": {
+    "original": {
+      "n": 30,
+      "p50": 13.2393,
+      "p95": 13.586,
+      "maximum": 16.3045
+    },
+    "overdraw": {
+      "n": 30,
+      "p50": 35.6603,
+      "p95": 36.4497,
+      "maximum": 42.7612
+    },
+    "cache": {
+      "n": 30,
+      "p50": 35.8661,
+      "p95": 39.2006,
+      "maximum": 42.4365
+    }
+  },
+  "positions_zero_based": [
+    [
+      7,
+      7
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      7,
+      5
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      9,
+      5
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      10,
+      4
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      11,
+      7
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      3,
+      11
+    ],
+    [
+      11,
+      3
+    ],
+    [
+      7,
+      8
+    ]
+  ],
+  "first_raw_ms": {
+    "original": [
+      13.586,
+      10.2913,
+      13.1969,
+      13.5047,
+      10.6493,
+      10.1561,
+      13.2393,
+      10.2464,
+      10.1674,
+      10.1533,
+      13.2588,
+      10.0333,
+      13.0103,
+      10.2735,
+      10.485,
+      10.1906,
+      13.5628,
+      13.0763,
+      13.3172,
+      10.6033,
+      16.3045,
+      13.3274,
+      13.296,
+      13.3256,
+      13.4151,
+      13.4428,
+      13.4327,
+      13.2832,
+      13.2814,
+      13.2663
+    ],
+    "overdraw": [
+      33.0671,
+      33.0648,
+      35.5483,
+      35.5446,
+      35.6603,
+      35.7447,
+      32.5716,
+      35.6263,
+      32.4918,
+      33.2641,
+      36.1637,
+      36.1863,
+      36.4497,
+      42.7612,
+      32.6134,
+      35.6903,
+      32.7939,
+      32.8604,
+      32.7471,
+      36.2139,
+      35.7134,
+      36.3831,
+      35.6941,
+      36.3334,
+      32.6735,
+      36.2013,
+      33.0506,
+      36.1111,
+      35.8346,
+      36.0887
+    ],
+    "cache": [
+      32.676,
+      32.8305,
+      35.7514,
+      36.0078,
+      35.5708,
+      39.1648,
+      32.5587,
+      32.5372,
+      32.4695,
+      32.5212,
+      35.988,
+      36.3339,
+      36.0598,
+      35.6495,
+      36.0819,
+      36.1615,
+      32.7958,
+      32.6079,
+      36.0012,
+      36.0007,
+      38.6556,
+      35.769,
+      39.2006,
+      36.0285,
+      36.1019,
+      35.7413,
+      35.805,
+      35.8661,
+      36.2569,
+      42.4365
+    ]
+  },
+  "fixture_zero_based": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      8,
+      14
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      14,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      13
+    ],
+    [
+      10,
+      3
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      11,
+      13
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      7,
+      13
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      10,
+      13
+    ],
+    [
+      13,
+      11
+    ],
+    [
+      10,
+      9
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      14
+    ],
+    [
+      3,
+      12
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      13
+    ],
+    [
+      13,
+      6
+    ],
+    [
+      12,
+      3
+    ],
+    [
+      13,
+      2
+    ],
+    [
+      0,
+      11
+    ],
+    [
+      6,
+      9
+    ],
+    [
+      14,
+      2
+    ],
+    [
+      14,
+      3
+    ],
+    [
+      5,
+      11
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      13,
+      12
+    ],
+    [
+      4,
+      11
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      13,
+      4
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      14,
+      5
+    ],
+    [
+      5,
+      13
+    ],
+    [
+      5,
+      8
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      6,
+      14
+    ],
+    [
+      11,
+      3
+    ],
+    [
+      14,
+      0
+    ],
+    [
+      5,
+      14
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      0
+    ],
+    [
+      14,
+      10
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      0,
+      9
+    ],
+    [
+      0,
+      10
+    ],
+    [
+      14,
+      4
+    ],
+    [
+      2,
+      11
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      11,
+      4
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      10,
+      8
+    ],
+    [
+      4,
+      14
+    ],
+    [
+      14,
+      8
+    ]
+  ],
+  "counts": {
+    "empty_centers": 4500,
+    "full_boards": 59,
+    "no_cyan_empty": 13,
+    "first_exact": 12,
+    "dense_complete": 1,
+    "exact_dense_boards": 3,
+    "sched_stages": 8,
+    "active_hover_replays": 4,
+    "panel_board_pairs": 1,
+    "field_pairs_verified": 12,
+    "dense_exact": 1,
+    "no_internal_digest": 3,
+    "failed_strict": 1,
+    "pngs": 124
+  },
+  "lanes": {
+    "dense/0/original": {
+      "sha256": "f0002ebf10af11bdc2c86c9538a20d2614ed4971c9aa49d634126da41e9ee2ee",
+      "status": "OBSERVATION_COMPLETE",
+      "empty_hover": [
+        3248,
+        5135
+      ],
+      "dense_empty_hover": [
+        3248,
+        3248
+      ],
+      "occupied_hover": [
+        0,
+        0
+      ],
+      "panel_reads": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "dense/0/overdraw": {
+      "sha256": "08fcd5ae92d859fd4390e90d7ba5f93d3a892178c2f1e7d3e3f0fb7e6775b770",
+      "status": "INCOMPLETE",
+      "error": "RuntimeError('dense_empty_hover strict board restoration failed')",
+      "completed_stages": [
+        "empty_hover",
+        "populate_64"
+      ],
+      "empty_hover": [
+        2500,
+        5407
+      ],
+      "failed_restoration": {
+        "changed_pixels": 2500,
+        "bbox": [
+          450,
+          394,
+          500,
+          444
+        ],
+        "peak": 206,
+        "active_equals_post": true,
+        "cyan": 214,
+        "overlay": 2266,
+        "png_sha256": {
+          "dense/0/overdraw/dense_empty_hover-before.png": "7504fcc035616a27bbbf48ce8138348320df526c553277227fb95d453f4a07ff",
+          "dense/0/overdraw/dense_empty_hover-active.png": "61ca8eeafb05d8ed51241e768b55d3930b29cf3512ae4dda86d547e057113413",
+          "dense/0/overdraw/dense_empty_hover-after.png": "61ca8eeafb05d8ed51241e768b55d3930b29cf3512ae4dda86d547e057113413"
+        }
+      }
+    }
+  },
+  "original_restoration_histogram": [
+    {
+      "stage": "empty_hover",
+      "pixels": 112,
+      "pairs": 1
+    },
+    {
+      "stage": "dense_empty_hover",
+      "pixels": 112,
+      "pairs": 1
+    },
+    {
+      "stage": "occupied_hover",
+      "pixels": 0,
+      "pairs": 1
+    }
+  ],
+  "profile_ip_by_stage": {
+    "original": {
+      "empty_hover": {},
+      "populate_64": {},
+      "dense_empty_hover": {},
+      "occupied_hover": {},
+      "dense_moves": {},
+      "panel_edit": {}
+    },
+    "overdraw": {
+      "empty_hover": {},
+      "populate_64": {},
+      "dense_empty_hover": {},
+      "occupied_hover": {},
+      "dense_moves": {},
+      "panel_edit": {}
+    },
+    "cache": {
+      "empty_hover": {},
+      "populate_64": {},
+      "dense_empty_hover": {},
+      "occupied_hover": {},
+      "dense_moves": {},
+      "panel_edit": {}
+    }
+  },
+  "dense_raw_ms": {
+    "original": {
+      "empty_hover": [
+        10.2056,
+        3.621,
+        3.3672,
+        3.3361,
+        3.3456,
+        3.5138,
+        3.4612,
+        3.3919,
+        3.3643,
+        3.335,
+        3.3263,
+        3.3337
+      ],
+      "populate_64": [
+        11.2099,
+        10.9778,
+        10.6028,
+        10.8573,
+        13.9004,
+        10.93,
+        14.7881,
+        10.9681,
+        10.7852,
+        10.9842,
+        10.8265,
+        10.7769,
+        14.1203,
+        11.0614,
+        13.9103,
+        10.9813,
+        13.9137,
+        13.7964,
+        11.035,
+        10.8805,
+        10.986,
+        11.3475,
+        11.3761,
+        11.0685,
+        11.0028,
+        13.8621,
+        13.7849,
+        13.5312,
+        11.2716,
+        10.9887,
+        11.1692,
+        11.1646,
+        11.4448,
+        11.2221,
+        13.7654,
+        13.7034,
+        14.6884,
+        12.3271,
+        11.6657,
+        11.5464,
+        11.9868,
+        11.5347,
+        11.6024,
+        15.1299,
+        11.7612,
+        12.0027,
+        15.2174,
+        11.8412,
+        11.7022,
+        11.99,
+        12.2645,
+        14.9032,
+        12.1409,
+        12.249,
+        14.9535,
+        14.9759,
+        12.1804,
+        15.4148,
+        12.1949,
+        12.3125,
+        12.601,
+        14.8115,
+        12.8161,
+        12.8187
+      ],
+      "dense_empty_hover": [
+        11.0047,
+        3.5292,
+        3.4886,
+        3.6137,
+        3.692,
+        3.4658,
+        3.4267,
+        3.4701,
+        3.4815,
+        3.4197,
+        3.4675,
+        3.5546
+      ],
+      "dense_moves": [
+        12.0037,
+        12.0899,
+        12.4618,
+        12.5626,
+        14.9498,
+        12.3423,
+        14.8528,
+        15.0919
+      ]
+    },
+    "overdraw": {
+      "empty_hover": [
+        17.4597,
+        3.8299,
+        3.6608,
+        3.4733,
+        3.4268,
+        3.4459,
+        3.5007,
+        3.5099,
+        3.4191,
+        3.3945,
+        3.4003,
+        3.7197
+      ],
+      "populate_64": [
+        11.5535,
+        21.7441,
+        27.3098,
+        30.4585,
+        30.7672,
+        33.7613,
+        40.0947,
+        43.8254,
+        50.047,
+        56.6959,
+        56.5778,
+        56.5836,
+        66.057,
+        66.5232,
+        63.2755,
+        65.8282,
+        69.9998,
+        76.3171,
+        76.5289,
+        76.3435,
+        82.5634,
+        99.4381,
+        86.857,
+        86.6288,
+        100.5763,
+        107.2444,
+        118.7637,
+        127.215,
+        134.3405,
+        134.1092,
+        138.1532,
+        128.7671,
+        138.9931,
+        130.8802,
+        131.5864,
+        138.0242,
+        145.5843,
+        145.0709,
+        151.7581,
+        156.3467,
+        156.2992,
+        160.2614,
+        167.1666,
+        171.8426,
+        177.0424,
+        189.1896,
+        189.3719,
+        201.7463,
+        211.5011,
+        205.2377,
+        205.8284,
+        211.5924,
+        222.1232,
+        228.4366,
+        239.7745,
+        241.528,
+        250.4755,
+        262.6868,
+        253.1332,
+        266.9658,
+        269.2207,
+        271.7808,
+        280.2473,
+        285.535
+      ]
+    },
+    "cache": {}
+  },
+  "dense_ms": {
+    "original": {
+      "empty_hover": {
+        "n": 12,
+        "p50": 3.3643,
+        "p95": 10.2056,
+        "maximum": 10.2056
+      },
+      "populate_64": {
+        "n": 64,
+        "p50": 11.8412,
+        "p95": 14.9759,
+        "maximum": 15.4148
+      },
+      "dense_empty_hover": {
+        "n": 12,
+        "p50": 3.4815,
+        "p95": 11.0047,
+        "maximum": 11.0047
+      },
+      "dense_moves": {
+        "n": 8,
+        "p50": 12.4618,
+        "p95": 15.0919,
+        "maximum": 15.0919
+      }
+    },
+    "overdraw": {
+      "empty_hover": {
+        "n": 12,
+        "p50": 3.4733,
+        "p95": 17.4597,
+        "maximum": 17.4597
+      },
+      "populate_64": {
+        "n": 64,
+        "p50": 134.1092,
+        "p95": 269.2207,
+        "maximum": 285.535
+      }
+    },
+    "cache": {}
+  },
+  "untraced_sched_totals": {
+    "original": {
+      "empty_hover": {
+        "runqueue_wait_ns": 8848,
+        "runtime_ns": 33823074,
+        "timeslices": 27,
+        "voluntary_ctxt_switches": 27,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 12,
+        "wall_window_ns": 552220836
+      },
+      "populate_64": {
+        "runqueue_wait_ns": 83714,
+        "runtime_ns": 1163074848,
+        "timeslices": 329,
+        "voluntary_ctxt_switches": 320,
+        "nonvoluntary_ctxt_switches": 9,
+        "events": 64,
+        "wall_window_ns": 6363742212
+      },
+      "dense_empty_hover": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 34943058,
+        "timeslices": 27,
+        "voluntary_ctxt_switches": 27,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 12,
+        "wall_window_ns": 577915807
+      },
+      "occupied_hover": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 1358450,
+        "timeslices": 14,
+        "voluntary_ctxt_switches": 14,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 12,
+        "wall_window_ns": 1146312597
+      },
+      "dense_moves": {
+        "runqueue_wait_ns": 7834,
+        "runtime_ns": 151097517,
+        "timeslices": 41,
+        "voluntary_ctxt_switches": 40,
+        "nonvoluntary_ctxt_switches": 1,
+        "events": 8,
+        "wall_window_ns": 828420410
+      },
+      "panel_edit": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 25230979,
+        "timeslices": 41,
+        "voluntary_ctxt_switches": 41,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 12,
+        "wall_window_ns": 1915861860
+      }
+    },
+    "overdraw": {
+      "empty_hover": {
+        "runqueue_wait_ns": 0,
+        "runtime_ns": 59226955,
+        "timeslices": 27,
+        "voluntary_ctxt_switches": 27,
+        "nonvoluntary_ctxt_switches": 0,
+        "events": 12,
+        "wall_window_ns": 556496608
+      },
+      "populate_64": {
+        "runqueue_wait_ns": 765289,
+        "runtime_ns": 10854525674,
+        "timeslices": 296,
+        "voluntary_ctxt_switches": 239,
+        "nonvoluntary_ctxt_switches": 57,
+        "events": 64,
+        "wall_window_ns": 14394967020
+      }
+    },
+    "cache": {}
+  },
+  "cache_faster_pairs": {
+    "first_vs_original": 0,
+    "first_vs_overdraw": 16
+  },
+  "interpretation": {
+    "early_exit": "untraced block 0, overdraw, after populate_64. No balanced dense comparison, no profiling traces.",
+    "archived_hover_stop": "The only post-leave image equals the active overlay. Whether the app would have restored later is unknown.",
+    "performance_reference": "86d826b original relative gate remains failed. No pooling."
+  },
+  "additional_negative_checks_rejected_by_d42020a_verifier": {
+    "sched_delta_1ns": 8,
+    "stale_before": 12,
+    "stale_after": 12,
+    "backwards": 12,
+    "active_as_restored": 1
+  }
+}

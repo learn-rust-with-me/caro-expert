@@ -1,0 +1,51 @@
+{
+  "cases": 1353,
+  "corpus": "403b06b904246d12cc046985e1b823a7b363964d",
+  "head": "f4d55aa10af01af6d8d5e4fb0175b6adc01ea398",
+  "latency_gate": "PASS",
+  "matchups": {
+    "p000": {
+      "cases": 665,
+      "historical_avoidable_bounded_losses": [],
+      "historical_missed_short_opportunities": [],
+      "max_ms": 1700.006,
+      "one_trial_avoidable_bounded_losses": [],
+      "over_2000_ms": 0,
+      "p50_ms": 1405.2575,
+      "repeated_replay_avoidable_bounded_losses": [],
+      "same_move_in_both_trials": 663
+    },
+    "p0063": {
+      "cases": 688,
+      "historical_avoidable_bounded_losses": [],
+      "historical_missed_short_opportunities": [],
+      "max_ms": 1700.012,
+      "one_trial_avoidable_bounded_losses": [],
+      "over_2000_ms": 0,
+      "p50_ms": 1290.597,
+      "repeated_replay_avoidable_bounded_losses": [],
+      "same_move_in_both_trials": 686
+    }
+  },
+  "promotion": "NOT_ACCEPTED",
+  "root_and_proof_counts": {
+    "long_unverified": 1528,
+    "proven": 14448,
+    "q_horizon_checked": 144,
+    "removed": 10568,
+    "root_candidates": 33230,
+    "root_probed": 33230,
+    "short_verified": 12920
+  },
+  "source": "ac6feb398c1d3580d5f0801d4ef320e15ba10caf",
+  "stage_us": {
+    "defense_us": 30180256,
+    "pvs_us": 2560423334,
+    "setup_us": 60886,
+    "vcf_us": 4786096,
+    "vct_us": 66294556,
+    "wall_us": 2661752291
+  },
+  "strength": "NOT_RETESTED",
+  "trials": 2706
+}

@@ -1,0 +1,45 @@
+name: P011 offline refinement cost replay
+on:
+  push:
+    branches: [candidate/p011-neon-arena-ui]
+    paths:
+      - 'tools/verify-p011-cost.py'
+      - '.github/workflows/p011-cost-replay.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    if: github.ref == 'refs/heads/candidate/p011-neon-arena-ui'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify checkout and offline test fixtures
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:src)" = "68934137c8befce6fb9794687d08c985ab40c21b"
+          test "$(sha256sum Cargo.lock | cut -d' ' -f1)" = "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
+          sudo apt-get update
+          sudo apt-get install -y python3-pil python3-numpy
+          /usr/bin/python3 tools/verify-p011-cost.py
+      - name: Reacquire the three immutable ZIP archives with read-only permissions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16965587314" > "$RUNNER_TEMP/artifact.json"
+          jq -e '.expired == false and .workflow_run.head_sha == "165289b5594a28a6aba90234aab6134bf67ede5d" and .workflow_run.id == 49721817153 and .digest == "sha256:887f4aca51ed324c2a50536000e6d834213f77e198bfa7e9a229d4ea9a2d3778"' "$RUNNER_TEMP/artifact.json"
+          for pair in panel:16959304657 refined:16962785064 cost:16965587314; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${pair#*:}/zip" > "$RUNNER_TEMP/${pair%:*}.zip"
+          done
+          sha256sum "$RUNNER_TEMP"/{panel,refined,cost}.zip
+      - name: Independently decode frames, compare pixels and reconstruct every observation
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 tools/verify-p011-cost.py --zip "$RUNNER_TEMP/cost.zip" \
+            --sha 887f4aca51ed324c2a50536000e6d834213f77e198bfa7e9a229d4ea9a2d3778 \
+            --head 165289b5594a28a6aba90234aab6134bf67ede5d --run 49721817153 --attempt 1 --originals "$RUNNER_TEMP" --emit

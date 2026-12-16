@@ -1,0 +1,5734 @@
+{
+  "counts": {
+    "hover": 64,
+    "first": 64,
+    "settled": 64,
+    "reply": 64,
+    "empty": 64,
+    "reset": 64,
+    "draws": 271,
+    "matched_x11": 160,
+    "png": 400
+  },
+  "interventions": [
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 3,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.93408,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5541,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 6,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.93408,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "wide_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5433,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 10,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.41406,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5465,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 13,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.41406,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ],
+      "wide_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "live_wide": [
+        1,
+        1143,
+        190,
+        1143,
+        190
+      ],
+      "previous_live": [
+        5375,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 17,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          268.12805,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5502,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 20,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          268.12805,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "wide_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5394,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 24,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.37805,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5464,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "draw": 27,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.37805,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "wide_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5356,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 4,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.59802,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5088,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 7,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.59802,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5009,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 11,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.25208,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5093,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 14,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.25208,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        4984,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 18,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          263.578,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5075,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 21,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          263.578,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        4984,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 25,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.948,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5081,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "draw": 28,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.948,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5002,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 4,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.96606,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5054,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 7,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.96606,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        4966,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 11,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          268.828,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5086,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 14,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          268.828,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        4978,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 18,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.974,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5159,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 21,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.974,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5049,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 25,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          270.25598,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5098,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "draw": 28,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          270.25598,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "wide_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5023,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 4,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.48608,
+          36.399994
+        ]
+      ],
+      "live_full": null,
+      "wide_full": null,
+      "live_wide": null,
+      "previous_live": [
+        5515,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 7,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          269.48608,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ],
+      "wide_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "live_wide": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "previous_live": [
+        5406,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 11,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.12,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "wide_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5457,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 14,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.12,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ],
+      "wide_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5364,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 18,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.54004,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "wide_full": null,
+      "live_wide": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "previous_live": [
+        5482,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 21,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          267.54004,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ],
+      "wide_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ],
+      "live_wide": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "previous_live": [
+        5374,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 25,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.77002,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "wide_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5457,
+        1000,
+        181,
+        1148,
+        277
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "draw": 28,
+      "status_bounds": [
+        [
+          876.0,
+          179.6,
+          266.77002,
+          36.399994
+        ]
+      ],
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ],
+      "wide_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ],
+      "live_wide": null,
+      "previous_live": [
+        5349,
+        1001,
+        181,
+        1148,
+        277
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "0-hover",
+      "draw": 1,
+      "live_full": [
+        525,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "0-first",
+      "draw": 2,
+      "live_full": [
+        601,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "0-settled",
+      "draw": 2,
+      "live_full": [
+        601,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "0-reply",
+      "draw": 3,
+      "live_full": null
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "0-empty",
+      "draw": 7,
+      "live_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "1-hover",
+      "draw": 8,
+      "live_full": [
+        623,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "1-first",
+      "draw": 9,
+      "live_full": [
+        627,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "1-settled",
+      "draw": 9,
+      "live_full": [
+        627,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "1-reply",
+      "draw": 10,
+      "live_full": null
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "1-empty",
+      "draw": 14,
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "2-hover",
+      "draw": 15,
+      "live_full": [
+        624,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "2-first",
+      "draw": 16,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "2-settled",
+      "draw": 16,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "2-reply",
+      "draw": 17,
+      "live_full": null
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "2-empty",
+      "draw": 21,
+      "live_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "3-hover",
+      "draw": 22,
+      "live_full": [
+        623,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "3-first",
+      "draw": 23,
+      "live_full": [
+        627,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "3-settled",
+      "draw": 23,
+      "live_full": [
+        627,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "3-reply",
+      "draw": 24,
+      "live_full": null
+    },
+    {
+      "lane": "0/refined-probe-Engine/",
+      "frame": "3-empty",
+      "draw": 28,
+      "live_full": [
+        431,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "0-hover",
+      "draw": 6,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "0-first",
+      "draw": 7,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "0-settled",
+      "draw": 7,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "0-reply",
+      "draw": 9,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "0-empty",
+      "draw": 13,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "1-hover",
+      "draw": 14,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "1-first",
+      "draw": 15,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "1-settled",
+      "draw": 15,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "1-reply",
+      "draw": 17,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "1-empty",
+      "draw": 21,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "2-hover",
+      "draw": 22,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "2-first",
+      "draw": 23,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "2-settled",
+      "draw": 23,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "2-reply",
+      "draw": 25,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "2-empty",
+      "draw": 29,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "3-hover",
+      "draw": 30,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "3-first",
+      "draw": 31,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "3-settled",
+      "draw": 31,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "3-reply",
+      "draw": 33,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/refined-probe-TwoPlayers/",
+      "frame": "3-empty",
+      "draw": 37,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "0-hover",
+      "draw": 2,
+      "live_full": [
+        172,
+        1001,
+        236,
+        1036,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "0-first",
+      "draw": 3,
+      "live_full": [
+        180,
+        1001,
+        236,
+        1036,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "0-settled",
+      "draw": 3,
+      "live_full": [
+        180,
+        1001,
+        236,
+        1036,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "0-reply",
+      "draw": 4,
+      "live_full": null
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "0-empty",
+      "draw": 8,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "1-hover",
+      "draw": 9,
+      "live_full": [
+        414,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "1-first",
+      "draw": 10,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "1-settled",
+      "draw": 10,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "1-reply",
+      "draw": 11,
+      "live_full": null
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "1-empty",
+      "draw": 15,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "2-hover",
+      "draw": 16,
+      "live_full": [
+        414,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "2-first",
+      "draw": 17,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "2-settled",
+      "draw": 17,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "2-reply",
+      "draw": 18,
+      "live_full": null
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "2-empty",
+      "draw": 22,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "3-hover",
+      "draw": 23,
+      "live_full": [
+        414,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "3-first",
+      "draw": 24,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "3-settled",
+      "draw": 24,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "3-reply",
+      "draw": 25,
+      "live_full": null
+    },
+    {
+      "lane": "0/compact-probe-Engine/",
+      "frame": "3-empty",
+      "draw": 29,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "0-hover",
+      "draw": 6,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "0-first",
+      "draw": 7,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "0-settled",
+      "draw": 7,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "0-reply",
+      "draw": 9,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "0-empty",
+      "draw": 13,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "1-hover",
+      "draw": 14,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "1-first",
+      "draw": 15,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "1-settled",
+      "draw": 15,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "1-reply",
+      "draw": 17,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "1-empty",
+      "draw": 21,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "2-hover",
+      "draw": 22,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "2-first",
+      "draw": 23,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "2-settled",
+      "draw": 23,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "2-reply",
+      "draw": 25,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "2-empty",
+      "draw": 29,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "3-hover",
+      "draw": 30,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "3-first",
+      "draw": 31,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "3-settled",
+      "draw": 31,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "3-reply",
+      "draw": 33,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "0/compact-probe-TwoPlayers/",
+      "frame": "3-empty",
+      "draw": 37,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "0-hover",
+      "draw": 6,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "0-first",
+      "draw": 7,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "0-settled",
+      "draw": 7,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "0-reply",
+      "draw": 9,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "0-empty",
+      "draw": 13,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "1-hover",
+      "draw": 14,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "1-first",
+      "draw": 15,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "1-settled",
+      "draw": 15,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "1-reply",
+      "draw": 17,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "1-empty",
+      "draw": 21,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "2-hover",
+      "draw": 22,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "2-first",
+      "draw": 23,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "2-settled",
+      "draw": 23,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "2-reply",
+      "draw": 25,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "2-empty",
+      "draw": 29,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "3-hover",
+      "draw": 30,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "3-first",
+      "draw": 31,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "3-settled",
+      "draw": 31,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "3-reply",
+      "draw": 33,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-TwoPlayers/",
+      "frame": "3-empty",
+      "draw": 37,
+      "live_full": [
+        401,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "0-hover",
+      "draw": 2,
+      "live_full": [
+        172,
+        1001,
+        236,
+        1036,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "0-first",
+      "draw": 3,
+      "live_full": [
+        180,
+        1001,
+        236,
+        1036,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "0-settled",
+      "draw": 3,
+      "live_full": [
+        180,
+        1001,
+        236,
+        1036,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "0-reply",
+      "draw": 4,
+      "live_full": null
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "0-empty",
+      "draw": 8,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "1-hover",
+      "draw": 9,
+      "live_full": [
+        414,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "1-first",
+      "draw": 10,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "1-settled",
+      "draw": 10,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "1-reply",
+      "draw": 11,
+      "live_full": null
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "1-empty",
+      "draw": 15,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "2-hover",
+      "draw": 16,
+      "live_full": [
+        414,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "2-first",
+      "draw": 17,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "2-settled",
+      "draw": 17,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "2-reply",
+      "draw": 18,
+      "live_full": null
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "2-empty",
+      "draw": 22,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "3-hover",
+      "draw": 23,
+      "live_full": [
+        414,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "3-first",
+      "draw": 24,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "3-settled",
+      "draw": 24,
+      "live_full": [
+        418,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "3-reply",
+      "draw": 25,
+      "live_full": null
+    },
+    {
+      "lane": "1/compact-probe-Engine/",
+      "frame": "3-empty",
+      "draw": 29,
+      "live_full": [
+        328,
+        1001,
+        254,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "0-hover",
+      "draw": 6,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "0-first",
+      "draw": 7,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "0-settled",
+      "draw": 7,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "0-reply",
+      "draw": 9,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "0-empty",
+      "draw": 13,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "1-hover",
+      "draw": 14,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "1-first",
+      "draw": 15,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "1-settled",
+      "draw": 15,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "1-reply",
+      "draw": 17,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "1-empty",
+      "draw": 21,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "2-hover",
+      "draw": 22,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "2-first",
+      "draw": 23,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "2-settled",
+      "draw": 23,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "2-reply",
+      "draw": 25,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "2-empty",
+      "draw": 29,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "3-hover",
+      "draw": 30,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "3-first",
+      "draw": 31,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "3-settled",
+      "draw": 31,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "3-reply",
+      "draw": 33,
+      "live_full": [
+        646,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-TwoPlayers/",
+      "frame": "3-empty",
+      "draw": 37,
+      "live_full": [
+        650,
+        1001,
+        236,
+        1148,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "0-hover",
+      "draw": 2,
+      "live_full": [
+        525,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "0-first",
+      "draw": 3,
+      "live_full": [
+        601,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "0-settled",
+      "draw": 3,
+      "live_full": [
+        601,
+        1001,
+        236,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "0-reply",
+      "draw": 4,
+      "live_full": null
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "0-empty",
+      "draw": 8,
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "1-hover",
+      "draw": 9,
+      "live_full": [
+        624,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "1-first",
+      "draw": 10,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "1-settled",
+      "draw": 10,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "1-reply",
+      "draw": 11,
+      "live_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "1-empty",
+      "draw": 15,
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "2-hover",
+      "draw": 16,
+      "live_full": [
+        624,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "2-first",
+      "draw": 17,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "2-settled",
+      "draw": 17,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "2-reply",
+      "draw": 18,
+      "live_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "2-empty",
+      "draw": 22,
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "3-hover",
+      "draw": 23,
+      "live_full": [
+        624,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "3-first",
+      "draw": 24,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "3-settled",
+      "draw": 24,
+      "live_full": [
+        628,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "3-reply",
+      "draw": 25,
+      "live_full": [
+        1,
+        1145,
+        190,
+        1145,
+        190
+      ]
+    },
+    {
+      "lane": "1/refined-probe-Engine/",
+      "frame": "3-empty",
+      "draw": 29,
+      "live_full": [
+        432,
+        1001,
+        190,
+        1147,
+        274
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "0-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 772,
+        "bounds": [
+          875,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 746,
+          "2": 23,
+          "3": 3
+        }
+      },
+      "probe": {
+        "pixels": 772,
+        "bounds": [
+          875,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 746,
+          "2": 23,
+          "3": 3
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "0-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "0-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "0-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "1-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "1-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "1-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "1-empty",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1143,
+          190,
+          1143,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 104,
+        "bounds": [
+          1098,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "2-hover",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1143,
+          190,
+          1143,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "2-first",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1143,
+          190,
+          1143,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "2-settled",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1143,
+          190,
+          1143,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "2-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "3-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "3-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "3-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "Engine",
+      "frame": "3-empty",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 104,
+        "bounds": [
+          1098,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 6,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "0-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "0-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "0-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "0-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 36,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "33": 1,
+          "36": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 36,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "33": 1,
+          "36": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "1-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "1-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "1-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "1-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 61,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "59": 1,
+          "61": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 61,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "59": 1,
+          "61": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "2-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "2-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "2-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "2-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 73,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "72": 1,
+          "73": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 73,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "72": 1,
+          "73": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "3-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "3-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "3-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      }
+    },
+    {
+      "block": 0,
+      "mode": "TwoPlayers",
+      "frame": "3-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 81,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "77": 1,
+          "81": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 81,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "77": 1,
+          "81": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "0-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 772,
+        "bounds": [
+          875,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 746,
+          "2": 23,
+          "3": 3
+        }
+      },
+      "probe": {
+        "pixels": 772,
+        "bounds": [
+          875,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 746,
+          "2": 23,
+          "3": 3
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "0-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "0-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 421,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          274
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 409,
+          "2": 11,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "0-empty",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 104,
+        "bounds": [
+          1098,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "1-hover",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "1-first",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "1-settled",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "1-empty",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 104,
+        "bounds": [
+          1098,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "2-hover",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "2-first",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "2-settled",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "2-empty",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": {
+        "pixels": 6,
+        "bounds": [
+          1057,
+          312,
+          1080,
+          312
+        ],
+        "max_channel_delta": 159,
+        "hist": {
+          "35": 1,
+          "61": 1,
+          "93": 1,
+          "123": 1,
+          "153": 1,
+          "159": 1
+        }
+      },
+      "control": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 110,
+        "bounds": [
+          1057,
+          190,
+          1147,
+          312
+        ],
+        "max_channel_delta": 159,
+        "hist": {
+          "1": 97,
+          "2": 6,
+          "3": 1,
+          "35": 1,
+          "61": 1,
+          "93": 1,
+          "123": 1,
+          "153": 1,
+          "159": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "3-hover",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "3-first",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "3-settled",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": null,
+      "control": {
+        "pixels": 209,
+        "bounds": [
+          1045,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 210,
+        "bounds": [
+          1045,
+          190,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 203,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "Engine",
+      "frame": "3-empty",
+      "refined": {
+        "pixels": 1,
+        "bounds": [
+          1145,
+          190,
+          1145,
+          190
+        ],
+        "max_channel_delta": 2,
+        "hist": {
+          "2": 1
+        }
+      },
+      "compact": {
+        "pixels": 6,
+        "bounds": [
+          1057,
+          312,
+          1080,
+          312
+        ],
+        "max_channel_delta": 159,
+        "hist": {
+          "35": 1,
+          "61": 1,
+          "93": 1,
+          "123": 1,
+          "153": 1,
+          "159": 1
+        }
+      },
+      "control": {
+        "pixels": 103,
+        "bounds": [
+          1098,
+          236,
+          1147,
+          245
+        ],
+        "max_channel_delta": 3,
+        "hist": {
+          "1": 97,
+          "2": 5,
+          "3": 1
+        }
+      },
+      "probe": {
+        "pixels": 110,
+        "bounds": [
+          1057,
+          190,
+          1147,
+          312
+        ],
+        "max_channel_delta": 159,
+        "hist": {
+          "1": 97,
+          "2": 6,
+          "3": 1,
+          "35": 1,
+          "61": 1,
+          "93": 1,
+          "123": 1,
+          "153": 1,
+          "159": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "0-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "0-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "0-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 18,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "13": 1,
+          "15": 1,
+          "17": 1,
+          "18": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "0-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 36,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "33": 1,
+          "36": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 36,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "33": 1,
+          "36": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "1-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "1-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "1-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 62,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "56": 1,
+          "62": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "1-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 61,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "59": 1,
+          "61": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 61,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "59": 1,
+          "61": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "2-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "2-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "2-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 83,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "78": 1,
+          "83": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "2-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 73,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "72": 1,
+          "73": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 73,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "72": 1,
+          "73": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "3-hover",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "3-first",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "3-settled",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 92,
+        "hist": {
+          "1": 245,
+          "2": 4,
+          "15": 1,
+          "20": 1,
+          "90": 1,
+          "92": 1
+        }
+      }
+    },
+    {
+      "block": 1,
+      "mode": "TwoPlayers",
+      "frame": "3-empty",
+      "refined": null,
+      "compact": null,
+      "control": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 81,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "77": 1,
+          "81": 1
+        }
+      },
+      "probe": {
+        "pixels": 253,
+        "bounds": [
+          1026,
+          236,
+          1147,
+          246
+        ],
+        "max_channel_delta": 81,
+        "hist": {
+          "1": 245,
+          "2": 5,
+          "3": 1,
+          "77": 1,
+          "81": 1
+        }
+      }
+    }
+  ],
+  "plan": {
+    "attempt": "1",
+    "binaries": {
+      "compact-control": "c0e9571177d2408cf8321f68c46628953615b8ddfc95deffd86e2feb255c71d5",
+      "compact-probe": "4c0175ee25abdfd935e7e6be17b55abd5615400d9dc5dc1fec51d5dd005ccf89",
+      "refined-control": "7bf2dbc97d6ac583b442cc86365a02023b1021ceb114324a9ce1886cbc911c8b",
+      "refined-probe": "4b3aa8283e8955a6b0670010c11d1d03db7295c65e9d3122ed9bab37e0cd5446"
+    },
+    "blocks": [
+      [
+        [
+          "refined",
+          "control",
+          "Engine"
+        ],
+        [
+          "refined",
+          "control",
+          "TwoPlayers"
+        ],
+        [
+          "refined",
+          "probe",
+          "Engine"
+        ],
+        [
+          "refined",
+          "probe",
+          "TwoPlayers"
+        ],
+        [
+          "compact",
+          "control",
+          "Engine"
+        ],
+        [
+          "compact",
+          "control",
+          "TwoPlayers"
+        ],
+        [
+          "compact",
+          "probe",
+          "Engine"
+        ],
+        [
+          "compact",
+          "probe",
+          "TwoPlayers"
+        ]
+      ],
+      [
+        [
+          "compact",
+          "probe",
+          "TwoPlayers"
+        ],
+        [
+          "compact",
+          "probe",
+          "Engine"
+        ],
+        [
+          "compact",
+          "control",
+          "TwoPlayers"
+        ],
+        [
+          "compact",
+          "control",
+          "Engine"
+        ],
+        [
+          "refined",
+          "probe",
+          "TwoPlayers"
+        ],
+        [
+          "refined",
+          "probe",
+          "Engine"
+        ],
+        [
+          "refined",
+          "control",
+          "TwoPlayers"
+        ],
+        [
+          "refined",
+          "control",
+          "Engine"
+        ]
+      ]
+    ],
+    "cells": [
+      [
+        7,
+        7
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "head": "5f83bf109426022740a876d61be1b35f628c527b",
+    "run": "49764011048"
+  },
+  "sha256": "97ff89b2b22a7731c38bda57116b3c5e93df7454719d49d47f482f6f8178992e",
+  "entries": 451
+}

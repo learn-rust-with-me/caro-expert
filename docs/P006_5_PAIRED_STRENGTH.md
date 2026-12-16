@@ -1,0 +1,24 @@
+# P006.5 — Diverse Opening & Paired Strength Tournament
+
+Status: **EXACT_HEAD_CI_PASS / EXECUTION_PASS / STRENGTH_NOT_ESTABLISHED**. The P006.4b source performance screen passed at ac6feb3; its documentation/evidence commit 1de23fc is a separate CI gate (run 49317157292 was still in progress when this protocol was prepared). This branch may run measurements while that docs-only CI completes, but neither phase's final acceptance is waived.
+
+## Frozen provenance
+- Branch candidate/p0065-strength, parent 1de23fc12001a4a79b4272bb20b0baa39d3452ee. Candidate engine at ac6feb398c1d3580d5f0801d4ef320e15ba10caf, blob 9232adb759e11f45cf7f14b9d8b30aeae04d7b05.
+- P006.3b source at 445512883ae1f802afc6706aaaf061b095d5f08f, byte-identical snapshot e8fe59a6cd95a7895a3755736978e58b6d3d0dfe.
+- P000 at 174c920a1eb9321ef1a03da05cef7256d3232223, original engine bc706227a82d3352ea4bb208cb156927fbb5f77a; existing P006.2 snapshot 14e9997f2b4b446eb57b77964a3ce697bbcce159 differs only in explanatory comment, crate-visible budget entry and omitted original tests. Shared Board blob 0ae2d67fd24059df387801155d4df5136fa69e2d is identical in all three revisions. Cargo.lock f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8. No production engine, dependencies, renderer, UI, rule, worker or deadline changes.
+- 40 synthetic openings (blob 9d3f2a63af70c4ccabede6d80182247cf36fd528), seed 6502026, 32-bit LCG (1664525, 1013904223), 4 strata x 10 (central compact, central wide, edge, two separated clusters). Each stratum uses lengths 4,5,6,7,8,9,4,5,6,7; 20 X-to-move and 20 O-to-move total. No terminal or immediate win at start. Canonicalize colored stone sets under D4; exclude all 20 historical P006.2 opening positions and every 4–9 ply prefix of all 40 recorded P006.2 games (153 distinct historical keys, including relevant loss prefixes). Generator independent of tournament outcomes, reproducible in verifier. Not a representative human opening book.
+- 80 games per opponent, 160 total. 8 shards per opponent, 5 opening pairs each; X/O candidate colors swapped, alternate order by pair ID; same runner within each pair. Warm immutable tables, clear both modern engine order caches before each game. P000 lacks persistent order cache. Run single-lane API only, no optional parallel lane; 1700 ms per move, 225-ply cap (not a draw), unchanged 12 strategic/24 tactical maxima where supported. Headless optimized rustc build; normal CI separately cargo test/build --locked.
+- Every turn records actual wall microseconds, engine ms, depth, nodes, qnodes, tactical nodes, proof claim, kind; P000 lacks the last four fields and emits "-" / NA, not fabricated zeros. Preserve raw moves, pair metadata, toolchain/CPU, exact source and run/attempt, SHA-256 file manifest. Final reviewer independently rehashes the GitHub ZIP downloads and replays all rows.
+
+## Gates preregistered before results
+1. Normal locked Windows/Linux CI and all dedicated regression jobs PASS, all pins and independent deterministic opening regeneration PASS, no missing or mixed-run artifacts. Existing P006.4 regression retained.
+2. All 160 games independently replayed; no illegal/post-terminal moves, false one-ply proof, incomplete/capped game or candidate missed immediate win/unique mandatory block. Report opponent tactical violations separately. Proofs longer than one ply are logged as unverified claims, not certificates. Earlier P006.4 proof gates unchanged.
+3. All timed turns for both engines in both matchups <=2000 ms; report p50/p95/p99/max, depth counts, nodes, proof claims, by color and stratum. No time-budget reduction or deadline relaxation.
+4. Descriptive strength screen: per opponent, average of 40 color-swapped pair scores (win=1, draw=.5, loss=0); 10,000 bootstrap resamples within each of the four fixed strata, percentile 95% interval, seed 6502026. Against P006.3b require point score >=50% and lower bound >=45% (predeclared 5-point non-inferiority screen, not formal inferential proof). Against P000 require lower bound >50%. Both must pass; otherwise strength NOT_ESTABLISHED, retain experimental candidate and review losses/bottlenecks, no cherry-picked reruns. This screen is an additional decision rule, not a claim of Elo, guaranteed strength or population-level significance.
+5. Summary uploaded before gate enforcement; distinguish failed strength screen from execution failure. Full exact-head attempts only, no mixing partial reruns. Artifact ZIP hash comparison and final human/desktop/Ollama UAT remain open. No merge/release or default parallel activation.
+
+Workflow: .github/workflows/p0065.yml. Raw artifacts p0065-games-{opponent}-{shard}-a{attempt}, p0065-summary-a{attempt}. No actual outcomes asserted until runs complete.
+
+## Final result
+
+See [P006.5b evidence](evidence/P006.5b-final-403b06b.md). All execution gates passed; P000 strength screen not established. No promotion or selective rerun. P006.6 controlled loss diagnostics next.

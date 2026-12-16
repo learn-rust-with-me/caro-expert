@@ -1,0 +1,118 @@
+name: P006.5 diverse paired strength tournament
+on:
+  push:
+    branches: [candidate/p0065-strength]
+    paths:
+      - 'src/**'
+      - 'examples/**'
+      - 'tools/verify-p0065.py'
+      - '.github/workflows/p0065.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/candidate/p0065-strength'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Frozen source, opening generator and verifier regressions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 tools/verify-p0065.py --self-test
+          rustc --edition=2024 --test -C opt-level=2 examples/p0065_tournament.rs -o /tmp/p0065-tests
+          /tmp/p0065-tests --test-threads=1
+          rustc --edition=2024 --test -C opt-level=2 examples/p0064_qsearch.rs -o /tmp/p0064-tests
+          /tmp/p0064-tests --test-threads=1
+  tournament:
+    needs: regression
+    if: github.ref == 'refs/heads/candidate/p0065-strength'
+    strategy:
+      fail-fast: false
+      matrix:
+        opponent: [p0063, p000]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify source pins and build headless single-worker tournament
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 tools/verify-p0065.py --check-suite
+          mkdir -p evidence-games
+          git rev-parse HEAD > evidence-games/head.txt
+          printf '%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence-games/run.txt
+          git hash-object src/engine.rs > evidence-games/engine_blob.txt
+          git hash-object examples/support/engine_p0063.rs > evidence-games/p0063_blob.txt
+          git hash-object examples/support/engine_v02.rs > evidence-games/p000_blob.txt
+          git hash-object src/board.rs > evidence-games/board_blob.txt
+          git hash-object Cargo.lock > evidence-games/lock_blob.txt
+          git hash-object examples/support/p0065_openings.csv > evidence-games/opening_blob.txt
+          lscpu > evidence-games/cpu.txt
+          rustc -Vv > evidence-games/toolchain.txt
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 examples/p0065_tournament.rs -o /tmp/p0065
+      - name: Ten full-budget games, five color-swapped pairs
+        shell: bash
+        env:
+          OPPONENT: "${{ matrix.opponent }}"
+          SHARD: "${{ matrix.shard }}"
+        run: |
+          set -euo pipefail
+          /tmp/p0065 "$OPPONENT" "$SHARD" | tee evidence-games/games.csv
+      - name: Record SHA-256 manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd evidence-games
+          sha256sum board_blob.txt cpu.txt engine_blob.txt games.csv head.txt lock_blob.txt opening_blob.txt p000_blob.txt p0063_blob.txt run.txt toolchain.txt > manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0065-games-${{ matrix.opponent }}-${{ matrix.shard }}-a${{ github.run_attempt }}
+          path: evidence-games/
+          if-no-files-found: error
+  summarize:
+    if: always() && github.ref == 'refs/heads/candidate/p0065-strength'
+    needs: [regression, tournament]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p0065-games-*-a${{ github.run_attempt }}
+          path: evidence-input
+      - name: Independent replay all 160 games, verify manifests and aggregate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/verify-p0065.py --root evidence-input --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output evidence-summary/summary.json
+          (cd evidence-summary && sha256sum summary.json > manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0065-summary-a${{ github.run_attempt }}
+          path: evidence-summary/
+          if-no-files-found: error
+      - name: Require all execution gates and report strength gate
+        shell: bash
+        env:
+          REGRESSION: "${{ needs.regression.result }}"
+          TOURNAMENT: "${{ needs.tournament.result }}"
+        run: |
+          set -euo pipefail
+          test "$REGRESSION" = success
+          test "$TOURNAMENT" = success
+          python3 -c 'import json; s=json.load(open("evidence-summary/summary.json")); assert s["execution_gate"]=="PASS", "execution/latency/tactical gate failed"; print("STRENGTH_SCREEN="+s["strength_gate"])'
+      - name: Enforce predeclared strength screen (not a code/CI regression)
+        run: python3 -c 'import json; s=json.load(open("evidence-summary/summary.json")); assert s["strength_gate"]=="PASS", "strength not established; retain candidate, do not rerun selectively or promote"'

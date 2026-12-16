@@ -1,0 +1,98 @@
+name: P011 first move attribution (diagnostic only)
+on:
+  push:
+    branches: [candidate/p011-neon-arena-ui]
+    paths:
+      - 'tools/p011-first-move.py'
+      - 'tools/p011-first-build.py'
+      - '.github/workflows/p011-first-move.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  first-move:
+    if: github.ref == 'refs/heads/candidate/p011-neon-arena-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install X11 and profiling dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy binutils libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 libwayland-client0 libx11-6 libx11-xcb1
+      - name: Host and frozen tree preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p011-first
+          git rev-parse HEAD > p011-first/head.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(sha256sum Cargo.lock | cut -d' ' -f1)" = "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
+          # Shallow checkout has no ancestor object; compare exact Git object pins instead.
+          test "$(git rev-parse HEAD:src)" = "94d6fe8287ace0c9925c7e84ebc6cda84dcb554d"
+          test "$(git rev-parse HEAD:Cargo.toml)" = "cd0ef076810998195c2aade6ad77c8f2f268ae0f"
+          test "$(git rev-parse HEAD:Cargo.lock)" = "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8"
+          git ls-tree HEAD src Cargo.toml Cargo.lock > p011-first/frozen-tree.txt
+          git diff --exit-code -- src Cargo.toml Cargo.lock
+          lscpu > p011-first/cpu.txt
+          uname -a > p011-first/kernel.txt
+          cat /etc/os-release > p011-first/os-release.txt
+          cat /proc/sys/kernel/yama/ptrace_scope > p011-first/ptrace-scope.txt || true
+          cat /proc/sys/kernel/sched_schedstats > p011-first/schedstats-enabled.txt || true
+          cat /proc/self/status > p011-first/runner-process-status.txt
+          /usr/bin/python3 tools/p011-runtime-attribution.py --self-test
+          /usr/bin/python3 tools/p011-first-move.py self-test
+      - name: Download exact pinned original and diagnostic references
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/p011-archives"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858296275/zip" > "$RUNNER_TEMP/p011-archives/original.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16908862557/zip" > "$RUNNER_TEMP/p011-archives/overdraw.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16942741842/zip" > "$RUNNER_TEMP/p011-archives/cache.zip"
+          sha256sum "$RUNNER_TEMP"/p011-archives/*.zip > p011-first/archive-sha256.txt
+
+      - name: Measure 180 untraced first moves on three pinned executables
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-first-move.py timing "$RUNNER_TEMP/p011-archives" p011-first
+      - name: Sample 180 separate first moves on the same host
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-first-move.py profile "$RUNNER_TEMP/p011-archives" p011-first
+      - name: Build locked native control and separately instrumented probe in scratch
+        run: |
+          set -euo pipefail
+          temp=$(mktemp -d)
+          echo "P11_BUILD=$temp" >> "$GITHUB_ENV"
+          mkdir "$temp/app"
+          git archive HEAD | tar -xf - -C "$temp/app"
+          rustc -Vv > p011-first/rustc.txt
+          cargo build --manifest-path "$temp/app/Cargo.toml" --release --locked --bin caro-iced
+          cp "$temp/app/target/release/caro-iced" "$temp/control"
+          crate=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -type d -name 'iced_tiny_skia-0.14.1' -print -quit)
+          test -n "$crate"
+          /usr/bin/python3 tools/p011-first-build.py "$temp/app" "$crate" "$temp" p011-first
+          cargo clean --manifest-path "$temp/app/Cargo.toml" --release -p iced_tiny_skia
+          RUSTC_WRAPPER="$temp/wrapper.py" cargo build --manifest-path "$temp/app/Cargo.toml" --offline --release --locked --bin caro-iced
+          cp "$temp/app/target/release/caro-iced" "$temp/probe"
+          cmp "$temp/app/Cargo.lock" Cargo.lock
+          cmp "$temp/app/Cargo.toml" Cargo.toml
+          git diff --exit-code -- src Cargo.toml Cargo.lock
+          (cd "$temp" && sha256sum control probe) > p011-first/build-sha256.txt
+          cp "$temp/control" "$temp/probe" p011-first/
+      - name: Isolate renderer counters on control and probe using 48 additional moves
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-first-move.py builds "$P11_BUILD" p011-first
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p011-first-a${{ github.run_attempt }}
+          path: p011-first/
+          if-no-files-found: error

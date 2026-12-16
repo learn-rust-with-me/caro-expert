@@ -1,0 +1,94 @@
+name: P011 pixel repair controls
+on:
+  push:
+    branches: [candidate/p011-neon-arena-ui]
+    paths:
+      - 'tools/p011-pixel-repair.py'
+      - '.github/workflows/p011-pixel-repair.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  pixels:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      REFINED: 93ee5de03e0a180f9cb7cc96d506bfb7c8111895
+      COMPACT: b3147a7bba8391bb058729b9ec55f84e54ac68b8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 20
+      - name: Pin application trees and locked dependencies
+        run: |
+          set -euo pipefail
+          mkdir pixel-trace
+          git rev-parse HEAD > pixel-trace/head.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$REFINED:src")" = 68934137c8befce6fb9794687d08c985ab40c21b
+          test "$(git rev-parse "$COMPACT:src")" = c23b2ef9a436860d4416b21e10607e356db382d1
+          test "$(git rev-parse HEAD:src/main.rs)" = 4345893e8d4725c5f67e24823ddc89e7fecb6113
+          git diff --exit-code 972771a2a90da97fed93d835e4fa65b0e27ff9a6 HEAD -- src ':!src/main.rs'
+          git diff --exit-code "$COMPACT" HEAD -- Cargo.toml Cargo.lock
+          git ls-tree HEAD src Cargo.toml Cargo.lock > pixel-trace/repair.tree
+          echo '0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0  Cargo.lock' | sha256sum -c
+          rustc -Vv > pixel-trace/rustc.txt
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+      - name: Verify archived control binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          root=$(mktemp -d)
+          echo "ROOT=$root" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16965454402/zip" > "$root/input.zip"
+          cd "$root"
+          echo 'f8ef2f254ffc3ebc956246ee355098762f75db3476a4dd6f4252612ab4dc088f  input.zip' | sha256sum -c
+          unzip -tq input.zip
+          unzip -q input.zip refined-control compact-control rustc.txt
+          cmp rustc.txt "$GITHUB_WORKSPACE/pixel-trace/rustc.txt"
+          echo '7bf2dbc97d6ac583b442cc86365a02023b1021ceb114324a9ce1886cbc911c8b  refined-control' | sha256sum -c
+          echo 'c0e9571177d2408cf8321f68c46628953615b8ddfc95deffd86e2feb255c71d5  compact-control' | sha256sum -c
+          chmod +x refined-control compact-control
+          cd "$GITHUB_WORKSPACE"
+          /usr/bin/python3 tools/test-p011-counter-pixels.py "$root/input.zip"
+      - name: Build the two intermediate controls, clean application and private probe
+        run: |
+          set -euo pipefail
+          cargo fetch --locked
+          crate=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -type d -name 'iced_tiny_skia-0.14.1' -print -quit)
+          test -n "$crate"
+          /usr/bin/python3 tools/p011-pixel-trace.py build "$crate" "$ROOT/private"
+          export CARGO_TARGET_DIR="$ROOT/target"
+          dest="$ROOT/source"
+          mkdir "$dest"
+          git archive HEAD | tar -xf - -C "$dest"
+          git diff -U1 "$COMPACT" "$REFINED" -- src/main.rs > pixel-trace/right.patch
+          for name in fixed wrapped previous right probe; do
+            cp src/main.rs "$dest/src/main.rs"
+            if [[ "$name" == previous ]]; then git show ba89cb8d598c17235096b2aad513b2eb6d0f3ba1:src/main.rs > "$dest/src/main.rs"; fi
+            if [[ "$name" == wrapped ]]; then git show 972771a2a90da97fed93d835e4fa65b0e27ff9a6:src/main.rs > "$dest/src/main.rs"; fi
+            if [[ "$name" == right ]]; then
+              (cd "$dest" && git apply "$GITHUB_WORKSPACE/pixel-trace/right.patch")
+            fi
+            if [[ "$name" == probe ]]; then
+              cargo clean --manifest-path "$dest/Cargo.toml" --release -p iced_tiny_skia
+              export RUSTC_WRAPPER="$ROOT/private/wrap.py"
+            fi
+            cp "$dest/src/main.rs" "pixel-trace/$name-main.rs"
+            cargo build --manifest-path "$dest/Cargo.toml" --locked --offline --release --bin caro-iced
+            cp "$CARGO_TARGET_DIR/release/caro-iced" "$ROOT/$name"
+            cp "$ROOT/$name" pixel-trace/
+            cargo clean --manifest-path "$dest/Cargo.toml" --release -p caro-iced
+          done
+      - name: Capture both blocks before evaluating exact pixel equality
+        run: |
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-pixel-repair.py "$ROOT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p011-pixel-repair-a${{ github.run_attempt }}
+          path: pixel-trace/
+          if-no-files-found: error

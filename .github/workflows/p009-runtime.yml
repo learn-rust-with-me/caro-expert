@@ -1,0 +1,38 @@
+name: P009 operator harness technical CI
+on:
+  push:
+    branches: [candidate/p009-runtime]
+    paths:
+      - 'tools/p009-operator.py'
+      - 'tools/test-p009.py'
+      - '.github/workflows/p009-runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-only:
+    if: github.ref == 'refs/heads/candidate/p009-runtime'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: 16857644345
+          - os: ubuntu-24.04
+            artifact: 16858296275
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download exact original accepted P008 artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${{ matrix.artifact }}/zip" > p008-original.zip
+      - name: Verify actual package and reject tampered or missing input (never launch)
+        run: python tools/test-p009.py p008-original.zip

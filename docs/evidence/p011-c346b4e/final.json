@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "head": "c346b4e0d4fff440111bd1dbfad2cad1e0ae043e",
+  "branch": "candidate/p011-neon-arena-ui",
+  "ci": {
+    "ordinary": {
+      "run": 49524261937,
+      "jobs": [
+        152471595615,
+        152471595885
+      ],
+      "tests_per_os": 395,
+      "disposition": "PASS"
+    },
+    "visual": {
+      "run": 49524261707,
+      "job": 152471595413,
+      "attempt": 1,
+      "disposition": "SUCCESS_OBSERVATION_COMPLETE"
+    },
+    "log_lines_reviewed": 5124
+  },
+  "artifact": {
+    "id": 16870563760,
+    "bytes": 6491556,
+    "sha256": "58c11db2855a27e55654170bb17a76d3aa6dfb1d33954647c0dc799b95e96efc",
+    "report_sha256": "c72214e4b582be0f7b08320a91262b51354d8493ea1238ea496cc676792b0fad",
+    "candidate_sha256": "61e340fb0281044b5d69dfd8b221e93352ceba717bf6c373897dff5722acdaf7",
+    "baseline_sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+    "members": 43,
+    "png_verified": 20
+  },
+  "rendering": {
+    "disposition": "TECHNICAL_PASS",
+    "empty_grid_checks": 72,
+    "hover_transitions": 12,
+    "captures": 20,
+    "empty_capture_centers_verified": 2700
+  },
+  "performance": {
+    "disposition": "FAIL",
+    "scope": "Xvfb X11 framebuffer proxy",
+    "baseline": {
+      "n": 30,
+      "p50_ms": 13.162,
+      "p95_ms": 13.605,
+      "p99_ms": 14.061,
+      "max_ms": 14.061
+    },
+    "candidate": {
+      "n": 30,
+      "p50_ms": 225.412,
+      "p95_ms": 232.867,
+      "p99_ms": 237.777,
+      "max_ms": 237.777
+    },
+    "p95_ratio": 17.11628077912532,
+    "relative_gate_ms": 18.605,
+    "absolute_gate_ms": 50,
+    "paired_slower": 30,
+    "median_paired_delta_ms": 212.35755
+  },
+  "local_diagnostic": {
+    "raw_sha256": "258a42c413ae729817e144ea7a19bdf96cae53b8bf731dd1af7359e94211a9b2",
+    "script_sha256": "1db86c401d8d5e6503b5df9f4014ff4a834777853d3653b731d2c8677832381c",
+    "baseline_hover_ms": [
+      26.587,
+      21.297
+    ],
+    "candidate_hover_ms": [
+      158.585,
+      174.248
+    ],
+    "baseline_click_ms": [
+      53.714,
+      25.169
+    ],
+    "candidate_click_ms": [
+      239.389,
+      285.839
+    ],
+    "ip_samples": 356,
+    "poll_wait_samples": 286,
+    "two_stop_gradient_samples": 39,
+    "scope": "separate diagnostic not pooled"
+  },
+  "physical_uat": "NOT_RUN",
+  "frame_intervals": "NOT_MEASURED",
+  "distribution": "BLOCKED"
+}

@@ -1,0 +1,2213 @@
+{
+  "head": "ceb616a42198749d0d3876c2f4e2f305818ec08c",
+  "attempt": 1,
+  "scope": "DIAGNOSTIC_ONLY",
+  "performance_acceptance": "NOT_RUN",
+  "physical_uat": "NOT_RUN",
+  "ci": {
+    "49710032762": {
+      "153128052577": {
+        "job": "first-move",
+        "status": "success",
+        "lines": 1037,
+        "decoded_log_sha256": "af3cbbd017d9960ec655ae803c0101c075abccc1de6af6cab133a401c4e0b51d",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read"
+        ]
+      }
+    },
+    "49710032565": {
+      "153128051935": {
+        "job": "validate (ubuntu-latest)",
+        "status": "success",
+        "lines": 2099,
+        "decoded_log_sha256": "1d668e46a47b853701d8bf814b33ffe86e431fc7884099d67aa923f27a8d9d84",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 400,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      },
+      "153128052317": {
+        "job": "validate (windows-latest)",
+        "status": "success",
+        "lines": 1569,
+        "decoded_log_sha256": "326a9e6703b52bbc6417014ba09989cacb83109a39113d5c00dadffee2f495ee",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 400,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      }
+    }
+  },
+  "pins": {
+    "original": {
+      "run": "49496358146",
+      "head": "53dbe31517e7b5b7e60859946e7fe6a073b27f91",
+      "sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+      "elf64_x86_64_pie": true
+    },
+    "overdraw": {
+      "run": "49600104523",
+      "head": "50f920f701f82294e3370e7f5b1280b3ed642394",
+      "sha256": "85617123854442f06d86c6143ba4ea3add29b0d67aa32891a8974772215d74d2",
+      "elf64_x86_64_pie": true
+    },
+    "cache": {
+      "run": "49671696480",
+      "head": "86d826b936044ae9a616fb95e70b6d62a3a0c33d",
+      "sha256": "b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af",
+      "elf64_x86_64_pie": true
+    }
+  },
+  "archives": {
+    "16959617810": {
+      "sha256": "bf086148642a3dcd09b99909044b2d9e3e5e8bc3c638f8d0a65941125d19a872",
+      "bytes": 54431581,
+      "unique_members": 1364,
+      "crc": "OK"
+    },
+    "16858296275": {
+      "sha256": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568",
+      "bytes": 5004611,
+      "unique_members": 2,
+      "crc": "OK",
+      "manifest": 5,
+      "tar_sha256": "b14e30e9bdab873a0dba8cf97e1d85e9cc4d02f62fa2da84fa54e0378d1ca54d",
+      "frozen_blobs": 6
+    },
+    "16908862557": {
+      "sha256": "a438d1036a9af99d8fd997d77bff1ce2abe100fe86bca35efd810b6a45928128",
+      "bytes": 9298136,
+      "unique_members": 125,
+      "crc": "OK"
+    },
+    "16942741842": {
+      "sha256": "438c94fbb196eadbb48757f212213aa6d0dd0631c845a06c4266351c70825d91",
+      "bytes": 10701867,
+      "unique_members": 162,
+      "crc": "OK"
+    }
+  },
+  "schedstats_sysctl": "0",
+  "tree": {
+    "Cargo.lock": "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8",
+    "Cargo.toml": "cd0ef076810998195c2aade6ad77c8f2f268ae0f",
+    "src": "94d6fe8287ace0c9925c7e84ebc6cda84dcb554d"
+  },
+  "lock_sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0",
+  "phases": {
+    "timing": {
+      "status": "OBSERVED",
+      "order": [
+        "0/original-Engine",
+        "0/original-TwoPlayers",
+        "0/cache-TwoPlayers",
+        "0/overdraw-Engine",
+        "0/cache-Engine",
+        "0/overdraw-TwoPlayers",
+        "1/original-TwoPlayers",
+        "1/overdraw-Engine",
+        "1/original-Engine",
+        "1/overdraw-TwoPlayers",
+        "1/cache-TwoPlayers",
+        "1/cache-Engine",
+        "2/overdraw-Engine",
+        "2/overdraw-TwoPlayers",
+        "2/original-TwoPlayers",
+        "2/cache-Engine",
+        "2/original-Engine",
+        "2/cache-TwoPlayers",
+        "3/overdraw-TwoPlayers",
+        "3/cache-Engine",
+        "3/overdraw-Engine",
+        "3/cache-TwoPlayers",
+        "3/original-TwoPlayers",
+        "3/original-Engine",
+        "4/cache-Engine",
+        "4/cache-TwoPlayers",
+        "4/overdraw-TwoPlayers",
+        "4/original-Engine",
+        "4/overdraw-Engine",
+        "4/original-TwoPlayers",
+        "5/cache-TwoPlayers",
+        "5/original-Engine",
+        "5/cache-Engine",
+        "5/original-TwoPlayers",
+        "5/overdraw-TwoPlayers",
+        "5/overdraw-Engine"
+      ],
+      "samples": 180
+    },
+    "profile": {
+      "status": "OBSERVED",
+      "order": [
+        "0/original-Engine",
+        "0/original-TwoPlayers",
+        "0/cache-TwoPlayers",
+        "0/overdraw-Engine",
+        "0/cache-Engine",
+        "0/overdraw-TwoPlayers",
+        "1/original-TwoPlayers",
+        "1/overdraw-Engine",
+        "1/original-Engine",
+        "1/overdraw-TwoPlayers",
+        "1/cache-TwoPlayers",
+        "1/cache-Engine",
+        "2/overdraw-Engine",
+        "2/overdraw-TwoPlayers",
+        "2/original-TwoPlayers",
+        "2/cache-Engine",
+        "2/original-Engine",
+        "2/cache-TwoPlayers",
+        "3/overdraw-TwoPlayers",
+        "3/cache-Engine",
+        "3/overdraw-Engine",
+        "3/cache-TwoPlayers",
+        "3/original-TwoPlayers",
+        "3/original-Engine",
+        "4/cache-Engine",
+        "4/cache-TwoPlayers",
+        "4/overdraw-TwoPlayers",
+        "4/original-Engine",
+        "4/overdraw-Engine",
+        "4/original-TwoPlayers",
+        "5/cache-TwoPlayers",
+        "5/original-Engine",
+        "5/cache-Engine",
+        "5/original-TwoPlayers",
+        "5/overdraw-TwoPlayers",
+        "5/overdraw-Engine"
+      ],
+      "samples": 180
+    },
+    "builds": {
+      "status": "OBSERVED",
+      "order": [
+        "0/control-Engine",
+        "0/control-TwoPlayers",
+        "0/probe-TwoPlayers",
+        "0/probe-Engine",
+        "1/control-TwoPlayers",
+        "1/probe-Engine",
+        "1/control-Engine",
+        "1/probe-TwoPlayers",
+        "2/probe-Engine",
+        "2/probe-TwoPlayers",
+        "2/control-TwoPlayers",
+        "2/control-Engine",
+        "3/probe-TwoPlayers",
+        "3/control-Engine",
+        "3/probe-Engine",
+        "3/control-TwoPlayers"
+      ],
+      "samples": 48
+    }
+  },
+  "builds": {
+    "control": {
+      "binary_sha256": "40ad56bd8f648ae35c8821ec4e431e0ca6a16ab1703d45b64092949242b68626"
+    },
+    "probe": {
+      "binary_sha256": "431d4edb15b452fda29d05d56e3093bbbf5b3c2365b61523ccf5012f0c4b1cc6"
+    }
+  },
+  "instrumentation": {
+    "lib.rs": [
+      "7e92fe50c473b57a433cb82fd9a866b0a5be11c2b79844c82fe26d816011a486",
+      "0cba848d265ce043c251db52da636cca04c39a971b794a43a64425673cb630de"
+    ],
+    "engine.rs": [
+      "e127c9156b39ce8f355f81aeae2dba3417b60623ce48ceabd50367b3c3456f13",
+      "8fdd93c47e24f3318140ed129572374d41698631c39e35c5fb641029b529152e"
+    ],
+    "ui_board.rs": [
+      "32793e368be13d99cde1df96c8217c157132330edbd415a6eb0ab05fca8224fe",
+      "2ea68779be8ba4014e91c890ab3303b58ba881f87f827f6ae9cbdab3200206dc"
+    ]
+  },
+  "mode_crops": {
+    "original-Engine": [
+      "901d42fcb1847fafcb75557c02d0f071a1b8ee306800965de86f2f62d1a7369d"
+    ],
+    "original-TwoPlayers": [
+      "0083f97ca8d11880b61a8995e6fe86c6b55b7957f7b3374185b764f9a1a5c904"
+    ],
+    "cache-TwoPlayers": [
+      "0077a98f62bb6fc23d0407dc5360e95a6a1ffa48ec08ded93046d12351985231"
+    ],
+    "overdraw-Engine": [
+      "b21f9c736b978bef52add3a2c6963b80f37a58b98b78722b4a2a60ed518eeb93"
+    ],
+    "cache-Engine": [
+      "b21f9c736b978bef52add3a2c6963b80f37a58b98b78722b4a2a60ed518eeb93"
+    ],
+    "overdraw-TwoPlayers": [
+      "0077a98f62bb6fc23d0407dc5360e95a6a1ffa48ec08ded93046d12351985231"
+    ],
+    "control-Engine": [
+      "b21f9c736b978bef52add3a2c6963b80f37a58b98b78722b4a2a60ed518eeb93"
+    ],
+    "control-TwoPlayers": [
+      "0077a98f62bb6fc23d0407dc5360e95a6a1ffa48ec08ded93046d12351985231"
+    ],
+    "probe-TwoPlayers": [
+      "0077a98f62bb6fc23d0407dc5360e95a6a1ffa48ec08ded93046d12351985231"
+    ],
+    "probe-Engine": [
+      "b21f9c736b978bef52add3a2c6963b80f37a58b98b78722b4a2a60ed518eeb93"
+    ]
+  },
+  "paired_positions_zero_based": [
+    [
+      7,
+      7
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      7,
+      5
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      9,
+      9
+    ],
+    [
+      5,
+      9
+    ],
+    [
+      9,
+      5
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      7,
+      4
+    ],
+    [
+      10,
+      7
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      10,
+      10
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      10,
+      4
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      11,
+      7
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      11,
+      11
+    ],
+    [
+      3,
+      11
+    ],
+    [
+      11,
+      3
+    ],
+    [
+      7,
+      8
+    ]
+  ],
+  "raw_untraced_ms": {
+    "original-Engine": [
+      20.149277,
+      13.923214,
+      14.136792,
+      17.780837,
+      19.968961,
+      13.778111,
+      16.880741,
+      20.022471,
+      20.034875,
+      13.842321,
+      13.76976,
+      16.90607,
+      16.881514,
+      16.832129,
+      13.848885,
+      20.085038,
+      20.04646,
+      13.797368,
+      13.71286,
+      16.879478,
+      13.722915,
+      13.716912,
+      13.72248,
+      20.018459,
+      13.744672,
+      16.877374,
+      13.735117,
+      13.838954,
+      16.857934,
+      13.985524
+    ],
+    "original-TwoPlayers": [
+      10.318978,
+      10.084952,
+      10.396255,
+      10.272457,
+      10.286578,
+      10.206362,
+      10.227824,
+      10.252778,
+      10.225036,
+      10.203033,
+      10.209909,
+      10.29649,
+      10.208677,
+      10.395319,
+      10.407238,
+      10.477494,
+      10.477113,
+      10.571036,
+      10.349331,
+      10.237002,
+      10.20238,
+      10.242201,
+      10.201079,
+      10.128759,
+      10.126938,
+      10.346052,
+      10.401636,
+      10.371591,
+      10.499162,
+      10.316578
+    ],
+    "cache-TwoPlayers": [
+      10.228562,
+      10.241131,
+      10.504338,
+      10.513842,
+      10.486862,
+      10.253475,
+      10.21655,
+      10.182507,
+      10.204831,
+      10.182597,
+      10.306634,
+      10.222627,
+      10.27746,
+      10.195286,
+      10.380546,
+      10.41743,
+      10.215384,
+      10.12668,
+      10.125389,
+      10.114171,
+      10.399862,
+      10.466413,
+      10.429638,
+      10.448707,
+      10.487775,
+      10.317086,
+      10.090254,
+      10.197686,
+      10.106698,
+      10.127078
+    ],
+    "overdraw-Engine": [
+      40.579801,
+      41.152818,
+      40.709005,
+      43.848944,
+      60.032525,
+      40.161575,
+      43.681894,
+      46.70811,
+      46.89267,
+      47.134326,
+      46.932475,
+      43.5126,
+      49.788633,
+      46.755755,
+      46.62752,
+      49.785268,
+      46.513552,
+      46.502447,
+      43.594046,
+      46.860688,
+      43.631372,
+      46.679849,
+      43.513045,
+      40.449687,
+      43.786158,
+      43.349138,
+      49.750667,
+      46.530492,
+      43.483303,
+      40.496887
+    ],
+    "cache-Engine": [
+      43.373973,
+      46.615041,
+      49.898994,
+      46.738937,
+      43.700607,
+      43.564552,
+      50.017069,
+      47.098056,
+      50.06374,
+      56.233993,
+      41.059843,
+      47.378169,
+      50.185281,
+      41.306909,
+      40.288837,
+      49.890193,
+      46.520534,
+      46.531122,
+      43.481157,
+      46.622526,
+      43.526583,
+      43.411087,
+      50.057655,
+      49.991544,
+      46.824089,
+      40.173066,
+      46.763011,
+      46.493301,
+      40.666482,
+      40.26116
+    ],
+    "overdraw-TwoPlayers": [
+      10.130036,
+      10.196607,
+      10.592657,
+      10.474199,
+      10.400836,
+      10.509779,
+      10.304959,
+      10.406024,
+      10.474035,
+      10.203356,
+      10.394521,
+      10.105413,
+      10.097179,
+      10.102326,
+      10.49486,
+      10.261146,
+      10.22435,
+      10.206385,
+      10.297042,
+      10.470065,
+      10.437572,
+      10.091991,
+      10.109427,
+      10.129436,
+      10.459816,
+      10.220702,
+      10.243497,
+      10.227513,
+      10.088985,
+      10.087645
+    ]
+  },
+  "nearest_rank_ms": {
+    "original-Engine": {
+      "n": 30,
+      "p50": 14.136792,
+      "p95": 20.085038,
+      "maximum": 20.149277
+    },
+    "original-TwoPlayers": {
+      "n": 30,
+      "p50": 10.272457,
+      "p95": 10.499162,
+      "maximum": 10.571036
+    },
+    "cache-TwoPlayers": {
+      "n": 30,
+      "p50": 10.228562,
+      "p95": 10.504338,
+      "maximum": 10.513842
+    },
+    "overdraw-Engine": {
+      "n": 30,
+      "p50": 43.848944,
+      "p95": 49.788633,
+      "maximum": 60.032525
+    },
+    "cache-Engine": {
+      "n": 30,
+      "p50": 46.531122,
+      "p95": 50.185281,
+      "maximum": 56.233993
+    },
+    "overdraw-TwoPlayers": {
+      "n": 30,
+      "p50": 10.227513,
+      "p95": 10.509779,
+      "maximum": 10.592657
+    }
+  },
+  "main_thread_delta_fields": [
+    "runtime_ns",
+    "runqueue_wait_ns",
+    "timeslices",
+    "voluntary_ctxt_switches",
+    "nonvoluntary_ctxt_switches"
+  ],
+  "main_thread_raw_untraced": {
+    "original-Engine": [
+      [
+        17469860,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        12208179,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        12612761,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        15886570,
+        7381,
+        3,
+        2,
+        1
+      ],
+      [
+        17311655,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        11947783,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        16116671,
+        12118,
+        3,
+        2,
+        1
+      ],
+      [
+        17239166,
+        11807,
+        3,
+        2,
+        1
+      ],
+      [
+        17296924,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        12054190,
+        11537,
+        3,
+        2,
+        1
+      ],
+      [
+        12068933,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        16068719,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        15912918,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        15972126,
+        11888,
+        3,
+        2,
+        1
+      ],
+      [
+        12149223,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        17205938,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        17014753,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        12044776,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        11861836,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        16077241,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        11813584,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        11809769,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        11835537,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        17246277,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        11914024,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        15939728,
+        194679,
+        3,
+        2,
+        1
+      ],
+      [
+        12008705,
+        95862,
+        3,
+        2,
+        1
+      ],
+      [
+        11960192,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        16108118,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        12338994,
+        0,
+        2,
+        2,
+        0
+      ]
+    ],
+    "original-TwoPlayers": [
+      [
+        7774379,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7927666,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7997140,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7812286,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7757734,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7774630,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7763643,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7863100,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7730824,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7747029,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7617587,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7796903,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7603446,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7970659,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7949379,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8396634,
+        76402,
+        8,
+        2,
+        6
+      ],
+      [
+        8073654,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8190647,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7709052,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7679268,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7741250,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7869931,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7840106,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7998721,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7890661,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8079252,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8014546,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8146222,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8035887,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7768300,
+        0,
+        2,
+        2,
+        0
+      ]
+    ],
+    "cache-TwoPlayers": [
+      [
+        7437879,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7626940,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7994275,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7932444,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7848208,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7907466,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7762081,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7738727,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7595013,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7737254,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7549255,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7764573,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7620411,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7693740,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7918733,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8020815,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7789171,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7864733,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7716703,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7706488,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8021545,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8187963,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8006374,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8042137,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8047474,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7799827,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7812005,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7846085,
+        15774,
+        2,
+        2,
+        0
+      ],
+      [
+        7697734,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7727560,
+        0,
+        2,
+        2,
+        0
+      ]
+    ],
+    "overdraw-Engine": [
+      [
+        39835725,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        40332723,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        39988882,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        41260460,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        58288773,
+        1026784,
+        4,
+        2,
+        2
+      ],
+      [
+        39333320,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        40607831,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        45487303,
+        439522,
+        3,
+        1,
+        2
+      ],
+      [
+        44474550,
+        10265,
+        3,
+        2,
+        1
+      ],
+      [
+        46383204,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        46206832,
+        10415,
+        3,
+        2,
+        1
+      ],
+      [
+        40320805,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        46313659,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        44545705,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        43962911,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        48554506,
+        12929,
+        3,
+        2,
+        1
+      ],
+      [
+        43405745,
+        10485,
+        3,
+        2,
+        1
+      ],
+      [
+        45304672,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        41378555,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        44925540,
+        1006174,
+        3,
+        2,
+        1
+      ],
+      [
+        40046969,
+        8833,
+        3,
+        2,
+        1
+      ],
+      [
+        45968147,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        40042121,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        39765811,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        41021546,
+        9364,
+        3,
+        2,
+        1
+      ],
+      [
+        40383789,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        46351026,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        43733780,
+        1006044,
+        3,
+        2,
+        1
+      ],
+      [
+        40127799,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        39746352,
+        0,
+        2,
+        2,
+        0
+      ]
+    ],
+    "cache-Engine": [
+      [
+        39872701,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        44855548,
+        1027094,
+        4,
+        2,
+        2
+      ],
+      [
+        46505794,
+        3736,
+        3,
+        2,
+        1
+      ],
+      [
+        44291709,
+        12329,
+        3,
+        2,
+        1
+      ],
+      [
+        40654491,
+        67821,
+        4,
+        2,
+        2
+      ],
+      [
+        40539661,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        47236491,
+        12308,
+        3,
+        2,
+        1
+      ],
+      [
+        46006483,
+        12849,
+        3,
+        2,
+        1
+      ],
+      [
+        47015981,
+        90796,
+        6,
+        2,
+        4
+      ],
+      [
+        52961547,
+        13119,
+        3,
+        2,
+        1
+      ],
+      [
+        40180417,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        44483904,
+        4537,
+        3,
+        2,
+        1
+      ],
+      [
+        46920902,
+        13941,
+        3,
+        2,
+        1
+      ],
+      [
+        40478540,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        39016870,
+        9965,
+        3,
+        2,
+        1
+      ],
+      [
+        47407082,
+        12799,
+        3,
+        2,
+        1
+      ],
+      [
+        44476443,
+        19980,
+        3,
+        2,
+        1
+      ],
+      [
+        44286942,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        40422586,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        44186904,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        40148920,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        40284782,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        47032216,
+        13510,
+        3,
+        2,
+        1
+      ],
+      [
+        46793262,
+        11667,
+        3,
+        2,
+        1
+      ],
+      [
+        44824520,
+        13210,
+        3,
+        2,
+        1
+      ],
+      [
+        39403264,
+        8703,
+        3,
+        2,
+        1
+      ],
+      [
+        43311524,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        44644154,
+        1007555,
+        3,
+        2,
+        1
+      ],
+      [
+        39164069,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        39461920,
+        14141,
+        2,
+        2,
+        0
+      ]
+    ],
+    "overdraw-TwoPlayers": [
+      [
+        7706578,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7697495,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8160281,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8088486,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7952944,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8281191,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        9382285,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8011882,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7995627,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7679168,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7916620,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7742421,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7658787,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7721962,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        8078340,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7680480,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7451570,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7521564,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7473894,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7891653,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7992844,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7791785,
+        12678,
+        2,
+        2,
+        0
+      ],
+      [
+        7668291,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7678206,
+        12589,
+        2,
+        2,
+        0
+      ],
+      [
+        7952493,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7770773,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7770965,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7742502,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7631767,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        7754590,
+        0,
+        2,
+        2,
+        0
+      ]
+    ]
+  },
+  "top_ips": {
+    "original-Engine": {
+      "total": 393,
+      "top": {
+        "UNRESOLVED": 119,
+        "tiny_skia::pipeline::lowp::mask_u8": 48,
+        "<skrifa::outline::glyf::hint::engine::Engine>::run": 40,
+        "tiny_skia::scan::path::fill_path_impl": 28,
+        "tiny_skia::pipeline::lowp::load_dst_tail": 17,
+        "<tiny_skia::pipeline::blitter::RasterPipelineBlitter as tiny_skia::blitter::Blitter>::blit_rect": 14,
+        "tiny_skia::pipeline::lowp::load_dst": 9,
+        "tiny_skia::pipeline::lowp::start": 8,
+        "tiny_skia::pipeline::lowp::lerp_u8": 8,
+        "tiny_skia::pipeline::lowp::uniform_color": 8,
+        "<skrifa::outline::glyf::hint::engine::Engine>::do_def": 7,
+        "tiny_skia::pipeline::lowp::store_tail": 6
+      }
+    },
+    "original-TwoPlayers": {
+      "total": 220,
+      "top": {
+        "UNRESOLVED": 71,
+        "tiny_skia::pipeline::lowp::mask_u8": 22,
+        "<skrifa::outline::glyf::hint::engine::Engine>::run": 17,
+        "tiny_skia::pipeline::lowp::load_dst_tail": 12,
+        "tiny_skia::scan::path::fill_path_impl": 12,
+        "<tiny_skia::pipeline::blitter::RasterPipelineBlitter as tiny_skia::blitter::Blitter>::blit_rect": 6,
+        "<skrifa::outline::glyf::hint::engine::Engine>::op_push": 6,
+        "tiny_skia::pipeline::lowp::lerp_u8": 6,
+        "<calloop::sources::ping::eventfd::Ping>::ping": 6,
+        "tiny_skia::pipeline::lowp::load_dst": 5,
+        "tiny_skia::pipeline::highp::gather": 5,
+        "tiny_skia::pipeline::lowp::uniform_color": 4
+      }
+    },
+    "cache-TwoPlayers": {
+      "total": 219,
+      "top": {
+        "UNRESOLVED": 78,
+        "tiny_skia::pipeline::lowp::mask_u8": 30,
+        "tiny_skia::scan::path::fill_path_impl": 19,
+        "<skrifa::outline::glyf::hint::engine::Engine>::run": 13,
+        "tiny_skia::pipeline::highp::gather": 8,
+        "tiny_skia::pipeline::lowp::start": 7,
+        "<tiny_skia::scan::path_aa::SuperBlitter as tiny_skia::blitter::Blitter>::blit_h": 6,
+        "<tiny_skia::alpha_runs::AlphaRuns>::break_run": 5,
+        "<tiny_skia::pipeline::blitter::RasterPipelineBlitter as tiny_skia::blitter::Blitter>::blit_rect": 5,
+        "tiny_skia::pipeline::lowp::load_dst": 5,
+        "<polling::Poller>::wait_impl": 5,
+        "<calloop::sources::ping::eventfd::Ping>::ping": 4
+      }
+    },
+    "overdraw-Engine": {
+      "total": 1191,
+      "top": {
+        "UNRESOLVED": 379,
+        "tiny_skia::pipeline::lowp::mask_u8": 229,
+        "tiny_skia::scan::path::fill_path_impl": 115,
+        "tiny_skia::pipeline::lowp::start": 55,
+        "<skrifa::outline::glyf::hint::engine::Engine>::run": 53,
+        "<tiny_skia::scan::path_aa::SuperBlitter as tiny_skia::blitter::Blitter>::blit_h": 51,
+        "tiny_skia::pipeline::lowp::load_dst": 29,
+        "tiny_skia::pipeline::highp::gather": 27,
+        "<tiny_skia::pipeline::blitter::RasterPipelineBlitter as tiny_skia::blitter::Blitter>::blit_rect": 26,
+        "tiny_skia::pipeline::lowp::uniform_color": 24,
+        "<tiny_skia::alpha_runs::AlphaRuns>::break_run": 19,
+        "<skrifa::outline::glyf::hint::engine::Engine>::do_def": 17
+      }
+    },
+    "cache-Engine": {
+      "total": 1158,
+      "top": {
+        "UNRESOLVED": 408,
+        "tiny_skia::pipeline::lowp::mask_u8": 213,
+        "tiny_skia::scan::path::fill_path_impl": 94,
+        "<skrifa::outline::glyf::hint::engine::Engine>::run": 58,
+        "tiny_skia::pipeline::lowp::start": 48,
+        "<tiny_skia::scan::path_aa::SuperBlitter as tiny_skia::blitter::Blitter>::blit_h": 35,
+        "<tiny_skia::alpha_runs::AlphaRuns>::break_run": 33,
+        "tiny_skia::pipeline::highp::gather": 28,
+        "tiny_skia::pipeline::lowp::uniform_color": 27,
+        "<tiny_skia::pipeline::blitter::RasterPipelineBlitter as tiny_skia::blitter::Blitter>::blit_rect": 26,
+        "tiny_skia::pipeline::lowp::load_dst": 23,
+        "<tiny_skia::pipeline::blitter::RasterPipelineBlitter as tiny_skia::blitter::Blitter>::blit_anti_h": 15
+      }
+    },
+    "overdraw-TwoPlayers": {
+      "total": 222,
+      "top": {
+        "UNRESOLVED": 89,
+        "tiny_skia::pipeline::lowp::mask_u8": 24,
+        "tiny_skia::scan::path::fill_path_impl": 14,
+        "<skrifa::outline::glyf::hint::engine::Engine>::run": 12,
+        "tiny_skia::pipeline::lowp::start": 10,
+        "<tiny_skia::scan::path_aa::SuperBlitter as tiny_skia::blitter::Blitter>::blit_h": 6,
+        "tiny_skia::pipeline::lowp::load_dst": 6,
+        "<tiny_skia::pipeline::blitter::RasterPipelineBlitter as tiny_skia::blitter::Blitter>::blit_rect": 5,
+        "<tiny_skia::alpha_runs::AlphaRuns>::break_run": 4,
+        "<polling::Poller>::wait_impl": 4,
+        "tiny_skia::pipeline::highp::gather": 3,
+        "<tiny_skia::shaders::Shader>::push_stages": 2
+      }
+    }
+  },
+  "probe_medians": {
+    "TwoPlayers": {
+      "adjust_clip": 2.716141,
+      "clip_calls": 163.0,
+      "damage": 0.0,
+      "damage_rects": 5.0,
+      "damage_sum_px2": 49898.187759,
+      "draw": 7.445016,
+      "draw_calls": 1.0,
+      "fill": 0.582121,
+      "large_fill_or_stroke": 0.520527,
+      "left_or_outer": 1.266848,
+      "panel_surface": 1.342853,
+      "piece_clear": 4e-05,
+      "piece_clears": 1.0,
+      "piece_lookup": 0.015919,
+      "piece_lookup_calls": 1.0,
+      "piece_rebuilds": 1.0,
+      "quad": 2.705075,
+      "quad_fill": 1.90681,
+      "quads": 2.707636,
+      "right_quads": 1.416509,
+      "right_text_groups": 2.52476,
+      "stroke": 0.104217,
+      "texts": 3.839719,
+      "x_size_strokes": 0.085007,
+      "union_px2": 49898.188
+    },
+    "Engine": {
+      "adjust_clip": 15.197075,
+      "clip_calls": 870.0,
+      "damage": 0.0,
+      "damage_rects": 26.0,
+      "damage_sum_px2": 295219.021484,
+      "draw": 43.325119,
+      "draw_calls": 1.0,
+      "fill": 0.767324,
+      "large_fill_or_stroke": 0.687704,
+      "left_or_outer": 1.740761,
+      "panel_surface": 16.346475,
+      "piece_clear": 4e-05,
+      "piece_clears": 1.0,
+      "piece_lookup": 0.019289,
+      "piece_lookup_calls": 1.0,
+      "piece_rebuilds": 1.0,
+      "quad": 19.678911,
+      "quad_fill": 12.775455,
+      "quads": 19.693969,
+      "right_quads": 17.900369,
+      "right_text_groups": 20.10456,
+      "stroke": 0.153927,
+      "texts": 21.827734,
+      "x_size_strokes": 0.125691,
+      "union_px2": 171007.988
+    }
+  },
+  "counts": {
+    "empty_centers": 19800,
+    "full_boards": 672,
+    "sched_windows": 496,
+    "excluded_warmups": 88,
+    "no_cyan_empty": 64,
+    "strict_resets": 352,
+    "ip_maps_verified": 3403,
+    "elf_ip_verified": 2259,
+    "external_ip": 1144,
+    "trace_samples": 3403,
+    "pngs": 1168
+  },
+  "unverified_images": [],
+  "native_checks": {
+    "Engine": {
+      "control_probe_frame_matches_of_12": 12,
+      "heading_ink_last_y_and_label_pixels": [
+        [
+          209,
+          0,
+          144
+        ]
+      ],
+      "static_label_changed_pixels_histogram": {
+        "2977": 144
+      },
+      "damage_right_panel_clips_draw_counts": [
+        [
+          26,
+          24,
+          24,
+          870,
+          1,
+          12
+        ]
+      ]
+    },
+    "TwoPlayers": {
+      "control_probe_frame_matches_of_12": 12,
+      "heading_ink_last_y_and_label_pixels": [
+        [
+          166,
+          257,
+          144
+        ]
+      ],
+      "static_label_changed_pixels_histogram": {
+        "0": 144
+      },
+      "damage_right_panel_clips_draw_counts": [
+        [
+          5,
+          3,
+          2,
+          163,
+          1,
+          12
+        ]
+      ]
+    }
+  },
+  "scheduling_medians": {
+    "original-Engine": [
+      14249665.5,
+      0.0,
+      2.0,
+      2.0,
+      0.0
+    ],
+    "original-TwoPlayers": [
+      7851603.0,
+      0.0,
+      2.0,
+      2.0,
+      0.0
+    ],
+    "cache-TwoPlayers": [
+      7794499.0,
+      0.0,
+      2.0,
+      2.0,
+      0.0
+    ],
+    "overdraw-Engine": [
+      42392150.0,
+      0.0,
+      2.0,
+      2.0,
+      0.0
+    ],
+    "cache-Engine": [
+      44289325.5,
+      10816.0,
+      3.0,
+      2.0,
+      1.0
+    ],
+    "overdraw-TwoPlayers": [
+      7762681.5,
+      0.0,
+      2.0,
+      2.0,
+      0.0
+    ]
+  },
+  "method_notes": [
+    "Nearest rank, ms. Each of the 36 timing and 36 separately sampled processes excludes one warmup. The 16 additional builds-phase processes are excluded.",
+    "Main thread /proc snapshots bracket XTest dispatch to the first matching X ROI. Ordered times are raw observations and include polling. schedstats sysctl=0 limits interpretation of wait.",
+    "Probe medians with time units in ms. Only draws within the dispatch-to-ROI log offsets. Clip adjustment includes clear and fill, not total mask consumption. Group and primitive measures overlap. x_size_strokes is a measured stroke group selected by bounds, not a complete label for every mark cost.",
+    "Raw entries in native JSON contain damage [x,y,width,height], top rectangles by summed nanoseconds and per-window metrics. Union is geometric physical-pixel area. Pixel differences are separate.",
+    "No P011.2c or acceptance decision is inferred from these diagnostics."
+  ],
+  "probe_medians_units": {
+    "durations": "ms",
+    "areas": "px^2",
+    "clip_calls": "count",
+    "draw_calls": "count",
+    "damage_rects": "count",
+    "piece_clears": "count",
+    "piece_lookup_calls": "count",
+    "piece_rebuilds": "count"
+  }
+}

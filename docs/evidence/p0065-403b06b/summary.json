@@ -1,0 +1,649 @@
+{
+  "attempt": "1",
+  "candidate_source": "ac6feb398c1d3580d5f0801d4ef320e15ba10caf",
+  "execution_gate": "PASS",
+  "games_expected": 160,
+  "games_replayed": 160,
+  "head": "403b06b904246d12cc046985e1b823a7b363964d",
+  "historical_keys_excluded": 153,
+  "matchups": {
+    "p000": {
+      "by_color": {
+        "O": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 17
+        },
+        "X": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 25
+        }
+      },
+      "by_stratum": {
+        "central-compact": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 8
+        },
+        "central-wide": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 11
+        },
+        "edge": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 13
+        },
+        "split-cluster": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 10
+        }
+      },
+      "candidate": {
+        "depth": {
+          "0": 503,
+          "4": 6,
+          "5": 6,
+          "6": 20,
+          "7": 29,
+          "8": 54,
+          "9": 88,
+          "10": 237,
+          "11": 272,
+          "12": 429
+        },
+        "immediate_proof_verified": 42,
+        "kind": {
+          "Immediate": 339,
+          "PVS": 1166,
+          "VCF": 102,
+          "VCT": 37
+        },
+        "long_proof_claims_unverified": 139,
+        "nodes": 943349570,
+        "positive_proof_claims": 181,
+        "qnodes": 822691210,
+        "tactical_nodes": 27056072,
+        "tactical_violations": [],
+        "telemetry_turns": 1644,
+        "timing": {
+          "max_ms": 1700.029,
+          "moves": 1644,
+          "over_2000_ms": 0,
+          "p50_ms": 1187.3285,
+          "p95_ms": 1700.003,
+          "p99_ms": 1700.004
+        }
+      },
+      "counts": {
+        "cap": 0,
+        "draw": 2,
+        "loss": 36,
+        "win": 42
+      },
+      "games_replayed": 80,
+      "latency_gate": "PASS",
+      "losses": [
+        {
+          "candidate_side": "O",
+          "pair": 1
+        },
+        {
+          "candidate_side": "O",
+          "pair": 2
+        },
+        {
+          "candidate_side": "O",
+          "pair": 3
+        },
+        {
+          "candidate_side": "O",
+          "pair": 5
+        },
+        {
+          "candidate_side": "O",
+          "pair": 6
+        },
+        {
+          "candidate_side": "O",
+          "pair": 7
+        },
+        {
+          "candidate_side": "O",
+          "pair": 8
+        },
+        {
+          "candidate_side": "X",
+          "pair": 8
+        },
+        {
+          "candidate_side": "O",
+          "pair": 9
+        },
+        {
+          "candidate_side": "O",
+          "pair": 10
+        },
+        {
+          "candidate_side": "X",
+          "pair": 10
+        },
+        {
+          "candidate_side": "O",
+          "pair": 11
+        },
+        {
+          "candidate_side": "X",
+          "pair": 12
+        },
+        {
+          "candidate_side": "O",
+          "pair": 13
+        },
+        {
+          "candidate_side": "O",
+          "pair": 14
+        },
+        {
+          "candidate_side": "O",
+          "pair": 15
+        },
+        {
+          "candidate_side": "X",
+          "pair": 17
+        },
+        {
+          "candidate_side": "X",
+          "pair": 18
+        },
+        {
+          "candidate_side": "O",
+          "pair": 19
+        },
+        {
+          "candidate_side": "O",
+          "pair": 20
+        },
+        {
+          "candidate_side": "O",
+          "pair": 21
+        },
+        {
+          "candidate_side": "O",
+          "pair": 22
+        },
+        {
+          "candidate_side": "X",
+          "pair": 23
+        },
+        {
+          "candidate_side": "X",
+          "pair": 24
+        },
+        {
+          "candidate_side": "X",
+          "pair": 26
+        },
+        {
+          "candidate_side": "O",
+          "pair": 27
+        },
+        {
+          "candidate_side": "O",
+          "pair": 31
+        },
+        {
+          "candidate_side": "X",
+          "pair": 31
+        },
+        {
+          "candidate_side": "X",
+          "pair": 32
+        },
+        {
+          "candidate_side": "O",
+          "pair": 33
+        },
+        {
+          "candidate_side": "X",
+          "pair": 34
+        },
+        {
+          "candidate_side": "O",
+          "pair": 35
+        },
+        {
+          "candidate_side": "O",
+          "pair": 36
+        },
+        {
+          "candidate_side": "X",
+          "pair": 36
+        },
+        {
+          "candidate_side": "O",
+          "pair": 37
+        },
+        {
+          "candidate_side": "X",
+          "pair": 38
+        }
+      ],
+      "opponent": {
+        "depth": {
+          "0": 385,
+          "1": 57,
+          "3": 26,
+          "5": 21,
+          "7": 18,
+          "9": 27,
+          "10": 57,
+          "11": 229,
+          "12": 820
+        },
+        "immediate_proof_verified": null,
+        "kind": {
+          "NA": 1640
+        },
+        "long_proof_claims_unverified": null,
+        "nodes": 754724950,
+        "positive_proof_claims": null,
+        "qnodes": null,
+        "tactical_nodes": null,
+        "tactical_violations": [],
+        "telemetry_turns": 0,
+        "timing": {
+          "max_ms": 1700.184,
+          "moves": 1640,
+          "over_2000_ms": 0,
+          "p50_ms": 279.779,
+          "p95_ms": 1700.002,
+          "p99_ms": 1700.004
+        }
+      },
+      "opponent_sha": "174c920a1eb9321ef1a03da05cef7256d3232223",
+      "pair_scores": [
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.25,
+        0.5,
+        0.0,
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.5,
+        0.75,
+        1.0,
+        1.0,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        1.0,
+        1.0
+      ],
+      "paired_bootstrap_95_interval": [
+        0.4625,
+        0.61875
+      ],
+      "score": 0.5375,
+      "strength_gate": "NOT_ESTABLISHED",
+      "tactical_gate": "PASS"
+    },
+    "p0063": {
+      "by_color": {
+        "O": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 14
+        },
+        "X": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 29
+        }
+      },
+      "by_stratum": {
+        "central-compact": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 11
+        },
+        "central-wide": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 11
+        },
+        "edge": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 10
+        },
+        "split-cluster": {
+          "cap": 0,
+          "draw": 0,
+          "loss": 0,
+          "win": 11
+        }
+      },
+      "candidate": {
+        "depth": {
+          "0": 576,
+          "5": 3,
+          "6": 10,
+          "7": 20,
+          "8": 47,
+          "9": 100,
+          "10": 216,
+          "11": 290,
+          "12": 391
+        },
+        "immediate_proof_verified": 43,
+        "kind": {
+          "Immediate": 350,
+          "PVS": 1098,
+          "VCF": 159,
+          "VCT": 46
+        },
+        "long_proof_claims_unverified": 205,
+        "nodes": 879258029,
+        "positive_proof_claims": 248,
+        "qnodes": 776539400,
+        "tactical_nodes": 24431425,
+        "tactical_violations": [],
+        "telemetry_turns": 1653,
+        "timing": {
+          "max_ms": 1700.012,
+          "moves": 1653,
+          "over_2000_ms": 0,
+          "p50_ms": 997.175,
+          "p95_ms": 1700.003,
+          "p99_ms": 1700.004
+        }
+      },
+      "counts": {
+        "cap": 0,
+        "draw": 1,
+        "loss": 36,
+        "win": 43
+      },
+      "games_replayed": 80,
+      "latency_gate": "PASS",
+      "losses": [
+        {
+          "candidate_side": "O",
+          "pair": 1
+        },
+        {
+          "candidate_side": "O",
+          "pair": 2
+        },
+        {
+          "candidate_side": "O",
+          "pair": 3
+        },
+        {
+          "candidate_side": "O",
+          "pair": 5
+        },
+        {
+          "candidate_side": "O",
+          "pair": 6
+        },
+        {
+          "candidate_side": "O",
+          "pair": 7
+        },
+        {
+          "candidate_side": "O",
+          "pair": 8
+        },
+        {
+          "candidate_side": "O",
+          "pair": 9
+        },
+        {
+          "candidate_side": "X",
+          "pair": 10
+        },
+        {
+          "candidate_side": "O",
+          "pair": 11
+        },
+        {
+          "candidate_side": "O",
+          "pair": 12
+        },
+        {
+          "candidate_side": "O",
+          "pair": 13
+        },
+        {
+          "candidate_side": "O",
+          "pair": 15
+        },
+        {
+          "candidate_side": "X",
+          "pair": 16
+        },
+        {
+          "candidate_side": "X",
+          "pair": 17
+        },
+        {
+          "candidate_side": "O",
+          "pair": 19
+        },
+        {
+          "candidate_side": "O",
+          "pair": 20
+        },
+        {
+          "candidate_side": "O",
+          "pair": 21
+        },
+        {
+          "candidate_side": "O",
+          "pair": 22
+        },
+        {
+          "candidate_side": "O",
+          "pair": 24
+        },
+        {
+          "candidate_side": "O",
+          "pair": 25
+        },
+        {
+          "candidate_side": "X",
+          "pair": 25
+        },
+        {
+          "candidate_side": "X",
+          "pair": 26
+        },
+        {
+          "candidate_side": "O",
+          "pair": 27
+        },
+        {
+          "candidate_side": "X",
+          "pair": 28
+        },
+        {
+          "candidate_side": "X",
+          "pair": 29
+        },
+        {
+          "candidate_side": "O",
+          "pair": 30
+        },
+        {
+          "candidate_side": "X",
+          "pair": 31
+        },
+        {
+          "candidate_side": "O",
+          "pair": 32
+        },
+        {
+          "candidate_side": "X",
+          "pair": 32
+        },
+        {
+          "candidate_side": "X",
+          "pair": 34
+        },
+        {
+          "candidate_side": "O",
+          "pair": 35
+        },
+        {
+          "candidate_side": "O",
+          "pair": 36
+        },
+        {
+          "candidate_side": "X",
+          "pair": 38
+        },
+        {
+          "candidate_side": "O",
+          "pair": 39
+        },
+        {
+          "candidate_side": "O",
+          "pair": 40
+        }
+      ],
+      "opponent": {
+        "depth": {
+          "0": 558,
+          "4": 1,
+          "5": 4,
+          "6": 11,
+          "7": 28,
+          "8": 38,
+          "9": 153,
+          "10": 280,
+          "11": 251,
+          "12": 326
+        },
+        "immediate_proof_verified": 36,
+        "kind": {
+          "Immediate": 398,
+          "PVS": 1116,
+          "VCF": 92,
+          "VCT": 44
+        },
+        "long_proof_claims_unverified": 136,
+        "nodes": 722641097,
+        "positive_proof_claims": 172,
+        "qnodes": 633589044,
+        "tactical_nodes": 24220050,
+        "tactical_violations": [],
+        "telemetry_turns": 1650,
+        "timing": {
+          "max_ms": 1700.022,
+          "moves": 1650,
+          "over_2000_ms": 0,
+          "p50_ms": 1347.334,
+          "p95_ms": 1700.004,
+          "p99_ms": 1700.006
+        }
+      },
+      "opponent_sha": "445512883ae1f802afc6706aaaf061b095d5f08f",
+      "pair_scores": [
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.5,
+        0.25,
+        1.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.0,
+        1.0,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "paired_bootstrap_95_interval": [
+        0.475,
+        0.6125
+      ],
+      "score": 0.54375,
+      "strength_gate": "PASS",
+      "tactical_gate": "PASS"
+    }
+  },
+  "opening_blob": "9d3f2a63af70c4ccabede6d80182247cf36fd528",
+  "openings": 40,
+  "promotion": "NOT_ACCEPTED_PHYSICAL_UAT_REQUIRED",
+  "run_id": "49318472932",
+  "seed": 6502026,
+  "strength_gate": "NOT_ESTABLISHED",
+  "strength_note": "predeclared descriptive stratified paired bootstrap; finite synthetic suite; not Elo"
+}

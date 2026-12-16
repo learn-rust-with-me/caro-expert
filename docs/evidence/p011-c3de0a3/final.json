@@ -1,0 +1,548 @@
+{
+  "schema": 1,
+  "head": "c3de0a33ad7ef5186ba46061260bd736ed16169b",
+  "branch": "candidate/p011-neon-arena-ui",
+  "ci": {
+    "ordinary_run": 49594904994,
+    "visual_run": 49594904964,
+    "jobs": [
+      152722099836,
+      152722100228,
+      152722099939
+    ],
+    "ordinary": "PASS",
+    "visual": "NUMERIC_GATE_FAIL",
+    "tests_per_os": 398,
+    "log_lines": 5219
+  },
+  "artifact": {
+    "id": 16905909696,
+    "bytes": 7874906,
+    "sha256": "108104a43b489517f4dad000b9477d43667cd3353a67e710ae931d0da2c5c532",
+    "members": 85,
+    "report_sha256": "804fe0ada9ea00402ad7efc160097ff31b66bc575f95b193a473b49aa5ca9032",
+    "ablation_sha256": "b5ec3db57337c9975221990797ab20184ab37b29ae7cac0c98778586d66d8bdb",
+    "independent_audit_sha256": "56000c46750e7d4e98dc12f2df9343ba750e0edc482706656266d4b783c75fb0",
+    "candidate_sha256": "0eb722aac2338246b1f7a81d08e26a4d4ec93e09f45c74a835cb49d9a0d1ce72",
+    "solid_reference_sha256": "bd7240d8c1d6a8e5451b02143bd2ed5c600628d4baa23e16c5303f74e6724f3a",
+    "baseline_sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a"
+  },
+  "sample_columns": [
+    "row",
+    "col",
+    "click_to_x11_visible_ms"
+  ],
+  "acceptance": {
+    "raw": [
+      {
+        "variant": "baseline",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            10.3933
+          ],
+          [
+            7,
+            7,
+            13.4168
+          ],
+          [
+            9,
+            9,
+            13.2629
+          ],
+          [
+            7,
+            9,
+            13.2246
+          ],
+          [
+            9,
+            7,
+            13.7914
+          ],
+          [
+            6,
+            8,
+            13.5517
+          ],
+          [
+            8,
+            6,
+            10.6595
+          ],
+          [
+            10,
+            8,
+            11.1227
+          ],
+          [
+            8,
+            10,
+            13.518
+          ],
+          [
+            6,
+            6,
+            13.3387
+          ],
+          [
+            10,
+            10,
+            13.4914
+          ],
+          [
+            6,
+            10,
+            13.3585
+          ],
+          [
+            10,
+            6,
+            13.3154
+          ],
+          [
+            5,
+            8,
+            13.5665
+          ],
+          [
+            8,
+            5,
+            13.4275
+          ]
+        ]
+      },
+      {
+        "variant": "candidate",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            36.271
+          ],
+          [
+            7,
+            7,
+            35.8261
+          ],
+          [
+            9,
+            9,
+            35.8259
+          ],
+          [
+            7,
+            9,
+            35.6309
+          ],
+          [
+            9,
+            7,
+            35.6834
+          ],
+          [
+            6,
+            8,
+            35.8254
+          ],
+          [
+            8,
+            6,
+            35.874
+          ],
+          [
+            10,
+            8,
+            35.6874
+          ],
+          [
+            8,
+            10,
+            35.7281
+          ],
+          [
+            6,
+            6,
+            36.2832
+          ],
+          [
+            10,
+            10,
+            35.8325
+          ],
+          [
+            6,
+            10,
+            35.8611
+          ],
+          [
+            10,
+            6,
+            35.6461
+          ],
+          [
+            5,
+            8,
+            36.0682
+          ],
+          [
+            8,
+            5,
+            35.8352
+          ]
+        ]
+      },
+      {
+        "variant": "candidate",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            36.5624
+          ],
+          [
+            8,
+            11,
+            36.3836
+          ],
+          [
+            5,
+            5,
+            39.2566
+          ],
+          [
+            11,
+            11,
+            35.6802
+          ],
+          [
+            5,
+            11,
+            39.3831
+          ],
+          [
+            11,
+            5,
+            35.8703
+          ],
+          [
+            4,
+            8,
+            42.3665
+          ],
+          [
+            8,
+            4,
+            39.434
+          ],
+          [
+            12,
+            8,
+            42.5488
+          ],
+          [
+            8,
+            12,
+            39.2436
+          ],
+          [
+            4,
+            4,
+            36.4142
+          ],
+          [
+            12,
+            12,
+            36.3493
+          ],
+          [
+            4,
+            12,
+            46.1533
+          ],
+          [
+            12,
+            4,
+            35.8783
+          ],
+          [
+            8,
+            9,
+            36.2592
+          ]
+        ]
+      },
+      {
+        "variant": "baseline",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            13.2029
+          ],
+          [
+            8,
+            11,
+            13.2739
+          ],
+          [
+            5,
+            5,
+            13.7004
+          ],
+          [
+            11,
+            11,
+            13.3585
+          ],
+          [
+            5,
+            11,
+            13.2336
+          ],
+          [
+            11,
+            5,
+            13.26
+          ],
+          [
+            4,
+            8,
+            13.1831
+          ],
+          [
+            8,
+            4,
+            13.2435
+          ],
+          [
+            12,
+            8,
+            10.9863
+          ],
+          [
+            8,
+            12,
+            13.3926
+          ],
+          [
+            4,
+            4,
+            13.3941
+          ],
+          [
+            12,
+            12,
+            13.3722
+          ],
+          [
+            4,
+            12,
+            13.1941
+          ],
+          [
+            12,
+            4,
+            10.653
+          ],
+          [
+            8,
+            9,
+            10.6306
+          ]
+        ]
+      }
+    ],
+    "baseline_p95_ms": 13.7,
+    "candidate_p95_ms": 42.549,
+    "absolute_gate_ms": 50,
+    "relative_gate_ms": 18.7,
+    "absolute_pass": true,
+    "relative_pass": false,
+    "slower_pairs": 30,
+    "median_paired_delta_ms": 22.9986,
+    "disposition": "FAIL"
+  },
+  "ablation": {
+    "raw": [
+      {
+        "variant": "reference",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            67.7528
+          ],
+          [
+            7,
+            7,
+            64.6482
+          ],
+          [
+            9,
+            9,
+            64.5918
+          ],
+          [
+            7,
+            9,
+            68.4203
+          ],
+          [
+            9,
+            7,
+            61.7199
+          ]
+        ]
+      },
+      {
+        "variant": "optimized",
+        "lane": 0,
+        "samples": [
+          [
+            8,
+            8,
+            42.1549
+          ],
+          [
+            7,
+            7,
+            36.2445
+          ],
+          [
+            9,
+            9,
+            35.8308
+          ],
+          [
+            7,
+            9,
+            32.9309
+          ],
+          [
+            9,
+            7,
+            42.6021
+          ]
+        ]
+      },
+      {
+        "variant": "optimized",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            35.9918
+          ],
+          [
+            8,
+            11,
+            35.9983
+          ],
+          [
+            5,
+            5,
+            39.1564
+          ],
+          [
+            11,
+            11,
+            35.9724
+          ],
+          [
+            5,
+            11,
+            35.6625
+          ]
+        ]
+      },
+      {
+        "variant": "reference",
+        "lane": 1,
+        "samples": [
+          [
+            11,
+            8,
+            68.1419
+          ],
+          [
+            8,
+            11,
+            61.2957
+          ],
+          [
+            5,
+            5,
+            68.3943
+          ],
+          [
+            11,
+            11,
+            61.2831
+          ],
+          [
+            5,
+            11,
+            61.2601
+          ]
+        ]
+      }
+    ],
+    "reference_p95_ms": 68.42,
+    "optimized_p95_ms": 42.602,
+    "reduction_percent": 37.73458053200819,
+    "improved_pairs": 10,
+    "disposition": "DIAGNOSTIC_COMPLETE"
+  },
+  "rendering": {
+    "disposition": "TECHNICAL_PASS",
+    "full_screenshots_verified": 40,
+    "restore_pngs_verified": 8,
+    "restoration_pairs": 4,
+    "changed_pixels": 0,
+    "max_channel_delta": 0,
+    "restoration_png_sha256": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "empty_centers_verified": 5400,
+    "empty_grid_checks": 104,
+    "strict_trace_checks": 68,
+    "hover_transitions": 24
+  },
+  "local_diagnostics": {
+    "scope": "different host; intrusive sampling; not pooled",
+    "settled_baseline_click_ms": [
+      36.318,
+      29.198
+    ],
+    "settled_candidate_click_ms": [
+      25.965,
+      22.055
+    ],
+    "fixed_dwell_baseline_ms": [
+      29.899671,
+      27.148783,
+      25.068764
+    ],
+    "fixed_dwell_candidate_ms": [
+      31.897924,
+      15.999972,
+      20.694654
+    ],
+    "click_profile_baseline_ips": 81,
+    "click_profile_baseline_mask_u8": 6,
+    "click_profile_candidate_ips": 50,
+    "click_profile_candidate_mask_u8": 8,
+    "root_cause_proven": false
+  },
+  "p010_observed_head": "3c847d2b1ba3b47514a84b5819793c4255774b2a",
+  "physical_uat": "NOT_RUN",
+  "frame_intervals": "NOT_MEASURED",
+  "distribution": "BLOCKED"
+}

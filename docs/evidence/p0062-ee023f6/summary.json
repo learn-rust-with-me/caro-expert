@@ -1,0 +1,251 @@
+{
+  "baseline_sha": "174c920a1eb9321ef1a03da05cef7256d3232223",
+  "baseline_timing": {
+    "max_ms": 1700.186,
+    "moves": 640,
+    "over_2000_ms": 0,
+    "p50_ms": 251.2865,
+    "p95_ms": 1700.002,
+    "p99_ms": 1700.003
+  },
+  "by_color": {
+    "O": {
+      "cap": 0,
+      "draw": 0,
+      "loss": 18,
+      "win": 2
+    },
+    "X": {
+      "cap": 0,
+      "draw": 1,
+      "loss": 2,
+      "win": 17
+    }
+  },
+  "candidate_depth_counts": {
+    "0": 222,
+    "10": 101,
+    "11": 103,
+    "12": 129,
+    "5": 1,
+    "6": 2,
+    "7": 9,
+    "8": 19,
+    "9": 54
+  },
+  "candidate_positive_proof_moves": 99,
+  "candidate_score": 0.4875,
+  "candidate_sha": "ee023f6ba0c4308a3afe222cff4df87a95a4a4a5",
+  "candidate_timing": {
+    "max_ms": 1700.062,
+    "moves": 640,
+    "over_2000_ms": 0,
+    "p50_ms": 1285.5765,
+    "p95_ms": 1700.004,
+    "p99_ms": 1700.006
+  },
+  "candidate_wall_target": "PASS",
+  "counts": {
+    "cap": 0,
+    "draw": 1,
+    "loss": 20,
+    "win": 19
+  },
+  "distinct_openings_modulo_d4": 20,
+  "engine_source_blob": "3e6a276195f3b17b0a9af903ffbed7831cfa8562",
+  "games": 40,
+  "losses": [
+    {
+      "max_baseline_ms": 1700.002,
+      "max_candidate_ms": 1700.005,
+      "pair": 1,
+      "plies": 29,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1700.003,
+      "max_candidate_ms": 1700.006,
+      "pair": 1,
+      "plies": 118,
+      "result": "loss",
+      "side": "X"
+    },
+    {
+      "max_baseline_ms": 1700.003,
+      "max_candidate_ms": 1700.003,
+      "pair": 2,
+      "plies": 23,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 684.216,
+      "max_candidate_ms": 1700.005,
+      "pair": 3,
+      "plies": 27,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1700.004,
+      "max_candidate_ms": 1700.003,
+      "pair": 4,
+      "plies": 25,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 983.353,
+      "max_candidate_ms": 1700.005,
+      "pair": 5,
+      "plies": 21,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 24.659,
+      "max_candidate_ms": 1700.004,
+      "pair": 6,
+      "plies": 17,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1700.003,
+      "max_candidate_ms": 1700.006,
+      "pair": 7,
+      "plies": 57,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1141.31,
+      "max_candidate_ms": 1700.01,
+      "pair": 8,
+      "plies": 37,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1506.236,
+      "max_candidate_ms": 1700.002,
+      "pair": 9,
+      "plies": 23,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 0.52,
+      "max_candidate_ms": 0.039,
+      "pair": 11,
+      "plies": 9,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 671.064,
+      "max_candidate_ms": 1436.469,
+      "pair": 12,
+      "plies": 23,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1700.002,
+      "max_candidate_ms": 1700.005,
+      "pair": 13,
+      "plies": 49,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 135.028,
+      "max_candidate_ms": 1700.004,
+      "pair": 14,
+      "plies": 17,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 0.326,
+      "max_candidate_ms": 1429.727,
+      "pair": 15,
+      "plies": 13,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1700.186,
+      "max_candidate_ms": 1700.003,
+      "pair": 16,
+      "plies": 21,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 224.189,
+      "max_candidate_ms": 1700.003,
+      "pair": 17,
+      "plies": 19,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 633.279,
+      "max_candidate_ms": 1700.012,
+      "pair": 18,
+      "plies": 31,
+      "result": "loss",
+      "side": "O"
+    },
+    {
+      "max_baseline_ms": 1700.002,
+      "max_candidate_ms": 1700.062,
+      "pair": 18,
+      "plies": 44,
+      "result": "loss",
+      "side": "X"
+    },
+    {
+      "max_baseline_ms": 1700.002,
+      "max_candidate_ms": 1700.002,
+      "pair": 19,
+      "plies": 23,
+      "result": "loss",
+      "side": "O"
+    }
+  ],
+  "pair_scores": [
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.25,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    1.0
+  ],
+  "paired_bootstrap_95_interval": [
+    0.3875,
+    0.5875
+  ],
+  "pairs": 20,
+  "promotion": "NOT_ACCEPTED_PHYSICAL_UAT_REQUIRED",
+  "replay_verified": 40,
+  "seed": 42,
+  "strength_note": "descriptive paired bootstrap; finite opening suite, shared CI runner variation; not Elo",
+  "tournament_status": "COMPLETE"
+}

@@ -1,12 +1,179 @@
+## P011.2c — Neon Arena UI candidate (isolated)
+
+**P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_XVFB_TECHNICAL_PASS_AT_93ee5de; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+
+## P011.2c.1 — Pixel checks across resets
+
+At `e9853c1`, the Engine panel uses the player's color on handoff. The result keeps the search stats and move on one line. Across two modes, 68/68 pairs matched outside the count band and 68/68 clean/probe pairs matched in full. Both desktop CI jobs passed 404 tests each. On Xvfb the original 60-sample p95 was **20.4118 → 13.7288 ms**, below 25.51475 and 50 ms. The separate compact-counter comparison was slower at **13.6636 → 16.9091 ms**. See the review for all nine comparisons and the small differences against a fresh repaint. Physical UAT remains open.
+
+[Pixel review and screenshots](docs/evidence/P011.2c.1-pixels-e9853c1.md) · [Runs and hashes](docs/evidence/p011-pixels/runs.json) · [Next steps](docs/evidence/p011-cost/next.md)
+
+## P011.2c.1 — Visual refinement cost
+
+The frozen stable-heading and refinement builds show higher first-X detection latency in both modes after refinement. Timestamped reads at 1 ms polling still separate many paired observation intervals. Private probes measured additional right-panel damage, clip work and text repaint. Moving the count next to its label at `b3147a7` removed its separate damage rectangle and brought the original 60-sample p95 to **10.2380 ms** against **13.4560 ms** baseline, below 18.4560 ms and 50 ms. Linux and Windows passed 403 tests each. The visual artifact validates 24 exact hover restoration pairs and minimum-size scrolling. The original counter pixel failure remains archived. [Cost review](docs/evidence/P011.2c.1-cost-b3147a7.md)
+
+## P011.2c — Visual refinement on Xvfb
+
+[Independent review](docs/evidence/P011.2c-refinement-93ee5de.md) · [measurements, hashes and frame checks](docs/evidence/p011-93ee5de/acceptance.json) · [original evidence ZIP](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715047883/artifacts/16962785064)
+
+At `93ee5de`, the scroll thumb clears the controls, including at 900×620. The coordinate field and action fit above the fold. Wheel input reaches the history below. The panel shows a compact Expert badge and six recent moves in two columns. Four amber corners mark the latest move. Hover stays in one cell and restores exactly at all three sizes. Windows and Linux passed 403 tests each. All 184 archived PNGs and 160 timings were checked. **Original p95 was 13.4670 ms baseline and 13.5280 ms candidate**, within 50 ms and 18.4670 ms. Only 60 observations count toward this gate.
+
+The direct, separate 20-sample comparison against the stable heading build showed **10.1777 → 13.5279 ms** p95 (+3.3502 ms). Nine of ten candidate observations were slower. Preserve this finding alongside the passing gate. It measures the combined visual changes on one host. More information is needed to identify an individual cost.
+
+### Development plan
+
+1. Compare incremental and full repaint on the saved strips. Measure the cost of the Engine handoff, reset and next move separately. Preserve previous failures and the original acceptance schedule.
+2. Confirm high-DPI layout and native input on Windows and Linux. Cover keyboard coordinates, scroll, all modes, undo, reset, swap and the winning line. Record real active-frame intervals, physical latency and human visual review separately. No desktop sign-off yet.
+3. Keep the frozen P010 audit and original package bytes intact. No merge or release.
+
+## P011.2b — Engine first move accepted on Xvfb
+
+[Attribution and direct renderer measurements](docs/evidence/P011.2b-first-move-ceb616a.md) · [controlled repair and acceptance](docs/evidence/P011.2b-first-panel-0c869d6.md) · [raw measurements and artifact hashes](docs/evidence/p011-0c869d6/acceptance.json)
+
+At `ceb616a`, the Engine thinking heading wrapped and displaced the panel. The isolated probe recorded a median 26 damage rectangles and 870 clip adjustments against 5 and 163 with two players. At `0c869d6`, a compact Engine heading preserved the explicit thinking status and stopped this displacement. Windows and Linux passed 401 tests each. Original first-X p95 was **13.7755 ms baseline and 10.3801 ms candidate**, passing both 50 ms and 18.7755 ms. The four diagnostic groups remain separate. The frozen-cache comparison alone improved 39.0909 → 10.0497 ms. All 16 strict hover pairs were identical. Earlier failures remain recorded.
+
+## P011.2b — CI-host runtime attribution (historical)
+
+[Independent review](docs/evidence/P011.2b-attribution-24123e5.md) · [24123e5 data](docs/evidence/p011-24123e5/audit.json) · [376b223 data](docs/evidence/p011-376b223/audit.json) · [d42020a data](docs/evidence/p011-d42020a/audit.json)
+
+The first two attempts remain incomplete. Coordinate edits lost event evidence at `24123e5`. The 120 ms post-hover image still showed the entire overlay at `376b223`. Both harness repairs preserve failed observations and the strict zero-pixel requirement. At `d42020a`, ordinary CI and the separate diagnostic completed. Independently reviewed 90 first moves, nine untraced dense lanes, nine intrusive lanes, 4,320 instruction samples and 216 coordinate edits. First-move p95 was 16.4464 / 42.0385 / 39.0436 ms for original / overdraw / cache. Bounded cache improved the dense-board comparison against overdraw. At that stage the Engine first-move gap remained unexplained. The original `86d826b` run failed at 28.645 ms against 14.674 ms. No diagnostic sample enters acceptance.
+
+Earlier entries below record the history of each experiment. Their pending actions are superseded by the current plan above.
+
+P011.2: [preflight evidence](docs/evidence/P011.2-preflight-e788730.md). Added real X11 framebuffer screenshot/latency evidence on Linux with exact original accepted baseline, paired 30 positions per variant, three resize sizes, actual hover/move/reset and independent evidence verifier. No physical UAT, FPS or candidate visual acceptance until actual evidence is reviewed.
+
+P011.2b: [first-attempt failure and remediation evidence](docs/evidence/P011.2b-first-attempt-5a9b1fc.md). Ordinary exact-head CI 2/2 PASS, 394 tests per OS. Visual run 49516235330 failed at baseline startup: dynamically loaded XKB X11 library missing/unloadable. Add `libxkbcommon-x11-0` to the technical runner, verify SONAME and required symbols before build, and retain complete startup stderr on failure. New exact-head workflow pending; no screenshot or paired latency acceptance yet. Original packages, UI application source, engine and Cargo.lock unchanged in this remediation.
+
+P011.2b remediation: [exact-head failure and detector repair evidence](docs/evidence/P011.2b-remediation-291ddcf.md). Ordinary CI 2/2 PASS (394 tests per OS); XKB runtime 4/4 symbols PASS. Visual run 49517496880 rendered the baseline and the actual Neon Arena candidate, but the legacy bounding-box detector incorrectly included same-RGB pixels from the side panel. Baseline lane 0 completed (15 samples, five screenshots); candidate failure screenshot reviewed independently. Corrected detector requires 15 regular bands per axis and all 225 empty cell interiors, preserving the original exact-RGB, square and density gates. Local regression 8/8 and exact archived screenshot replay 4/4 PASS. New exact-head CI and full paired runtime evidence remain pending. No change to application source, Cargo.lock, frozen P010 or original accepted packages.
+
+P011.2b render integrity: [exact-head review and resize remediation](docs/evidence/P011.2b-grid-detector-bee14ce.md). Ordinary CI 2/2 PASS (394 tests/OS), 8/8 detector regressions and 4/4 old archive replays PASS. Actual candidate render at 1200×840 and 900×620 passed; resize to 1408×1056 revealed real cyan overpaint outside the changed cell, consistent with Tiny-Skia unclipped widget shadow rendering (not a detector false negative). Keep exact RGB gates, reject the corrupted archived screenshot, eliminate custom widget shadow blur and retain cyan borders/board mark halos. Full fresh A/B/B/A still required; candidate binary retained solely as an internal CI evidence member for independent execution. Added full-grid checks after hover/reset. Engine/provider/Cargo.lock, original packages and frozen P010 unchanged. No distribution or physical UAT clearance.
+
+P011.2b final rendering integrity: [independent exact-head evidence](docs/evidence/P011.2b-rendering-c346b4e.md) and [summary JSON](docs/evidence/p011-c346b4e/final.json). Exact head `c346b4e0d4fff440111bd1dbfad2cad1e0ae043e`, ordinary run 49524261937 and visual run 49524261707: 3/3 jobs PASS, 395 tests per OS, 20/20 verified screenshots, 72/72 full-grid checks, all 60 first-move observations. Former cyan overpaint not reproduced. Performance proxy FAIL (candidate p95 232.867 ms vs 13.605 ms baseline, 17.12x; target <=50 ms AND <=18.605 ms in this run). Independently reproduced slow hover on verified candidate binary and sampled main-thread raster gradient symbols. Targeted solid large surface fills, retain small gradients/mark halos; fresh original baseline acceptance plus separately scoped frozen gradient candidate A/B/B/A diagnostic pending. No P011.2c visual refinement, physical UAT, or distribution approval until appropriate gates. Frozen P010, original packages, engine/provider/Cargo.lock unchanged.
+
+P011.2b performance remediation review: [final evidence](docs/evidence/P011.2b-performance-8171fc6.md) · [machine-readable summary and raw samples](docs/evidence/p011-8171fc6/final.json). Exact head `8171fc6ea3e19315582b92ca692c9cfea1081875`: ordinary/visual CI 3/3 PASS, 396 tests per OS, independent ZIP/40 PNG digests, 80/80 samples, 104 empty-grid checks. Same-run gradient ablation p95 229.712 → 68.211 ms (-70.31%), but original acceptance baseline 13.749 vs candidate 70.823 ms (required <=18.749 AND <=50 ms): FAIL. Four actual 1408×1056 empty screenshots retain 164 cyan-like edge pixels despite passing center checks. Local exact-binary probe reproduces residual UI latency; candidate mask raster samples support reducing repaint area. Candidate-only repair: no duplicate full-window background quad, static grid/label cache persists across moves, piece/hover geometry uses bounded live paths, filled hover border instead of stroke; stronger whole-grid pixel and pinned replay checks. Full fresh original gate and separate 20-sample solid→bounded-damage A/B/B/A pending. Numeric gate explicitly fails CI after capturing diagnostics if exceeded; upload remains always. No P011.2c yet; frozen P010, original packages, rules, engine, provider and Cargo.lock unchanged. No physical UAT or release.
+
+P011.2b bounded damage: [failure disposition and actual local reproduction](docs/evidence/P011.2b-bounded-damage-745528f.md). Exact head `745528f43631ed757ab0f05e3cd5020300616a5d`: Windows/Linux CI 2/2 PASS, 397 tests per OS; 6/6 archived hover-edge replays PASS; visual run 49591972322 failed strict whole-board restoration before candidate timing. Verified original artifact, eight declared PNGs, baseline-only 15 samples. All three candidate sizes rendered without cyan residual. CI comparison and exact-binary local reproduction (5/5 adjacent hover sequences) identify 78 differing lattice pixels, max RGB channel delta 2. Do not relax equality. Candidate-only raster repair uses snapped opaque lattice strips and a three-logical-pixel hover guard; preserve static grid cache, bounded piece geometry, 60+20 sample schedules and all numeric gates. New archived exact-difference replay and actual before/after ROI snapshots allow independent restoration verification. Physical scale factors other than tested 1x and late-game/dense-board performance remain unverified. P010 has independently advanced its documentation, audit tooling and workflows; this UI repair does not modify that branch. Frozen P010 application/lock and original packages unchanged. No P011.2c, UAT or release until required evidence.
+
+P011.2b Raster Edge: [final evidence](docs/evidence/P011.2b-raster-edge-c3de0a3.md) · [machine-readable summary and raw samples](docs/evidence/p011-c3de0a3/final.json). Exact head `c3de0a33ad7ef5186ba46061260bd736ed16169b`: Windows/Linux 2/2 PASS (398 tests per OS); independently verified 80/80 latency samples, 40 full-window captures, eight restoration PNGs, 104 empty-grid checks and 68 strict trace checks. Four before/after ROI pairs identical byte-for-byte, zero changed pixels. Same-run solid→raster p95 68.420→42.602 ms (-37.73%). Original acceptance p95 baseline 13.700 vs candidate 42.549 ms: absolute <=50 PASS, relative <=18.700 FAIL; numeric CI step correctly fails. Small local timing samples did not consistently reproduce the CI gap. Source inspection and click sampling justify testing redundant masked paint, not a proven residual root cause. Isolate removal of the opaque left-panel fill behind the opaque canvas; retain border and cached nonoverlapping navy margin strips, right panel unchanged; dark theme gutter around canvas is a deliberate visual tradeoff. Fresh 60-sample acceptance, existing 20 solid-reference diagnostic and new 20 same-host raster-reference diagnostic, strict restoration unchanged. No P011.2c until full performance gate passes. Frozen P010, engine, provider, Cargo.lock and original packages unchanged; no physical UAT, merge or release.
+
+## P011.2b — bounded cache experiment
+
+[Board overdraw evidence](docs/evidence/P011.2b-overdraw-50f920f.md). Original numeric gate still fails. Independently audited 100 samples, 60 screenshot hashes and dimensions, 16 restoration images, eight exact pairs and 8100 empty centers. Source inspection identifies repeated construction of unchanged piece geometry on redraw. Experiment: cache the occupied-cell union using Iced draw_with_bounds, clear on snapshot changes, retain existing static grid and hover paths. This is not a measured bottleneck attribution: cached union damage may increase move cost. Retain all original acceptance/replay gates and existing diagnostic groups; add separate 20-sample pinned overdraw reference A/B/B/A. No local Rust compile or new profiling measurement claimed. Physical UAT, dense-board performance and DPI remain unverified. No merge or release.
+
+P011.2b bounded cache remediation: [exact-head independent evidence](docs/evidence/P011.2b-bounded-cache-86d826b.md) · [120 raw measurements and audit JSON](docs/evidence/p011-86d826b/final.json). At `86d826b936044ae9a616fb95e70b6d62a3a0c33d`, ordinary Windows/Linux 2/2 PASS (400 tests/OS); visual run 49671696480 all observations and ablations completed, numeric gate FAIL. Independently verified original ZIP and references, 80 captures, 32 played X/O count checks, 10,800 empty centers, 24 restoration images and 12 exact zero-pixel pairs, 14 archived replays. Baseline 9.674 vs candidate 28.645 ms p95: absolute <=50 PASS, relative <=14.674 FAIL. Isolated overdraw-to-cache p95 28.646→28.843 ms (+0.69%, 3/10 faster); no demonstrated cache benefit. Local exact-binary profiling did not consistently reproduce CI gap; mask_u8 appears but no causal residual bottleneck established. Actual local Xvfb winning line, undo, populated resize and reset pass; not physical UAT. Next CI-host runtime attribution on pinned binaries before further renderer remediation. No P011.2c yet, no engine/provider/lock/P010 changes, no merge/release.
+
+## P011.2b — CI-host runtime attribution (implementation, diagnostic-only)
+
+Dedicated [workflow](.github/workflows/p011-attribution.yml), [harness](tools/p011-runtime-attribution.py) and [verifier](tools/verify-p011-attribution.py). Input pins: original P008 Linux archive 16858296275; frozen overdraw 16908862557; bounded cache 16942741842. All archive and ELF binary digests are checked before execution; original manifest checked with frozen P009 verifier. The prior failed numeric acceptance at 86d826b is unchanged.
+
+One Ubuntu 24.04 Xvfb runner executes six balanced permutations (5 fixed positions per variant per block, 90 first-move observations total; no tracing). Three balanced cyclic blocks each for separate untraced and intrusive dense lanes, actual two-player fixture 64 then 72 stones, no terminal line, per-position color checks, empty/occupied hover, strict before/after pixel equality and coordinate-input panel edits. Timing is first visible X/O ROI, not display scanout. Record raw untraced measurements, stage windows and main-thread /proc schedstat and context-switch deltas. Separate parent-only ptrace IP samples with ELF PT_LOAD mapping and raw addresses; symbol counts are not CPU-time fractions. If tracing is denied or incomplete, preserve explicit status and raw partial samples; do not substitute invented measurements. Full-frame changed pixels/bounding boxes are visible-difference observations, NOT renderer damage bounds. Exact cache hit/miss, invalidation time, mask and mark raster durations are unavailable from immutable binaries without suitable instrumentation; use stage-specific samples only as evidence to design a later isolated probe, not as proof of a causal hotspot. Coordinate field edits use fixed dwell and no latency assertion due to caret blink. No changes to renderer, engine, provider, Cargo.toml, Cargo.lock, P010, accepted packages or existing 120-sample acceptance workflow. No cherry-picked reruns; no P011.2c, physical UAT, merge or release. The completed independent review is linked at the top of this document.
+
+P011 attribution preflight: [first-attempt failure and targeted harness remediation](docs/evidence/P011.2b-attribution-preflight-160a48f.md). Run 49701333208 stopped before runtime because shallow checkout lacks prior commit object; independently matched original 172-byte failure artifact (head.txt only). Pin the exact source tree and Cargo blobs instead. Actual local original 72-stone fixture verified; 112-pixel adjacent-hover residual in frozen original reference is preserved as diagnostic, not a candidate gate failure. Both Neon variants must still restore exactly. Explicit X11 input focus corrected local no-keyboard-input failure; preserve actual typed-field evidence. No new CI latency samples, no causal bottleneck established. See the later attempts and status above.
+
 # Caro Iced v0.2.0 — Đấu AI
 
 Ứng dụng desktop mẫu độc lập bằng Rust + Iced 0.14.0. Không sử dụng trình duyệt, Python hay JavaScript lúc chạy. Renderer Tiny-Skia CPU, bàn cờ Canvas, giao diện tiếng Việt. Bản P000 đã qua CI build/test Windows/Linux; kiểm thử desktop thực tế vẫn chưa thực hiện.
 
+## EXPERIMENTAL DEVELOPMENT BRANCH — P001–P006
+
+This candidate branch is isolated from the P000 physical UAT gate on master. It is not a release, and cannot replace the accepted P000 source until evidence supports it. P001/P002 source port: VCF/VCT, selective attacker/exhaustive defender, defensive pre-screen, tactical candidate retention, threat quiescence, killer/history ordering, expanded corpus and nine tactical regression tests. The screenshot fixture covers only the visible crop. The pre-cache P006 candidate passed run 49251549824; see master evidence. The 12-ply strategic / 24-ply tactical maximum and 1700 ms budget are configuration, not guaranteed depth or speed. UNKNOWN is not safe or losing; heuristic mate scores are never proof. No dependency, UI renderer, lockfile, rule or application-mode changes.
+
+### Candidate checkpoints P003–P006 (implementation pending CI and measurement)
+
+| Phase | Source implementation | Acceptance |
+|---|---|---|
+| P001 | VCF/VCT, defensive proof screen, threat quiescence | Exact-head CI PASS; physical/strength gates remain |
+| P002 | Tactical regression corpus including screenshot and remote counters | Exact-head regression CI PASS; expand loss corpus |
+| P003 | Conservative quiet LMR, full aspiration retry, killer/history/countermove | Pending paired strength and latency comparison |
+| P004 | One reusable bounded TT allocation; old entries ordering-only (depth=0), no stale bound cutoff | Pending regression and profiling; warm-up/queue changes remain conditional |
+| P005 | Opt-in two-lane shared-deadline search, private TTs, no UI activation | Prototype only; not full shared-TT Lazy SMP, not approved to enable |
+| P006 | Color-swapped equal-budget self-play against pinned P000 engine, fixed seeded openings, cap distinct from draw, paired descriptive interval | 40 games complete, strength superiority not established |
+
+Candidate CI correction: run 49250789086 Windows passed 25/25 library + 11/11 application tests and release build, but benchmark failed on the newly added quiet-midgame fixture because move 9 already won. Replaced it with three independently checked nonterminal fixtures (16, 22, 28 stones), added a unit test validating every benchmark fixture and immediate-win absence in quiet cases. Exact-head CI must be rerun. Added an automatic Ubuntu-only P006 full-budget pilot (2 color-swapped pairs, 1700 ms, max 225 plies, seed 42) with evidence artifact; this is a small descriptive pilot, not strength acceptance. 
+
+No production promotion. P000 CI passed; physical UI evidence is still missing. P001–P006 source work is isolated on this branch by design and does not waive acceptance gates. Candidate still uses a single Expert setting, 12 strategic ply, 1700 ms turn budget. A selective mate score is not a certificate. See [candidate evaluation protocol](docs/P001_P006_EVALUATION.md).
+
+### P006.1 — Incremental tactical cache experiment
+
+Parent `4fb87af40843996454664175e3bd39c3e5191863` remains pinned for its full-budget tournament. This separate branch tests a semantics-preserving hot-path change: cache per-line four-seed flags and exact winning-hole masks, update only the four lines touched by a move, restore on undo, and deduplicate winning holes in board-index order. The old four-seed query scanned all packed lines, and winning-move enumeration scanned all empty cells and looked up threats. The new seed query is O(1); exact winning holes are read from line masks. Neither proof semantics, LMR policy, search budgets, nor default worker count are changed.
+
+New tests: exhaustive 9,840 short ternary lines, 2,048 randomized play/undo states against independent directional scans, and crossing-hole deduplication, plus existing cache/reference tests. Exact-head CI passed at fb17bc7; controlled paired runtime measurement required before claiming a speedup.
+
+### P006.1 — Exact-head CI PASS
+
+Run [49252444487](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49252444487): 2/2 jobs, 81 test executions per OS, 80/80 benchmark samples <=2000 ms (worst 1700 ms). Full-budget pilot was skipped on this branch; smoke is not strength evidence. [CI evidence](docs/evidence/P006.1-cache-ci-fb17bc7.md).
+
+### P006.2 — Extended tournament / A-B evaluation
+
+**Checkpoint: P006.3a — P006.2_CI_AND_TOURNAMENT_PASS / STRENGTH_REVIEW_DESCRIPTIVE_COMPLETE / DIAGNOSTIC_REPLAY_NEXT.** Engine and Cargo.lock frozen. New dedicated workflow runs four five-pair shards (40 full-budget games total) plus a same-run fixed-depth comparison with exact pre-cache source. Independent replay of every recorded move and per-move timings; aggregated result only after all four shards. [Protocol](docs/P006_2_EXTENDED_TOURNAMENT.md). Results: 19W/20L/1D, 48.75%, paired 95% interval 38.75–58.75%; no superiority established. Both engines 640 timed moves, zero >2s. Normal CI 174 test executions per OS, 80/80 benchmark samples <=2s. All six artifacts independently rehashed; all 40 games replayed. [Final evidence](docs/evidence/P006.2-final-ee023f6.md), [strength review](docs/P006_3_STRENGTH_REVIEW.md). P006.3a: diagnostic loss replay/telemetry before any engine patch. P006.4 targeted remediation only if justified; P006.5 consolidated acceptance; P007/P008/P009 provider/packaging/runtime. Physical UAT still required; no promotion or default parallel activation.
+
+### P006.3a — Tactical diagnostic replay and search telemetry
+
+**Active checkpoint: P006.3b — EXACT_HEAD_CI_PASS / 244_CASE_DIAGNOSTIC_PASS / P006.4_QSEARCH_EXPERIMENT_NEXT.** Branch `candidate/p0063a-diagnostics`, parent `614414570e8ee84cc8c82828e1356e751ed75926`. Parent documentation CI 49261236240 and master documentation CI 49261293338 both 2/2 PASS. Implemented all 244 historical loss decisions, independent short-proof/root/horizon checks, opt-in stage and root-probe telemetry, same-run full-turn A/B versus frozen source and equal-work PVS comparison. [Protocol and acceptance](docs/P006_3A_DIAGNOSTIC_REPLAY.md). No engine policy change. Exact-head CI 49262731978 and diagnostic run 49262732122 both PASS (2/2 and 6/6), 210 tests per OS, 80/80 benchmark samples <=2s; 244/244 cases, 174/174 exact fixed-work matches, 2828/2828 root probes, 1548 short claims independently verified, 146 longer claims unverified. PVS 96.30% aggregate traced time, qnodes 91.10% of strategic nodes (not time). [Final diagnostic evidence](docs/evidence/P006.3b-final-4455128.md). P006.4: isolated qsearch candidate-generation experiment; preserve scheduler, proof semantics, frozen source, physical UAT/strength gates. No merge or release.
+
+### P006.4 — Quiescence candidate-generation experiment
+
+**Active checkpoint: P006.4b — EXACT_HEAD_CI_PASS / FIXED_WORK_EQUIVALENCE_PASS / PERFORMANCE_SCREEN_PASS / P006.5_STRENGTH_PENDING.** Tested `ac6feb398c1d3580d5f0801d4ef320e15ba10caf`: normal CI 2/2, diagnostic 6/6, 247 test executions per OS, 244/244 full turns, 522/522 exact fixed-work tuples, 1.24149x aggregate and 1.24725x median speed ratio, all 4 shards faster. All five ZIPs independently rehashed. [Final evidence](docs/evidence/P006.4b-final-ac6feb3.md). P006.5: diverse predeclared opening suite and paired equal-budget strength tournament versus frozen comparators. Physical UAT and strength promotion remain pending; no merge or release.
+
+### P006.5 — Diverse Opening & Paired Strength Tournament
+
+**Active checkpoint: P006.5b — EXACT_HEAD_CI_PASS / 160_GAME_EXECUTION_PASS / STRENGTH_NOT_ESTABLISHED / P006.6_LOSS_DIAGNOSTIC_NEXT.** Tested `403b06b904246d12cc046985e1b823a7b363964d`: normal CI 2/2, 310 tests per OS, 80/80 benchmark samples <=2s; tournament regression 105/105 and 16/16 shards, 160/160 games independently replayed, 17/17 ZIP hashes and manifests verified, 6587 timed turns <=2s, zero immediate tactical violations. P0063 43W/36L/1D, score 54.375%, interval 47.5–61.25%, PASS; P000 42W/36L/2D, score 53.75%, interval 46.25–61.875%, strength NOT_ESTABLISHED. Workflow intentionally failed only the preregistered strength assertion; no selective rerun. [Final evidence](docs/evidence/P006.5b-final-403b06b.md). P006.6: controlled replay of all 1353 decisions in 72 losses before any search policy change. No promotion, physical UAT, merge or release.
+
+### P006.6 — Controlled loss diagnostics
+
+**Active checkpoint: P006.6b — EXACT_HEAD_CI_PASS / LOSS_DIAGNOSTIC_PASS / NO_REPRODUCIBLE_BOUNDED_TACTICAL_DEFECT / P006.7_PVS_HOT_PATH_EXPERIMENT_NEXT.** Exact f4d55aa: 14/14 CI jobs, 348 test executions per OS, 38/38 dedicated regression, 1353 loss decisions and 2706/2706 traced replays, 9/9 ZIP hashes, 33230/33230 root probes, zero avoidable bounded losses, zero missed short opportunities, zero >2s. PVS 96.193% wall, qnodes 90.081% of strategic nodes; 1528 long claims unverified. [Final evidence](docs/evidence/P006.6b-final-f4d55aa.md). P006.7 controlled capped distinct-winning-hole query experiment; no strength retest or production promotion. No merge or release.
+
+### P006.7b — Final performance disposition
+
+**EXECUTION_PASS / PERFORMANCE_NOT_ESTABLISHED / NO_PROMOTION.** Exact bfe556cc54385dece4c6b2fcf27286b420c4c1ca: 1353 historical positions, 2706 full-turn calls, 3066/3066 identical fixed-work tuples, 9/9 original artifact ZIP hashes and manifests independently verified. Aggregate 1.0050776x < registered 1.03x; summary job intentionally failed performance assertion only. Preserve the rejected experiment at [independent final audit](https://github.com/learn-rust-with-me/caro-expert/blob/a531119b5b1faad1a797295b1f4422afbdbbe19b/docs/evidence/p0067-bfe556c/INDEPENDENT_REVIEW.md). Do not cherry-pick its engine patch.
+
+### P006.8b — Native/symbol calibration acceptance
+
+**Current active checkpoint: EXACT_HEAD_CI_PASS / NATIVE_SYMBOL_CALIBRATION_PASS / HOSTED_PERF_BLOCKED / OPERATOR_PROFILE_PENDING / NO_SUPPORTED_PATCH.** Tested `3e728ccf4821164342ca7f84e5ac759e53e0839c`: [CI 49478266155](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49478266155) 2/2 PASS, 383 tests per OS; [preflight 49478266065](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49478266065) 1/1 PASS, 35 tests; [calibration 49478266181](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49478266181) 9/9 PASS. All 12 job logs inspected; 10/10 original ZIP hashes and 173 manifest entries independently verified; 72 losses, 1353 positions, 1022 eligible fixed positions, 3066 paired comparisons (6132 exact archived tuples), 2706 full turns, 0 illegal/missed mandatory moves, 0 avoidable bounded losses, 0 >2s. Fixed-work symbol/native wall ratios 0.982886877 aggregate, 0.990225637 median, worst shard 1.007517731 (registered gates PASS). These are flag overhead measurements, not engine improvement. Frozen engine/board/lockfile unchanged. Hosted perf blocked in all 8 shards and preflight; local audit host had no perf executable, although the unprivileged cpu-clock syscall opened. No actual sampler evidence or bottleneck selected. [Protocol](docs/P006_8_PVS_PROFILE.md) · [Final acceptance](docs/evidence/P006.8b-final-3e728cc.md) · [Independent digests and metrics](docs/evidence/p0068-3e728cc/independent.json). **P006.8c status:** evidence commit CI 49485871971 2/2 PASS (383 tests/OS). Hosted perf remains blocked; current non-root Linux sampling-event probes at 499/199 Hz both returned EACCES and perf/rustc are absent. Operator launcher delivered, syntax and actual blocked-path archive verified; actual operator profiling still BLOCKED pending an eligible host. Use [Ubuntu launcher](tools/P0068c-operator.sh) from a normal user: `bash P0068c-operator.sh --probe-only`, then `--full` only if the real probes pass. Tested engine/driver stays at the exact source above. [P006.8c blocker evidence](docs/evidence/P006.8c-operator-blocked.md). No cherry-pick, engine patch, strength retest, merge or release.
+
+### P007.2 — AI provider technical acceptance (candidate)
+
+**Active development checkpoint: P007_TECHNICAL_PASS / REAL_PROVIDER_UAT_PENDING / P008_PACKAGING_NEXT.** On 2026-12-15 the operator explicitly deferred P006.8c actual execution to continue the roadmap. P006.8b native/symbol acceptance remains valid; P006.8c actual sampling, P006.8d attribution and P006.9 conditional engine remediation remain NOT_RUN / NOT_ESTABLISHED, never PASS. No profiling inference or strength promotion. Branch `candidate/p007-ai-provider` is based on `f017765ff9abb2c17641d55efde8609538e13f78`; original P006 branch and master are not merged or changed. Evidence/launcher CI [49488166011](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49488166011), attempt 1, passed 2/2 jobs, 383 tests per OS, logs inspected. Frozen engine, board and dependency blobs are unchanged.
+
+P007.1 adds a provider selector (Ollama and local OpenAI-compatible Chat Completions), HTTP timeout presets 5/10/25 s (default 25), strict candidate validation, safe URL guard, fallback and socket-based contract tests. The three gameplay modes remain; default offline Rust Expert remains single-worker 12 ply / 1700 ms. Endpoint authentication and hosted OpenAI service integration are explicitly out of scope. No real Ollama or compatible-server UAT has run. See [P007 AI Provider](docs/P007_AI_PROVIDER.md). Exact-head `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a`: [CI 49489477219](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49489477219), attempt 1, 2/2 jobs PASS, 392 test executions per OS (11 provider tests per OS, 9 net new), both locked builds PASS and recorded benchmark maximum 1700 ms. Full logs reviewed; no CI repair or rerun. [Final acceptance](docs/evidence/P007.2-final-dfc2633.md) · [Machine-readable evidence](docs/evidence/p007-dfc2633/technical.json). P008 candidate packaging may proceed separately; real model and desktop UAT remain NOT_RUN.
+
+### P008.1 — Windows/Linux candidate packaging
+
+**Historical P008.1 checkpoint: P007_TECHNICAL_PASS / P008_FIRST_ATTEMPT_INDEPENDENT_FAIL / EOL_FIX_CI_PENDING / RUNTIME_UAT_PENDING.** Separate branch `candidate/p008-packaging`, based on P007 final evidence `6e1682db82fbe16ee6444a1f6f5aab94cb6fe9ce`; accepted application source `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a` remains byte-identical. [P008 packaging plan](docs/P008_PACKAGING.md). Produce native x64 Windows ZIP and Ubuntu 24.04 GNU/Linux tar.gz, exact source/run metadata, SHA-256, per-file manifests, dependency metadata, native loader report and independent archive audit. GitHub Actions internal candidate artifacts only, not installer/public release. Project root LICENSE is absent and third-party redistribution clearance is not established; do not redistribute. Real provider and desktop UAT remain NOT_RUN. P006 profiling deferred by user; no engine remediation/merge/release. First exact-head `0b1c6bb2c98f10d7256bc5f917f7152f2d975380`: ordinary CI [49494400775](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49494400775) 2/2 PASS (392 test executions/OS); package run [49494400889](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49494400889) attempt 1 native 2/2 PASS, independent FAIL (`lock SHA-256 mismatch`). Both original artifacts preserved. Confirmed Windows CRLF checkout bytes account for the lock and QUICKSTART digest differences. Added LF checkout attributes and raw Git blob checks before/after build, canonical independent verification and real Git EOL regression; no app source or lock blob changed. [First-attempt evidence](docs/evidence/P008.2-first-attempt-0b1c6bb.md). Full new-head attempt required; no mixing old/new artifacts. P009 was conditional on technical package PASS; see final acceptance below.
+
+### P008.2b — Final package technical acceptance
+
+**Accepted P008 checkpoint: P008_PACKAGE_TECHNICAL_PASS / P009_RUNTIME_UAT_PENDING / NO_RELEASE.** Exact `53dbe31517e7b5b7e60859946e7fe6a073b27f91`, ordinary CI [49496358034](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49496358034) 2/2 PASS (392 tests/OS, worst recorded Expert benchmark 1700 ms); packaging [49496358146](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49496358146) 3/3 PASS, 8 verifier tests/OS including Git EOL regression. All 5 job logs fetched and reviewed; 3/3 original ZIPs independently rehashed, 2/2 inner archives and binary headers/hashes, 10 manifest entries, 491 dependency identity memberships and 8 frozen source digests verified. No old artifacts mixed. [Final evidence](docs/evidence/P008.2b-final-53dbe315.md) · [Machine-readable audit](docs/evidence/p008-53dbe315/technical.json). P009 may now prepare a package-pinned operator harness, without rebuilding application or marking runtime UAT PASS. Physical desktop, real providers, license and redistribution gates remain pending. No merge/release.
+
+### P009.1 — Runtime operator harness (candidate)
+
+**Historical P009.1 checkpoint: P008_PACKAGE_TECHNICAL_PASS / P009_ORIGINAL_CI_PASS / P009_EVIDENCE_STATUS_FIX_CI_PENDING / ACTUAL_RUNTIME_UAT_NOT_RUN.** Isolated branch candidate/p009-runtime from P008 final evidence `9ba263008a842ab1e73549ab92cd2a0278b3534b`. Standalone Python standard-library [operator harness](tools/p009-operator.py) verifies accepted original Actions ZIP, inner archive and binary/manifests/frozen pins, extracts to a fresh temporary directory, optionally launches the native app and collects process logs and a manual checklist. No rebuild, no admin, no new Rust dependency. [Operator instructions](docs/P009_RUNTIME.md). Dedicated CI verifies actual pinned P008 artifacts and rejects tampered/missing inputs, never launches GUI. Physical desktop/provider/performance and distribution gates remain pending; no merge/release.
+
+### P009.2 — Exact-head audit and evidence-status fix
+
+Original exact `036e999e717d564c8a878d0995b03801885a7a2f`: [CI 49499900487](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49499900487) 2/2 PASS, 392 tests/OS; [harness 49499900642](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49499900642) 2/2 PASS, 3/3 cases/OS. Independent rehash of the same three P008 ZIPs and all eight frozen Git blob pins passed. Additional local technical I/O-failure injection exposed premature `static_verification=PASS` before extraction. Fixed tooling only; local Linux audit of both original packages with revised evidence and four-case suites passed 4/4 each. Full new exact-head ordinary CI and Windows/Linux harness CI required before final handoff. [Audit and remediation evidence](docs/evidence/P009.2-audit-036e999.md). No rebuild of accepted operator packages, no UAT simulation, no merge/release.
+
+### P009.2b — Final harness technical acceptance
+
+**P009_HARNESS_TECHNICAL_PASS.** Exact `51d00bcb50033206243f59b283eddfd2703c304a`: [CI 49502617874](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49502617874) 2/2 PASS, 392 tests/OS, locked release builds, recorded worst Expert wall 1700 ms; [harness 49502617962](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49502617962) 2/2 PASS, 4/4 cases/OS including extraction-failure status and retained evidence digest checks. All four full job logs reviewed. Frozen source and Cargo.lock unchanged, three original P008 ZIP hashes rechecked. [Final technical evidence](docs/evidence/P009.2b-final-51d00bc.md).
+
+### P009.3 — Actual Operator Testing
+
+**P009 checkpoint (operator deferred 2026-12-15): WINDOWS_PROCESS_EXIT_ZERO_REPORTED / REMAINING_OPERATOR_UAT_DEFERRED / LINUX_ACTUAL_UAT_NOT_RUN / NO_RELEASE.** Initial Windows operator evidence reports package verification PASS, actual process exit code 0 after 75.89 s, no stdout/stderr. Independently matched 5/5 metadata files to original accepted Windows package; no operator checklist entries completed. GUI, gameplay, provider and performance gates remain pending. [Initial Windows evidence review](docs/evidence/P009.3-windows-initial.md). The operator explicitly deferred the remaining manual steps on 2026-12-15 to continue development. Preserve the initial Windows report; no unexecuted UAT or timing gate is PASS. Next independent technical work: P010 distribution-readiness audit on `candidate/p010-distribution-readiness`; no package rebuild or P006.8c repeat. No merge/release.
+
+### P010.1 — Frozen dependency and distribution-readiness audit
+
+**Historical P010.1 local checkpoint: P009_REMAINING_UAT_DEFERRED / P010.1_LOCAL_INVENTORY_PASS / EXACT_HEAD_CI_PENDING / DISTRIBUTION_BLOCKED.** Separate branch `candidate/p010-distribution-readiness`. Original accepted package run 49496358146 attempt 1: 223 Windows + 268 Linux dependency memberships; union 275 identities (274 third-party plus app), 216 common, no metadata conflict, all third-party records declare a license string. Root license absent, notice review and advisory scan NOT_RUN. Local technical inventory and rejection checks passed against the preserved original packages and previously verified lock identity extraction. [P010 plan](docs/P010_DISTRIBUTION_READINESS.md) · [Local inventory evidence](docs/evidence/P010.1-local-inventory.md). Exact-head raw Git lock and artifact CI required; then security and notice review. No app source/lock/package modifications, no new operator steps or release.
+
+### P010.1 final acceptance and P010.2 candidate
+
+**Current checkpoint: P010.1_INVENTORY_TECHNICAL_PASS / P010.2_SECURITY_PROVENANCE_CI_PENDING / DISTRIBUTION_BLOCKED.** Exact P010.1 head `ea66bd957633085020dce4afd17a78cef2c2b39a`: ordinary CI [49512441975](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49512441975) 2/2 PASS, inventory [49512442023](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49512442023) 1/1 PASS, all three logs reviewed; independently downloaded inventory and both original P008 packages, 275/275 inventory identities match the frozen 371 lock identities. [Final evidence](docs/evidence/P010.1-final-ea66bd9.md) · [Machine-readable summary](docs/evidence/p010-ea66bd9/final.json). P010.2 adds a dated RustSec snapshot audit, all 370 registry archive checksum checks, static PE/ELF inspection and CI action inventory; findings and technical failures remain separately classified. New audit workflow uses read-only permissions and full action SHA pins; ordinary CI and inventory refs hardened using observed action commits. Original application, lock and accepted packages unchanged. No P009.3/P006.8c repetition, no UAT simulation, no merge/release.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Checkpoint: P000.3 — FINAL_CI_PASS / PHYSICAL_UAT_PENDING.**
+**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P010.2 security and provenance audit; P010.1 exact-head acceptance PASS, P010.2 exact-head CI pending. P009.2b technical acceptance PASS; P009.3 remaining operator observations explicitly DEFERRED, not PASS. Full runtime UAT remains unestablished.**
 
-Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
+Nhánh P000 lịch sử: `master` (mã ứng dụng); P007 làm việc trên nhánh ứng viên riêng, không merge master/main. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 
 ### P000 — UI responsiveness
 
@@ -57,7 +224,7 @@ Nhánh làm việc: `master` (mã ứng dụng); `main` không thay đổi. Base
 | P007 | AI provider mở rộng, timeout và fallback | Mock provider + Ollama thật |
 | P008 | Windows/Linux packaging và runtime UAT | Artifact + SHA-256 + acceptance thực tế |
 
-**Quy trình tiếp tục:** đọc mục này, xác minh HEAD và CI, xử lý lỗi P000 trước P001, cập nhật checkpoint/evidence sau mỗi giai đoạn. Commit và push trực tiếp vào `master` theo yêu cầu người dùng, không force-push, không đổi `main`, không release tự động. Kết thúc mỗi lượt phát triển, trình bày checkpoint kế tiếp cùng prompt có thể dùng lại. Không ghi PASS cho UAT/benchmark chưa chạy.
+**Quy trình tiếp tục:** đọc mục này, xác minh HEAD và CI, xử lý lỗi P000 trước P001, cập nhật checkpoint/evidence sau mỗi giai đoạn. Đối với P007, commit/push vào nhánh ứng viên riêng, không force-push, không merge master/main, không release tự động. Kết thúc mỗi lượt phát triển, trình bày checkpoint kế tiếp cùng prompt có thể dùng lại. Không ghi PASS cho UAT/benchmark chưa chạy.
 
 ### Chạy thử bản release và thu bằng chứng trên Windows
 
@@ -72,7 +239,7 @@ Script không tự nghiệm thu thao tác trên GUI. Sau khi chơi thử, mở t
 ## Chế độ
 
 - **Bot Rust (offline)**: engine chuyên dụng, không cần mạng, chỉ có Expert (rất khó).
-- **AI Ollama**: model thực sự chọn một nước từ danh sách tối đa 12 ứng viên có xếp hạng (có thể có nhiều nước chiến thuật bắt buộc); engine Rust kiểm tra nước thắng/chặn duy nhất trước, kiểm tra tính hợp lệ của phản hồi và dự phòng khi lỗi/timeout.
+- **AI Provider (local)**: Ollama hoặc máy chủ OpenAI-compatible; model thực sự chọn một nước từ danh sách tối đa 12 ứng viên có xếp hạng (có thể có nhiều nước chiến thuật bắt buộc); engine Rust kiểm tra nước thắng/chặn duy nhất trước, kiểm tra tính hợp lệ của phản hồi và dự phòng khi lỗi/timeout.
 - **Hai người**: chơi X/O luân phiên trên cùng máy.
 
 Luật được chọn cho MVP: Freestyle Gomoku, 15 × 15, X đi trước, từ 5 quân liên tục trở lên là thắng; không áp dụng luật chặn hai đầu, Renju, Swap2 hay cấm overline. Không phải luật Caro Việt Nam chuẩn chặn hai đầu.
@@ -108,7 +275,9 @@ cargo run --release
 
 Cần Rust stable và phiên desktop X11/Wayland. Ubuntu Server không GUI phù hợp để chạy Ollama, không phải để hiển thị app này.
 
-## Kết nối AI Ollama
+## Kết nối AI Provider (local)
+
+Xem [P007 AI Provider](docs/P007_AI_PROVIDER.md) cho lựa chọn OpenAI-compatible (llama.cpp/LM Studio) và timeout HTTP 5/10/25 giây. Hướng dẫn Ollama bên dưới vẫn áp dụng khi chọn provider Ollama.
 
 1. Khởi động Ollama trên PC hoặc server đã cài Ollama.
 2. Tải model nhẹ: `ollama pull qwen2.5:1.5b`. Đây là cấu hình khởi đầu, không phải kết quả đo RAM/tốc độ trên máy của bạn.
@@ -119,10 +288,10 @@ Cần Rust stable và phiên desktop X11/Wayland. Ubuntu Server không GUI phù 
    ```
 
    Giữ phiên SSH mở, trong app nhập `http://127.0.0.1:11435`. Nếu có reverse proxy HTTPS/VPN/LAN riêng được bảo vệ, dùng URL gốc phù hợp. Không mở cổng Ollama trực tiếp ra Internet; API mặc định không xác thực. App không hỗ trợ header xác thực hoặc proxy URL có path prefix ở bản này.
-4. Trong app chọn **AI Ollama**, nhập URL và tên model rồi bấm **Kiểm tra kết nối**. Test gọi `/api/tags` để xác minh model. Chọn **Ván mới** nếu muốn chơi từ đầu. X luôn đi trước.
-5. Đánh X/O; sau mỗi nước hợp lệ app gửi thế cờ và danh sách ứng viên qua `/api/chat` với JSON schema `{ "row": 8, "col": 9 }`, tọa độ 1–15. Không gửi dữ liệu tài khoản. Khi endpoint lỗi, phản hồi sai hoặc timeout 25 giây, app chuyển sang engine Rust. Nguồn nước đi được hiển thị ở panel.
+4. Trong app chọn **AI Provider (local)**, chọn **Ollama**, nhập URL và tên model rồi bấm **Kiểm tra kết nối**. Test gọi `/api/tags` để xác minh model. Chọn **Ván mới** nếu muốn chơi từ đầu. X luôn đi trước.
+5. Đánh X/O; sau mỗi nước hợp lệ app gửi thế cờ và danh sách ứng viên qua `/api/chat` với JSON schema `{ "row": 8, "col": 9 }`, tọa độ 1–15. Không gửi dữ liệu tài khoản. Khi endpoint lỗi, phản hồi sai hoặc timeout HTTP đã chọn (mặc định 25 giây), app chuyển sang engine Rust. Nguồn nước đi được hiển thị ở panel.
 
-Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp hiện chỉ là Ollama HTTP API. Có thể thay bằng model khác đã tải nếu hỗ trợ structured outputs. Model ngôn ngữ nhỏ không mặc định chơi mạnh hơn engine tìm kiếm.
+Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp chỉ dành cho máy chủ cục bộ/tin cậy, Ollama hoặc OpenAI-compatible không yêu cầu API key. Có thể thay bằng model khác đã tải nếu hỗ trợ structured outputs. Model ngôn ngữ nhỏ không mặc định chơi mạnh hơn engine tìm kiếm.
 
 ## Expert duy nhất — mục tiêu 1–2 giây
 
@@ -130,7 +299,7 @@ Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp hiện 
 |---|---:|---:|---:|
 | **Expert** | **12** | **1700 ms** | **16** |
 
-Bỏ toàn bộ tùy chọn Dễ/Trung bình/Khó. Ngân sách engine Rust giảm từ 4000 xuống 1700 ms (57,5%); đây là thay đổi cấu hình, không phải tốc độ đo thực tế. Độ sâu thực tế phụ thuộc CPU và thế cờ. Tối đa 3 ply extension; không đảm bảo luôn hoàn thành 12 ply. Nước thắng/chặn duy nhất và khai cuộc có thể trả về gần như ngay lập tức. Khi hết hạn, dùng nước từ iteration đã hoàn tất gần nhất (hoặc ứng viên hợp lệ xếp hạng cao nhất nếu chưa hoàn thành iteration). Kiểm tra deadline tại từng node; đây là ngân sách mềm, không bảo đảm thời gian wall-clock tuyệt đối dưới 2 giây trên mọi CPU hoặc khi hệ thống quá tải. Chế độ Ollama giữ riêng timeout HTTP 25 giây; không áp dụng cam kết 1–2 giây cho model ngoại vi.
+Bỏ toàn bộ tùy chọn Dễ/Trung bình/Khó. Ngân sách engine Rust giảm từ 4000 xuống 1700 ms (57,5%); đây là thay đổi cấu hình, không phải tốc độ đo thực tế. Độ sâu thực tế phụ thuộc CPU và thế cờ. Tối đa 3 ply extension; không đảm bảo luôn hoàn thành 12 ply. Nước thắng/chặn duy nhất và khai cuộc có thể trả về gần như ngay lập tức. Khi hết hạn, dùng nước từ iteration đã hoàn tất gần nhất (hoặc ứng viên hợp lệ xếp hạng cao nhất nếu chưa hoàn thành iteration). Kiểm tra deadline tại từng node; đây là ngân sách mềm, không bảo đảm thời gian wall-clock tuyệt đối dưới 2 giây trên mọi CPU hoặc khi hệ thống quá tải. Chế độ AI Provider giữ riêng timeout HTTP 5/10/25 giây; mặc định 25 giây; không áp dụng cam kết 1–2 giây cho model ngoại vi.
 
 ### Tối ưu v0.2.0
 
@@ -167,7 +336,7 @@ src/
   board.rs      Luật và board 15x15, Zobrist hash
   engine.rs     Expert-only, packed threat lookup và PVS
   lib.rs        API dùng chung cho app và benchmark
-  ollama.rs     HTTP, schema JSON, validation, kết nối
+  provider.rs   Ollama/OpenAI-compatible HTTP, timeout, JSON validation
   ui_board.rs   Iced Canvas và hit-testing
 examples/expert_bench.rs  Benchmark release
 Build.ps1       Kiểm thử, build Windows và SHA-256
@@ -188,3 +357,10 @@ UAT đề xuất: chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, rese
 - Iced 0.14 application, Canvas: https://docs.rs/iced/0.14.0/iced/
 - Ollama structured outputs: https://docs.ollama.com/capabilities/structured-outputs
 - Ollama chat: https://docs.ollama.com/api/chat
+
+### P006.6b independent verification
+
+[Independent audit](docs/evidence/P006.6b-independent.md) · [digests and flagged cases](docs/evidence/p0066-f4d55aa/independent.json). Run `python3 tools/check-p0066-proofs.py` from this checkout to verify the archived defense claims through five plies. Longer claims remain unverified. The [P006.7 A/B experiment](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49331872471) is isolated on `candidate/p0067-hole-scan` at `bfe556cc54385dece4c6b2fcf27286b420c4c1ca`. No speed or strength claim here.
+
+
+P011.2b bounded cache build failure: [exact-head evidence](docs/evidence/P011.2b-cache-build-6d30f8d.md). All three jobs failed E0596 at the second winning-line stroke: closure already receives &mut Frame. Pass it directly, retaining cache experiment and unchanged gates. No fresh latency or screenshots produced; runtime profiling and acceptance pending fresh CI.

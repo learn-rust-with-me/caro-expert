@@ -1,0 +1,246 @@
+{
+  "aspiration_retries": 471,
+  "cases": 244,
+  "corpus": "614414570e8ee84cc8c82828e1356e751ed75926",
+  "defense_counts": {
+    "all_proven_retained": 56,
+    "probed": 2828,
+    "proved_losing": 1694,
+    "removed": 1078,
+    "root_candidates": 2828,
+    "unprobed": 0
+  },
+  "fixed_depth": {
+    "aggregate_old_over_new": 1.2414896611713166,
+    "comparisons": 522,
+    "depth": 4,
+    "exact_matches": 522,
+    "median_case_ratio": 1.247248597262864,
+    "new_ns": 10974908036,
+    "old_ns": 13625234859,
+    "per_shard_ratio": {
+      "0": 1.1761494724816353,
+      "1": 1.2838537538370476,
+      "2": 1.2526593528122774,
+      "3": 1.2640125103025566
+    },
+    "positions": 174,
+    "repeats": 3
+  },
+  "frozen": "445512883ae1f802afc6706aaaf061b095d5f08f",
+  "head": "ac6feb398c1d3580d5f0801d4ef320e15ba10caf",
+  "historical_losses": 20,
+  "historical_new_move_matches": 231,
+  "largest_defense_stages": [
+    {
+      "case": 98,
+      "defense_us": 81812,
+      "pair": 5,
+      "ply": 12,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 219,
+      "defense_us": 73573,
+      "pair": 18,
+      "ply": 13,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "X"
+    },
+    {
+      "case": 117,
+      "defense_us": 57703,
+      "pair": 7,
+      "ply": 26,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 70,
+      "defense_us": 56121,
+      "pair": 2,
+      "ply": 10,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 217,
+      "defense_us": 55171,
+      "pair": 18,
+      "ply": 9,
+      "probed": 16,
+      "removed": 4,
+      "root_count": 16,
+      "side": "X"
+    },
+    {
+      "case": 25,
+      "defense_us": 54794,
+      "pair": 1,
+      "ply": 55,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "X"
+    },
+    {
+      "case": 193,
+      "defense_us": 53697,
+      "pair": 16,
+      "ply": 8,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 109,
+      "defense_us": 52588,
+      "pair": 7,
+      "ply": 10,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    },
+    {
+      "case": 45,
+      "defense_us": 51389,
+      "pair": 1,
+      "ply": 95,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "X"
+    },
+    {
+      "case": 61,
+      "defense_us": 50750,
+      "pair": 1,
+      "ply": 14,
+      "probed": 16,
+      "removed": 0,
+      "root_count": 16,
+      "side": "O"
+    }
+  ],
+  "limitations": "Frozen historical boards; both full-turn engines traced. Independently verified positive proofs only <=5 plies. Fixed-work bypasses turn scheduler; each timing sums three repeats, exact equality asserted on each. Timing screen is descriptive, not significance or strength. No physical UAT or promotion verdict.",
+  "long_proofs_unverified": 146,
+  "new_depth_counts": {
+    "0": 60,
+    "10": 30,
+    "11": 44,
+    "12": 81,
+    "5": 1,
+    "7": 3,
+    "8": 6,
+    "9": 19
+  },
+  "new_kinds": {
+    "PVS": 194,
+    "Win/block": 50
+  },
+  "new_nodes": 124731143,
+  "new_over_2000_ms": 0,
+  "new_qnodes": 113589531,
+  "new_tactical_nodes": 3715549,
+  "new_turn": {
+    "count": 244,
+    "max_ms": 1700.004,
+    "p50_ms": 1268.4655,
+    "p95_ms": 1700.003,
+    "p99_ms": 1700.004,
+    "total_ms": 226925.542
+  },
+  "old_new_move_matches": 231,
+  "old_nodes": 105095329,
+  "old_over_2000_ms": 0,
+  "old_qnodes": 95748056,
+  "old_turn": {
+    "count": 244,
+    "max_ms": 1700.008,
+    "p50_ms": 1470.4435,
+    "p95_ms": 1700.005,
+    "p99_ms": 1700.006,
+    "total_ms": 236968.128
+  },
+  "performance_screen": "PASS",
+  "probe_stops": {
+    "defense_node_cap": 211,
+    "defense_proof": 1694,
+    "defense_unknown": 923,
+    "vcf_node_cap": 1,
+    "vcf_unknown": 193,
+    "vct_node_cap": 79,
+    "vct_unknown": 115
+  },
+  "q_horizon_checks": 20,
+  "short_proofs_verified": 1548,
+  "stages": {
+    "PVS_defense_us": {
+      "count": 194,
+      "max_ms": 81.812,
+      "p50_ms": 4.041,
+      "p95_ms": 50.75,
+      "p99_ms": 73.573,
+      "total_ms": 1940.602
+    },
+    "PVS_pvs_us": {
+      "count": 194,
+      "max_ms": 1699.833,
+      "p50_ms": 1522.852,
+      "p95_ms": 1699.148,
+      "p99_ms": 1699.825,
+      "total_ms": 217554.29
+    },
+    "PVS_setup_us": {
+      "count": 194,
+      "max_ms": 0.071,
+      "p50_ms": 0.026,
+      "p95_ms": 0.048,
+      "p99_ms": 0.06,
+      "total_ms": 5.325
+    },
+    "PVS_vcf": {
+      "count": 194,
+      "max_ms": 39.751,
+      "p50_ms": 0.0,
+      "p95_ms": 0.664,
+      "p99_ms": 27.193,
+      "total_ms": 101.586
+    },
+    "PVS_vct": {
+      "count": 194,
+      "max_ms": 134.529,
+      "p50_ms": 7.815,
+      "p95_ms": 107.837,
+      "p99_ms": 132.718,
+      "total_ms": 7322.481
+    },
+    "vcf": {
+      "count": 194,
+      "max_ms": 39.751,
+      "p50_ms": 0.0,
+      "p95_ms": 0.664,
+      "p99_ms": 27.193,
+      "total_ms": 101.586
+    },
+    "vct": {
+      "count": 194,
+      "max_ms": 134.529,
+      "p50_ms": 7.815,
+      "p95_ms": 107.837,
+      "p99_ms": 132.718,
+      "total_ms": 7322.481
+    }
+  }
+}

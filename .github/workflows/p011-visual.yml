@@ -1,0 +1,319 @@
+name: P011 native UI visual and latency evidence
+on:
+  push:
+    branches: [candidate/p011-neon-arena-ui]
+    paths:
+      - 'src/main.rs'
+      - 'src/ui_board.rs'
+      - 'src/arena_theme.rs'
+      - 'tools/p011-visual.py'
+      - 'tools/p011-ablation.py'
+      - 'tools/test-p011-first-panel.py'
+      - 'tools/test-p011-refinement.py'
+      - 'tools/p011_grid.py'
+      - 'tools/test-p011-grid.py'
+      - 'tools/test-p011-hover.py'
+      - 'tools/test-p011-pixel-restore.py'
+      - 'tools/verify-p011-visual.py'
+      - '.github/workflows/p011-visual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    if: github.ref == 'refs/heads/candidate/p011-neon-arena-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          toolchain: stable
+      - name: Install technical display and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+      - name: Verify dynamically loaded XKB X11 runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p011-evidence
+          dpkg-query -W libxkbcommon0 libxkbcommon-x11-0 libxcb-xkb1 > p011-evidence/xkb-runtime-packages.txt
+          /usr/bin/python3 - <<'PY' | tee p011-evidence/xkb-runtime-preflight.txt
+          import ctypes
+          ctypes.CDLL("libxkbcommon.so.0")
+          x11=ctypes.CDLL("libxkbcommon-x11.so.0")
+          for name in ("xkb_x11_setup_xkb_extension", "xkb_x11_get_core_keyboard_device_id",
+                       "xkb_x11_keymap_new_from_device", "xkb_x11_state_new_from_device"):
+              getattr(x11, name)
+              print("Loaded", name)
+          PY
+      - name: Regression and exact failed-screenshot replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p011-evidence
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16868065738/zip" > "$RUNNER_TEMP/p011-detector-failure.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16868278441/zip" > "$RUNNER_TEMP/p011-resize-failure.zip"
+          /usr/bin/python3 tools/test-p011-grid.py --replay "$RUNNER_TEMP/p011-detector-failure.zip" --resize-replay "$RUNNER_TEMP/p011-resize-failure.zip" | tee p011-evidence/grid-detector-regression.txt
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16904386462/zip" > "$RUNNER_TEMP/p011-solid-reference.zip"
+          /usr/bin/python3 tools/test-p011-hover.py "$RUNNER_TEMP/p011-solid-reference.zip" | tee p011-evidence/hover-edge-replay.txt
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16904383704/zip" > "$RUNNER_TEMP/p011-pixel-failure.zip"
+          /usr/bin/python3 tools/test-p011-pixel-restore.py "$RUNNER_TEMP/p011-pixel-failure.zip" | tee p011-evidence/pixel-restore-replay.txt
+      - name: Pin source and build candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p011-evidence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > p011-evidence/head.txt
+          rustc -Vv > p011-evidence/rustc.txt
+          lscpu > p011-evidence/cpu.txt
+          cat /etc/os-release > p011-evidence/os-release.txt
+          sha256sum Cargo.lock > p011-evidence/lock-sha256.txt
+          test "$(sha256sum Cargo.lock | cut -d' ' -f1)" = "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
+          cargo build --locked --release
+          sha256sum target/release/caro-iced > p011-evidence/candidate-sha256.txt
+          cp target/release/caro-iced p011-evidence/candidate-linux-x64
+          /usr/bin/python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          sources=list((Path(os.environ.get("CARGO_HOME",str(Path.home()/".cargo")))/"registry/src").glob("*/iced_tiny_skia-0.14.1/src/engine.rs"))
+          assert len(sources)==1, sources
+          source=sources[0].read_bytes()
+          text=source.decode()
+          start=text.index("let shadow = quad.shadow;")
+          end=text.index("pixels.fill_path(",start)
+          excerpt=text[start:end]
+          out=Path("p011-evidence")
+          (out/"tiny-skia-shadow-source.txt").write_text(excerpt)
+          for name in ("primitive.rs","layer.rs","lib.rs","engine.rs"):
+              f=sources[0].with_name(name)
+              (out/("tiny-skia-"+name)).write_bytes(f.read_bytes())
+          (out/"tiny-skia-source.json").write_text(json.dumps({"crate":"iced_tiny_skia","version":"0.14.1","engine_rs_sha256":hashlib.sha256(source).hexdigest()},indent=2)+"\n")
+          PY
+          git diff --exit-code -- Cargo.lock Cargo.toml src
+      - name: Download and independently verify original accepted Linux baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858296275/zip" > "$RUNNER_TEMP/p011-original.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-original.zip" "$RUNNER_TEMP/p011-baseline" <<'PY'
+          import importlib.util, sys
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("p009",Path("tools/p009-operator.py"))
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          platform,pin,files=m.verified_package(Path(sys.argv[1]))
+          if platform!="linux-x64":raise ValueError("wrong package platform")
+          p=Path(sys.argv[2]);p.write_bytes(files[pin["binary"]]);p.chmod(0o755)
+          if m.digest(p.read_bytes())!=pin["binary_sha"]:raise ValueError("baseline binary changed")
+          PY
+          sha256sum "$RUNNER_TEMP/p011-original.zip" "$RUNNER_TEMP/p011-baseline" > p011-evidence/baseline-sha256.txt
+      - name: Actual native rendering and paired framebuffer observation
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-visual.py --baseline "$RUNNER_TEMP/p011-baseline" --candidate target/release/caro-iced --out p011-evidence
+          /usr/bin/python3 tools/verify-p011-visual.py p011-evidence --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" | tee p011-evidence/verification.txt
+      - name: Compare frozen solid-surface candidate with bounded-damage candidate (diagnostic)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-solid-reference.zip" "$RUNNER_TEMP/p011-solid-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="47b281286e9c1d91a37da26bf5f97317ec34f1aa9ad084397a739330ed2b80ea"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("8171fc6ea3e19315582b92ca692c9cfea1081875","49588181692","1")
+              assert report["performance_proxy"]=="REVIEW_REQUIRED"
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="bd7240d8c1d6a8e5451b02143bd2ed5c600628d4baa23e16c5303f74e6724f3a"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          sha256sum "$RUNNER_TEMP/p011-solid-reference.zip" "$RUNNER_TEMP/p011-solid-reference" > p011-evidence/damage-reference-sha256.txt
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference "$RUNNER_TEMP/p011-solid-reference" --optimized target/release/caro-iced --out p011-evidence/ablation
+      - name: Isolate removal of hidden board-panel fill (raster reference diagnostic)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16905909696/zip" > "$RUNNER_TEMP/p011-raster-reference.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-raster-reference.zip" "$RUNNER_TEMP/p011-raster-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="108104a43b489517f4dad000b9477d43667cd3353a67e710ae931d0da2c5c532"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("c3de0a33ad7ef5186ba46061260bd736ed16169b","49594904964","1")
+              assert report["status"]=="TECHNICAL_OBSERVATION_COMPLETE"
+              assert report["performance_proxy"]=="REVIEW_REQUIRED"
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="0eb722aac2338246b1f7a81d08e26a4d4ec93e09f45c74a835cb49d9a0d1ce72"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          sha256sum "$RUNNER_TEMP/p011-raster-reference.zip" "$RUNNER_TEMP/p011-raster-reference" > p011-evidence/overdraw-reference-sha256.txt
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind raster --reference "$RUNNER_TEMP/p011-raster-reference" --optimized target/release/caro-iced --out p011-evidence/overdraw-ablation
+      - name: Bounded cache versus frozen overdraw reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16908862557/zip" > "$RUNNER_TEMP/p011-cache-reference.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-cache-reference.zip" "$RUNNER_TEMP/p011-cache-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="a438d1036a9af99d8fd997d77bff1ce2abe100fe86bca35efd810b6a45928128"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("50f920f701f82294e3370e7f5b1280b3ed642394","49600104523","1")
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="85617123854442f06d86c6143ba4ea3add29b0d67aa32891a8974772215d74d2"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind overdraw --reference "$RUNNER_TEMP/p011-cache-reference" --optimized target/release/caro-iced --out p011-evidence/cache-ablation
+      - name: Additional isolated diagnostic against frozen bounded cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16942741842/zip" > "$RUNNER_TEMP/p011-bound-reference.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-bound-reference.zip" "$RUNNER_TEMP/p011-bound-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="438c94fbb196eadbb48757f212213aa6d0dd0631c845a06c4266351c70825d91"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("86d826b936044ae9a616fb95e70b6d62a3a0c33d","49671696480","1")
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind cache --reference "$RUNNER_TEMP/p011-bound-reference" --optimized target/release/caro-iced --out p011-evidence/isolated-ablation
+      - name: Visual refinement versus accepted stable panel (separate diagnostic)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16959304657/zip" > "$RUNNER_TEMP/p011-panel-reference.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-panel-reference.zip" "$RUNNER_TEMP/p011-panel-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="a4d170975b7286925c2bb8230f290f9abb2d777335e5fe0964369218cdd3e45e"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("0c869d6982e7b1ee9b00be672d70053e330dc202","49712661547","1")
+              assert report["performance_proxy"]=="WITHIN_REVIEW_TARGET"
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="fdb098067025d86ec0e93250409b2573fae9ff9d286ae44dbd21d2777fac651d"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind panel --reference "$RUNNER_TEMP/p011-panel-reference" --optimized target/release/caro-iced --out p011-evidence/panel-ablation
+      - name: Counter grouping versus frozen Visual Refinement (separate diagnostic)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16962785064/zip" > "$RUNNER_TEMP/p011-refined-reference.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-refined-reference.zip" "$RUNNER_TEMP/p011-refined-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="3b658cc340b9704135ab9123c7c5746fdc55dd0d7e2389b439b849c976f0a9f8"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("93ee5de03e0a180f9cb7cc96d506bfb7c8111895","49715047883","1")
+              assert report["performance_proxy"]=="WITHIN_REVIEW_TARGET"
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="7bf2dbc97d6ac583b442cc86365a02023b1021ceb114324a9ce1886cbc911c8b"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind refined --reference "$RUNNER_TEMP/p011-refined-reference" --optimized target/release/caro-iced --out p011-evidence/refined-ablation
+      - name: Compare with the compact counter before pixel repairs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16966487034/zip" > "$RUNNER_TEMP/compact.zip"
+          echo "a390b39904149ac30e553bfe9f68b7882074f9070def0a0eaa952cc4c0e5bfb0  $RUNNER_TEMP/compact.zip" | sha256sum -c
+          unzip -tq "$RUNNER_TEMP/compact.zip"
+          test "$(unzip -p "$RUNNER_TEMP/compact.zip" head.txt)" = b3147a7bba8391bb058729b9ec55f84e54ac68b8
+          unzip -p "$RUNNER_TEMP/compact.zip" candidate-linux-x64 > "$RUNNER_TEMP/compact"
+          chmod +x "$RUNNER_TEMP/compact"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind compact --reference "$RUNNER_TEMP/compact" --optimized target/release/caro-iced --out p011-evidence/compact-ablation
+      - name: Compare with the wrapped Engine result before shortening the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16983542862/zip" > "$RUNNER_TEMP/wrapped.zip"
+          echo "b77b3b3ee8f838f6d1f6e5441b58df77d5b44862de05316df46ecadd4b0d051e  $RUNNER_TEMP/wrapped.zip" | sha256sum -c
+          unzip -tq "$RUNNER_TEMP/wrapped.zip"
+          test "$(unzip -p "$RUNNER_TEMP/wrapped.zip" head.txt)" = 583a5278247fed94c1498ade904e24a5b31ed5cf
+          unzip -p "$RUNNER_TEMP/wrapped.zip" fixed > "$RUNNER_TEMP/wrapped"
+          chmod +x "$RUNNER_TEMP/wrapped"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind wrapped --reference "$RUNNER_TEMP/wrapped" --optimized target/release/caro-iced --out p011-evidence/wrapped-ablation
+      - name: Compare with the single-line Engine result before the handoff cue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16985212270/zip" > "$RUNNER_TEMP/single.zip"
+          echo "88904c2b79cb60b1fc31412bc54548e3801140aa892098a6278cef37d89b54b4  $RUNNER_TEMP/single.zip" | sha256sum -c
+          unzip -tq "$RUNNER_TEMP/single.zip"
+          test "$(unzip -p "$RUNNER_TEMP/single.zip" head.txt)" = ba89cb8d598c17235096b2aad513b2eb6d0f3ba1
+          unzip -p "$RUNNER_TEMP/single.zip" fixed > "$RUNNER_TEMP/single"
+          chmod +x "$RUNNER_TEMP/single"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind single --reference "$RUNNER_TEMP/single" --optimized target/release/caro-iced --out p011-evidence/single-ablation
+      - name: Check actual Engine thinking layout against the cache control
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/test-p011-first-panel.py "$RUNNER_TEMP/p011-bound-reference" target/release/caro-iced p011-evidence
+      - name: Verify actual responsive layout and hover at three sizes
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/test-p011-refinement.py target/release/caro-iced p011-evidence
+      - name: Enforce unchanged numeric performance gate after collecting diagnostic
+        shell: bash
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("p011-evidence/report.json").read_text())
+          b=r["summary"]["baseline"]["p95_ms"]
+          c=r["summary"]["candidate"]["p95_ms"]
+          gate=max(b*1.25,b+5)
+          assert r["status"]=="TECHNICAL_OBSERVATION_COMPLETE"
+          assert c<=50 and c<=gate and r["performance_proxy"]=="WITHIN_REVIEW_TARGET", (b,c,gate)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p011-visual-evidence-a${{ github.run_attempt }}
+          path: p011-evidence/
+          if-no-files-found: error

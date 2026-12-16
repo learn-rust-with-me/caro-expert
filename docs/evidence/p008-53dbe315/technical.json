@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "head": "53dbe31517e7b5b7e60859946e7fe6a073b27f91",
+  "accepted_app_head": "dfc26332c9934bc8fd761e3bb1a03fd6e092e85a",
+  "status": "P008_PACKAGE_TECHNICAL_PASS",
+  "ci": {
+    "run": 49496358034,
+    "attempt": 1,
+    "jobs": [
+      152375275741,
+      152375276153
+    ],
+    "tests_per_os": 392,
+    "benchmark_worst_wall_ms": 1700
+  },
+  "packaging": {
+    "run": 49496358146,
+    "attempt": 1,
+    "jobs": [
+      152375276058,
+      152375276570,
+      152377075822
+    ],
+    "verifier_tests_per_os": 8,
+    "eol_regression": "PASS",
+    "review": {
+      "artifact_id": 16858685095,
+      "original_size": 1420,
+      "original_sha256": "102ebf9093899faad8524a3374817ac4796ac2be2bd3c5f0055720662cc436a0"
+    }
+  },
+  "sources": {
+    "Cargo.lock": {
+      "git_blob": "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8",
+      "sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
+    },
+    "Cargo.toml": {
+      "git_blob": "cd0ef076810998195c2aade6ad77c8f2f268ae0f",
+      "sha256": "a7c05983e2f3ef53429d91c694506dca95228d2142f90eda4e5fe182c95e3cc1"
+    },
+    "src/board.rs": {
+      "git_blob": "0ae2d67fd24059df387801155d4df5136fa69e2d",
+      "sha256": "05947341948f07ca6f51bc88b5e4383b5e1aa24745597aa14f9cd760f3e0c107"
+    },
+    "src/engine.rs": {
+      "git_blob": "9232adb759e11f45cf7f14b9d8b30aeae04d7b05",
+      "sha256": "4643799ea78273116338dbc4334c515c0e567d909619ff50cd164d26c4d3e65e"
+    },
+    "src/lib.rs": {
+      "git_blob": "051029960ee12e7d4b8dea91839c94c53fc0443a",
+      "sha256": "df16c876a4ed066e88b50dfebab76809c945e7c4f44ab92d0edcef16e28cc93a"
+    },
+    "src/main.rs": {
+      "git_blob": "58c6a2469bfa2806103e18f86afdc2f98aaa56a0",
+      "sha256": "d5c83afa27bb8e221ced630fd09cb81afc851597402d13d0aeb3681d53194994"
+    },
+    "src/provider.rs": {
+      "git_blob": "5878781be21f27108f4ed655d762eb9e54c851ae",
+      "sha256": "36f73a5e61e9e6dd2bfd7a86d50b9e82a500b4428f23860d71f2ca79fe903eb3"
+    },
+    "src/ui_board.rs": {
+      "git_blob": "6dd74651b3788a5910a1de3952329305ca380eb0",
+      "sha256": "cd4f25295ca71d55eda4c4496737c8ac18ec826060c67d1f3cb382b479fa6a63"
+    }
+  },
+  "lock_packages": 371,
+  "packages": [
+    {
+      "platform": "windows-x64",
+      "artifact_id": 16857644345,
+      "original_size": 3329813,
+      "original_sha256": "09c3a32900ad007128bc3acdb1276785e2d7846894ccb22f0d33dfb4dfd317a8",
+      "archive": "caro-iced-0.2.0-windows-x64-53dbe31517e7.zip",
+      "archive_size": 3329306,
+      "archive_sha256": "6c86703f6342868ff2d4847ea6b35df59a9326140efd17cc7fc97175626426cc",
+      "binary": "caro-iced.exe",
+      "binary_size": 7687168,
+      "binary_sha256": "0e5b8bc43849da2e402c9687755e394c2eaa8fd58c0559a3b551381365c839ed",
+      "architecture": "PE32+ AMD64 GUI",
+      "dependencies": 223,
+      "manifest": [
+        {
+          "name": "BUILD.json",
+          "sha256": "3f1153cb431fd79fa73f97dcaabd509108cb471b94d99bc17727ff925e8ba9fe",
+          "size": 2345,
+          "mode": "0644"
+        },
+        {
+          "name": "DEPENDENCIES.json",
+          "sha256": "25a8a5a917fdaef4b56e74c88c4c61c07a1ad544e12b728f8446eab2ef02b3d6",
+          "size": 47408,
+          "mode": "0644"
+        },
+        {
+          "name": "QUICKSTART.md",
+          "sha256": "177ebea0d4e7d97bbc192fe37859ee655cf79ccc0f59fc8200b068b6efb37adb",
+          "size": 2388,
+          "mode": "0644"
+        },
+        {
+          "name": "RUNTIME.txt",
+          "sha256": "a5d1c8f9302004782cf5f9501dfac11459b79adc244b54f210056f569c60abc1",
+          "size": 158,
+          "mode": "0644"
+        },
+        {
+          "name": "caro-iced.exe",
+          "sha256": "0e5b8bc43849da2e402c9687755e394c2eaa8fd58c0559a3b551381365c839ed",
+          "size": 7687168,
+          "mode": "0755"
+        }
+      ]
+    },
+    {
+      "platform": "linux-x64",
+      "artifact_id": 16858296275,
+      "original_size": 5004611,
+      "original_sha256": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568",
+      "archive": "caro-iced-0.2.0-linux-x64-53dbe31517e7.tar.gz",
+      "archive_size": 5004099,
+      "archive_sha256": "b14e30e9bdab873a0dba8cf97e1d85e9cc4d02f62fa2da84fa54e0378d1ca54d",
+      "binary": "caro-iced",
+      "binary_size": 13134328,
+      "binary_sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+      "architecture": "ELF64 x86-64",
+      "dependencies": 268,
+      "manifest": [
+        {
+          "name": "BUILD.json",
+          "sha256": "ad6d19eddf451d4d2f2fa8c06938ea4029fb591dbc22baae8bf0b051c0cfddfd",
+          "size": 2355,
+          "mode": "0644"
+        },
+        {
+          "name": "DEPENDENCIES.json",
+          "sha256": "bbee1dad3645ec0877ab273256982c823e5c75d432a86d56d96ae9da742bc972",
+          "size": 57013,
+          "mode": "0644"
+        },
+        {
+          "name": "QUICKSTART.md",
+          "sha256": "177ebea0d4e7d97bbc192fe37859ee655cf79ccc0f59fc8200b068b6efb37adb",
+          "size": 2388,
+          "mode": "0644"
+        },
+        {
+          "name": "RUNTIME.txt",
+          "sha256": "0f6ee97fcd9f754c1d7de414ce88732412931a90a3bc160aab56764ad84ef6e2",
+          "size": 5600,
+          "mode": "0644"
+        },
+        {
+          "name": "caro-iced",
+          "sha256": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+          "size": 13134328,
+          "mode": "0755"
+        }
+      ]
+    }
+  ],
+  "independent_local": {
+    "original_zip_hashes": 3,
+    "inner_archive_hashes": 2,
+    "manifest_entries": 10,
+    "dependency_identity_memberships": 491,
+    "binary_headers": 2,
+    "fresh_extractions": 2,
+    "canonical_source_files": 8,
+    "quickstart_canonical_sha256": "177ebea0d4e7d97bbc192fe37859ee655cf79ccc0f59fc8200b068b6efb37adb",
+    "old_attempt_artifacts_used": 0
+  },
+  "runtime_uat": "NOT_RUN",
+  "license_clearance": "NOT_ESTABLISHED",
+  "windows_clean_machine_dll_closure": "NOT_RUN",
+  "profiling": "DEFERRED",
+  "strength_promotion": "NOT_ESTABLISHED"
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "head": "036e999e717d564c8a878d0995b03801885a7a2f",
+  "original_ci": {
+    "run": 49499900487,
+    "attempt": 1,
+    "jobs": [
+      152387406072,
+      152387406447
+    ],
+    "tests_per_os": 392,
+    "worst_wall_ms": 1700
+  },
+  "original_harness_ci": {
+    "run": 49499900642,
+    "attempt": 1,
+    "jobs": [
+      152387406882,
+      152387407515
+    ],
+    "cases_per_os": 3
+  },
+  "p008": {
+    "run": 49496358146,
+    "attempt": 1,
+    "artifact_ids": [
+      16857644345,
+      16858296275,
+      16858685095
+    ],
+    "original_sha256_rehashed": 3,
+    "inner_archives": 2,
+    "source_git_blobs": 8,
+    "old_artifacts_mixed": 0
+  },
+  "local_original": {
+    "host": "Linux",
+    "normal_cases": 6,
+    "actual_launch_guards": 2,
+    "fault": {
+      "case": "controlled extraction directory failure",
+      "returncode": 1,
+      "expected": "FAIL",
+      "observed": "PASS",
+      "launch": "NOT_RUN",
+      "runtime_uat": "NOT_RUN"
+    }
+  },
+  "local_remediation": {
+    "host": "Linux",
+    "windows_package_cases": 4,
+    "linux_package_cases": 4,
+    "operator_blob": "cb2b343ff64d6e66933f37a13a4c4b1dbd7047ee",
+    "operator_sha256": "7cf1afe1c1795ec84f40fe3212cdbd84fca70ff35249c82ba3b8ecb7d5579d27",
+    "test_blob": "108cfc334c74a03a07231a328fdaac3ae9e7a96d",
+    "native_ci": "PENDING"
+  },
+  "actual_runtime_uat": "NOT_RUN"
+}

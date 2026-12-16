@@ -1,0 +1,107 @@
+name: P011 refinement cost (diagnostic only)
+on:
+  push:
+    branches: [candidate/p011-neon-arena-ui]
+    paths:
+      - 'tools/p011-cost.py'
+      - '.github/workflows/p011-cost.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/candidate/p011-neon-arena-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      PANEL: 0c869d6982e7b1ee9b00be672d70053e330dc202
+      REFINED: 93ee5de03e0a180f9cb7cc96d506bfb7c8111895
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 12
+          persist-credentials: false
+      - name: Capture environment and install native dependencies
+        run: |
+          set -euo pipefail
+          mkdir p011-cost
+          git rev-parse HEAD > p011-cost/head.txt
+          lscpu > p011-cost/cpu.txt
+          cat /proc/sys/kernel/sched_schedstats > p011-cost/schedstats.txt || true
+          uname -a > p011-cost/kernel.txt
+          rustc -Vv > p011-cost/rustc.txt
+          for ref in HEAD "$PANEL" "$REFINED"; do
+            git ls-tree "$ref" Cargo.toml Cargo.lock src > "p011-cost/$ref.tree"
+          done
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev binutils
+      - name: Pin GitHub originals and publish complete schedule before input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          echo "ROOT=$dir" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16959304657/zip" > "$dir/panel.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16962785064/zip" > "$dir/refined.zip"
+          /usr/bin/python3 tools/p011-cost.py prepare "$dir"
+          sha256sum p011-cost/*-plan.json
+          for name in panel refined; do
+            readelf -hn "$dir/$name" > "p011-cost/$name.elf"
+          done
+      - name: Observe 128 untraced, 128 timestamped at 3 ms and 128 at 1 ms on original ELFs
+        run: |
+          set -euo pipefail
+          for phase in timing roi3 roi1; do
+            xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-cost.py "$phase" "$ROOT"
+          done
+      - name: Build both clean controls before either probe
+        run: |
+          set -euo pipefail
+          for name in panel refined; do
+            ref="$PANEL"
+            if [[ "$name" == refined ]]; then ref="$REFINED"; fi
+            app="$ROOT/$name-app"
+            mkdir "$app"
+            git archive "$ref" | tar -xf - -C "$app"
+            cmp Cargo.lock "$app/Cargo.lock"
+            cmp Cargo.toml "$app/Cargo.toml"
+            sha256sum "$app"/src/*.rs > "p011-cost/$name-clean.txt"
+            CARGO_TARGET_DIR="$ROOT/target" cargo build --manifest-path "$app/Cargo.toml" --release --locked --bin caro-iced
+            cp "$ROOT/target/release/caro-iced" "$ROOT/$name-control"
+            cmp Cargo.lock "$app/Cargo.lock"
+            CARGO_TARGET_DIR="$ROOT/target" cargo clean --manifest-path "$app/Cargo.toml" --release -p caro-iced
+          done
+      - name: Private renderer copies and isolated probes
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR="$ROOT/target"
+          crate=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -type d -name 'iced_tiny_skia-0.14.1' -print -quit)
+          test -n "$crate"
+          for name in panel refined; do
+            app="$ROOT/$name-app"
+            tmp="$ROOT/$name-private"
+            out="p011-cost/$name-source"
+            mkdir "$tmp" "$out"
+            /usr/bin/python3 tools/p011-cost.py instrument "$app" "$crate" "$tmp" "$out"
+            cargo clean --manifest-path "$app/Cargo.toml" --release -p iced_tiny_skia -p caro-iced
+            RUSTC_WRAPPER="$tmp/wrapper.py" cargo build --manifest-path "$app/Cargo.toml" --offline --release --locked --bin caro-iced
+            cmp Cargo.lock "$app/Cargo.lock"
+            cmp Cargo.toml "$app/Cargo.toml"
+            cp "$ROOT/target/release/caro-iced" "$ROOT/$name-probe"
+            for kind in control probe; do
+              cp "$ROOT/$name-$kind" p011-cost/
+              readelf -hn "$ROOT/$name-$kind" > "p011-cost/$name-$kind.elf"
+            done
+          done
+          (cd p011-cost && sha256sum *-probe *-control) | tee p011-cost/builds.txt
+          git diff --exit-code -- src Cargo.toml Cargo.lock
+      - name: Observe 128 independent native control and probe inputs
+        run: |
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-cost.py native "$ROOT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p011-cost-a${{ github.run_attempt }}
+          path: p011-cost/
+          if-no-files-found: error
