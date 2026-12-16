@@ -301,6 +301,15 @@ def source_checks(z, identity):
     return output, builds
 
 
+def check_export(phase, results):
+    expected = Counter()
+    for _, name, mode, cells in schedule(phase):
+        if phase != "native" or name.endswith("-probe"):
+            expected[name+"-"+mode] += len(cells)
+    check({key:len(rows) for key,rows in results.items()} == expected, "export keys or coverage")
+    json.dumps(results, allow_nan=False)
+
+
 def replay(z, head, run, attempt, builds):
     checks = Counter()
     seen = set()
@@ -363,10 +372,10 @@ def replay(z, head, run, attempt, builds):
                 frame = png(row["frame"], f"first-{i}")
                 check(stones(frame,grid) == [["X",*cell]], "first-X target")
                 if mode == "Engine":
-                    label = np.s_[290:311,875:1022]
+                    opponent_roi = np.s_[290:311,875:1022]
                     pink = (frame[118:219,874:1160] == (255,126,236)).all(axis=2)
                     ink = np.flatnonzero(pink.any(axis=1))+118
-                    check(len(ink) >= 10 and ink[-1]<175 and np.array_equal(initial[label],frame[label]),
+                    check(len(ink) >= 10 and ink[-1]<175 and np.array_equal(initial[opponent_roi],frame[opponent_roi]),
                           "heading or opponent label shifted")
                     checks["stable_engine_headings"] += 1
                 if name.startswith("refined"):
@@ -400,6 +409,7 @@ def replay(z, head, run, attempt, builds):
                     results[phase][label].append(data)
                 elif probe:
                     results[phase][label].append(native(log[start:stop]))
+        check_export(phase, results[phase])
     for key, rgb in pixels.items():
         if key[-1] == "probe":
             check(pixels[(*key[:-1],"control")] == rgb, "control/probe pixels "+str(key))
@@ -416,6 +426,18 @@ def regression():
     check(union([[0,0,3,2],[1,1,4,3]]) == 16, "overlap")
     for phase in STAGES:
         check(sum(len(row[3]) for row in schedule(phase)) == 128, "coverage")
+        groups = defaultdict(list)
+        for _, name, mode, cells in schedule(phase):
+            if phase != "native" or name.endswith("-probe"):
+                groups[name+"-"+mode].extend(cells)
+        check_export(phase, groups)
+        key = next(k for k in groups if k.endswith("-Engine"))
+        groups[(290,311,875,1022)] = groups.pop(key)
+        try:
+            check_export(phase, groups)
+        except ValueError:
+            continue
+        raise ValueError("accepted a crop tuple as a treatment key")
     counters0 = dict(schedstat=dict(runtime_ns=0,runqueue_wait_ns=0,timeslices=0),
                      voluntary_ctxt_switches=0,nonvoluntary_ctxt_switches=0)
     miss = [35000001,35000002,35000003,1,False]
@@ -431,7 +453,7 @@ def regression():
         except ValueError:
             continue
         raise ValueError("accepted invalid observation")
-    print("Nearest rank, overlap, coverage and seven negative timeline checks passed")
+    print("Nearest rank, overlap, coverage, four invalid group keys and seven negative timeline checks passed")
 
 
 def emit(name, data):
