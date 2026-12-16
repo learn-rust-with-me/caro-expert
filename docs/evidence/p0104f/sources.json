@@ -1,0 +1,410 @@
+{
+  "verified_utc": "2026-12-16",
+  "scope": "Manifest SHA-256 values matched to Cargo.toml.orig in checksum-verified archives. Independent standard texts remain separate from copyright-bearing upstream files.",
+  "root": "NOT_DECLARED",
+  "distribution": "BLOCKED",
+  "manifest_matches": [
+    {
+      "name": "lyon",
+      "version": "1.0.19",
+      "license": "MIT OR Apache-2.0",
+      "crate_sha256": "bd0578bdecb7d6d88987b8b2b1e3a4e2f81df9d0ece1078623324a567904e7b7",
+      "cargo_toml_orig": "f0c70099d53a8e32cda8739e977576060b7e3852478a6081d27949d2f0013375",
+      "revision": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "path": "crates/lyon/Cargo.toml"
+    },
+    {
+      "name": "lyon_path",
+      "version": "1.0.19",
+      "license": "MIT OR Apache-2.0",
+      "crate_sha256": "5c463f9c428b7fc5ec885dcd39ce4aa61e29111d0e33483f6f98c74e89d8621e",
+      "cargo_toml_orig": "f32c18792650c570d5751f9a7b4748931aafa96b88c08565a9a5c23fa3bd73c5",
+      "revision": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "path": "crates/path/Cargo.toml"
+    },
+    {
+      "name": "lyon_geom",
+      "version": "1.0.20",
+      "license": "MIT OR Apache-2.0",
+      "crate_sha256": "d82dd26aa4dc0b5b70b9115de59824842bcb43cf4a28e1b1e6d0ad148c93f93e",
+      "cargo_toml_orig": "7312cd6146fe6a06dbbb854078e5899fd0ed543f119727faf658057d65cc89b5",
+      "revision": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "crates/geom/Cargo.toml"
+    },
+    {
+      "name": "lyon_tessellation",
+      "version": "1.0.23",
+      "license": "MIT OR Apache-2.0",
+      "crate_sha256": "fd4872650e70dc907dd4f7ebc449d7d657a0d2658e423b2e724970870bbbf75b",
+      "cargo_toml_orig": "ac13277d6599cf98f73f0c5f78ecd783edd7e59ef21e9192e918437ca620fe02",
+      "revision": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "crates/tessellation/Cargo.toml"
+    },
+    {
+      "name": "lyon_algorithms",
+      "version": "1.0.22",
+      "license": "MIT OR Apache-2.0",
+      "crate_sha256": "f3a6b9d4e8b48acd531fbf1241ad9b270df6e60b6b92bdea1469f4f40899d805",
+      "cargo_toml_orig": "9d1b1e0fc515c1e53a1d604252c6a45f62666ba769c87485b90b22a27ce8ce1d",
+      "revision": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "crates/algorithms/Cargo.toml"
+    },
+    {
+      "name": "svg_fmt",
+      "version": "0.4.5",
+      "license": "MIT/Apache-2.0",
+      "crate_sha256": "0193cc4331cfd2f3d2011ef287590868599a2f33c3e69bc22c1a3d3acf9e02fb",
+      "cargo_toml_orig": "1ec9c98196c4e873d78f2e07c0803679266835efb6ecd223f0bc67a4ae39ed29",
+      "revision": "93f414cd572b5c2781df93dbdc068ed13443d05a",
+      "path": "svg_fmt/Cargo.toml"
+    },
+    {
+      "name": "hexf-parse",
+      "version": "0.2.1",
+      "license": "CC0-1.0",
+      "crate_sha256": "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df",
+      "cargo_toml_orig": "4a56dbdbc12054fd33b7a2634a45cbbe6fe12f5e6f4081002cbfa527f7220c70",
+      "revision": "4225763d744183d720f575ae96d04161b4d08ea0",
+      "path": "parse/Cargo.toml"
+    }
+  ],
+  "upstream": [
+    {
+      "repo": "nical/lyon",
+      "rev": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "path": "crates/lyon/Cargo.toml",
+      "sha": "f0c70099d53a8e32cda8739e977576060b7e3852478a6081d27949d2f0013375",
+      "size": 801,
+      "crc": "0xb615e98e"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "path": "crates/path/Cargo.toml",
+      "sha": "f32c18792650c570d5751f9a7b4748931aafa96b88c08565a9a5c23fa3bd73c5",
+      "size": 766,
+      "crc": "0x447799c0"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "path": "LICENSE-APACHE",
+      "sha": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06",
+      "size": 554,
+      "crc": "0xccf48f31"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "path": "LICENSE-MIT",
+      "sha": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e",
+      "size": 1080,
+      "crc": "0x41bdcda8"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "path": "README.md",
+      "sha": "5b9b16b870382cb86343fda1338c91fb8cf150ee7cae0cf0872b6ff816b11d06",
+      "size": 4459,
+      "crc": "0xc6ebf74a"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "crates/geom/Cargo.toml",
+      "sha": "7312cd6146fe6a06dbbb854078e5899fd0ed543f119727faf658057d65cc89b5",
+      "size": 883,
+      "crc": "0xa387d3be"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "crates/algorithms/Cargo.toml",
+      "sha": "9d1b1e0fc515c1e53a1d604252c6a45f62666ba769c87485b90b22a27ce8ce1d",
+      "size": 845,
+      "crc": "0xd61eaa14"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "crates/tessellation/Cargo.toml",
+      "sha": "ac13277d6599cf98f73f0c5f78ecd783edd7e59ef21e9192e918437ca620fe02",
+      "size": 939,
+      "crc": "0xa2b89715"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "LICENSE-APACHE",
+      "sha": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06",
+      "size": 554,
+      "crc": "0xccf48f31"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "LICENSE-MIT",
+      "sha": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e",
+      "size": 1080,
+      "crc": "0x41bdcda8"
+    },
+    {
+      "repo": "nical/lyon",
+      "rev": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "path": "README.md",
+      "sha": "5b9b16b870382cb86343fda1338c91fb8cf150ee7cae0cf0872b6ff816b11d06",
+      "size": 4459,
+      "crc": "0xc6ebf74a"
+    },
+    {
+      "repo": "nical/rust_debug",
+      "rev": "93f414cd572b5c2781df93dbdc068ed13443d05a",
+      "path": "LICENSE",
+      "sha": "7e98bed7f100747aaae7d82ab94fbe6b76fd6b84b09a3aaa413bff8196d0fbb1",
+      "size": 1070,
+      "crc": "0x687ad813"
+    },
+    {
+      "repo": "nical/rust_debug",
+      "rev": "93f414cd572b5c2781df93dbdc068ed13443d05a",
+      "path": "svg_fmt/Cargo.toml",
+      "sha": "1ec9c98196c4e873d78f2e07c0803679266835efb6ecd223f0bc67a4ae39ed29",
+      "size": 363,
+      "crc": "0x1f84f0a7"
+    },
+    {
+      "repo": "nical/rust_debug",
+      "rev": "93f414cd572b5c2781df93dbdc068ed13443d05a",
+      "path": "README.md",
+      "sha": "da0c796675cec08482db0aed036e7f0fdb2f6bf1bb0620be429062a097568e9f",
+      "size": 39,
+      "crc": "0x90ab6ee3"
+    },
+    {
+      "repo": "lifthrasiir/hexf",
+      "rev": "4225763d744183d720f575ae96d04161b4d08ea0",
+      "path": "parse/Cargo.toml",
+      "sha": "4a56dbdbc12054fd33b7a2634a45cbbe6fe12f5e6f4081002cbfa527f7220c70",
+      "size": 344,
+      "crc": "0xf6cde9ed"
+    },
+    {
+      "repo": "lifthrasiir/hexf",
+      "rev": "4225763d744183d720f575ae96d04161b4d08ea0",
+      "path": "parse/src/lib.rs",
+      "sha": "511b164642efe470e88323b8afe0274e797805ff2441f0173b5b005ad4b4d1b1",
+      "size": 19527,
+      "crc": "0xd6004119"
+    }
+  ],
+  "font_sources": [
+    {
+      "repo": "GNOME/cantarell-fonts",
+      "rev": "1bac4ae1b449617f6db961da7b2fa9d1297d5c94",
+      "path": "COPYING",
+      "sha": "7bb92a19f8f5485713f6e96a8331289b3aae49e8e44e7cad58b567e03be16d76",
+      "size": 4534,
+      "crc": "0x26937678"
+    },
+    {
+      "repo": "fontello/awesome-uni.font",
+      "rev": "29d4e3ff028fc850a21b5eaafde0a83f22f59cf1",
+      "path": "config.yml",
+      "sha": "d56d6269f74d1548d2998ead0d29f7bc6ad79d0abec13842f697ccc0736144b0",
+      "size": 76863,
+      "crc": "0x149e2282"
+    },
+    {
+      "repo": "fontello/awesome-uni.font",
+      "rev": "29d4e3ff028fc850a21b5eaafde0a83f22f59cf1",
+      "path": "README.md",
+      "sha": "466b1cf6093416d62c73e5d41a3abb79451efb66764796e5c8deea0d8c811b0e",
+      "size": 214,
+      "crc": "0x19a5bb3b"
+    },
+    {
+      "repo": "iced-rs/iced",
+      "rev": "3997291f318a8bc06fa522f5579836fb3feb94df",
+      "path": "docs/logo-no-shadow.svg",
+      "sha": "8ac9e30de1b466b3d594c77c984299b1a229f6f0f010e6804139a2f41ea8345e",
+      "size": 1892,
+      "crc": "0xab2c3562"
+    },
+    {
+      "repo": "mozilla/Fira",
+      "rev": "fd8c8c0a3d353cd99e8ca1662942d165e6961407",
+      "path": "LICENSE",
+      "sha": "99bfb7c1e845b79d1031fcf37e678178eb4a8c7cc74a3f218ddf7223083a6fcd",
+      "size": 4479,
+      "crc": "0x41479ae8"
+    },
+    {
+      "repo": "google/fonts",
+      "rev": "ed7143b8f0c9587f9dcfbcdf5b34ec1a7bc07fca",
+      "path": "ofl/firasans/OFL.txt",
+      "sha": "8f24842e9174beda18a556c2ae7d54f5dc444340c19a3a9ef77e23bca366adbd",
+      "size": 4370,
+      "crc": "0x227e2cee"
+    },
+    {
+      "repo": "bBoxType/FiraSans",
+      "rev": "7eded0701543e15a1795c05388c336658b8920c8",
+      "path": "OFL.txt",
+      "sha": "5c29650250730778eccb5475b112d32a8e0c9dd1860d9509693329652bf8e9eb",
+      "size": 4512,
+      "crc": "0x69fd80e0"
+    },
+    {
+      "repo": "iced-rs/iced",
+      "rev": "1778a675d3183f40c2e7cc2ab3234fe03cdba734",
+      "path": "examples/markdown/build.rs",
+      "sha": "d1de74dd212436b3310e03f88a3a39e3c20f92dde48c9b30a5a5924abb62cdcd",
+      "size": 224,
+      "crc": "0x785a83e4"
+    }
+  ],
+  "independent_standards": [
+    {
+      "id": "Apache-2.0",
+      "repo": "spdx/license-list-data",
+      "rev": "cc4fe1ac462bd3ad3c81a07234baf7d9541ee871",
+      "path": "text/Apache-2.0.txt",
+      "sha": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "size": 10280,
+      "crc": "0xda4c5c81"
+    },
+    {
+      "id": "MIT",
+      "repo": "spdx/license-list-data",
+      "rev": "cc4fe1ac462bd3ad3c81a07234baf7d9541ee871",
+      "path": "text/MIT.txt",
+      "sha": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+      "size": 1078,
+      "crc": "0x6a9107a9"
+    },
+    {
+      "id": "CC0-1.0",
+      "repo": "spdx/license-list-data",
+      "rev": "cc4fe1ac462bd3ad3c81a07234baf7d9541ee871",
+      "path": "text/CC0-1.0.txt",
+      "sha": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "size": 7048,
+      "crc": "0x9b02273a"
+    },
+    {
+      "id": "OFL-1.1",
+      "repo": "spdx/license-list-data",
+      "rev": "cc4fe1ac462bd3ad3c81a07234baf7d9541ee871",
+      "path": "text/OFL-1.1.txt",
+      "sha": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
+      "size": 4016,
+      "crc": "0xf96be247"
+    },
+    {
+      "id": "ISC",
+      "repo": "spdx/license-list-data",
+      "rev": "cc4fe1ac462bd3ad3c81a07234baf7d9541ee871",
+      "path": "text/ISC.txt",
+      "sha": "521c6f0ed8e64736684f89843d16a4df6b4b7449acbcfc6ca6630a3037ca8c53",
+      "size": 737,
+      "crc": "0xf83874ba"
+    }
+  ],
+  "glyphs": {
+    "blob": "f6b5a4edf585e8118f8fd28644719be0beacb1a7",
+    "codepoints": {
+      "E800": {
+        "candidate": "down-dir",
+        "identifier": "2d6150442079cbda7df64522dc24f482",
+        "rights": "OPEN"
+      },
+      "E801": {
+        "candidate": "logo",
+        "identifier": "459b7fbb5a5a676f53dd7561814167576fcaca55",
+        "rights": "OPEN"
+      },
+      "E802": {
+        "candidate": "up-open",
+        "identifier": "fe6697b391355dec12f3d86d6d490397",
+        "rights": "OPEN"
+      },
+      "E803": {
+        "candidate": "down-open",
+        "identifier": "ccddff8e8670dcd130e3cb55fdfc2fd0",
+        "rights": "OPEN"
+      },
+      "E804": {
+        "candidate": "left-open",
+        "identifier": "d870630ff8f81e6de3958ecaeac532f2",
+        "rights": "OPEN"
+      },
+      "E805": {
+        "candidate": "right-open",
+        "identifier": "399ef63b1e23ab1b761dfbb5591fa4da",
+        "rights": "OPEN"
+      },
+      "F00C": {
+        "candidate": "ok",
+        "identifier": "12f4ece88e46abd864e40b35e05b11cd",
+        "rights": "OPEN"
+      }
+    }
+  },
+  "fira": {
+    "source_blob": "6f806474948b2cfc5f8fb3fcea4b49e67c49031a",
+    "source_sha256": "3dabf3d48bf4599f95cffd92f99ea426a014d5311f52a5eb5ec3af265e97cd97",
+    "introduced": "35e2049ee668791f67b5325fc156b8c042d26d49",
+    "possible_sources": [
+      {
+        "repo": "mozilla/Fira",
+        "rev": "fd8c8c0a3d353cd99e8ca1662942d165e6961407",
+        "path": "ttf/FiraSans-Regular.ttf",
+        "sha": "d9fdc0e922030c6836a9ad5f808fd7e1c5970873",
+        "size": 403924
+      },
+      {
+        "repo": "bBoxType/FiraSans",
+        "rev": "f54eeb3124c63fe9b5bcd36d09d1cd46788cd15e",
+        "path": "Fira_Sans_4_3/Fonts/Fira_Sans_TTF_4301/Normal/Roman/FiraSans-Regular.ttf",
+        "sha": "01187498be8099b351fb001ab24197a9e2381509",
+        "size": 487472
+      },
+      {
+        "repo": "bBoxType/FiraSans",
+        "rev": "7eded0701543e15a1795c05388c336658b8920c8",
+        "path": "Fira_Sans_4_3/Fonts/Fira_Sans_WEB_4300/Normal/Roman/FiraSans-Regular.ttf",
+        "sha": "bd0c182b54541b0a175ea8d8d481aede470ea815",
+        "size": 491484
+      },
+      {
+        "repo": "bBoxType/FiraSans",
+        "rev": "a606927401bcc3951587339fee53aa882856b51b",
+        "path": "Fira_Sans_4_2/Fonts/FiraSans_WEB_4203/Normal/Roman/FiraSans-Regular.ttf",
+        "sha": "c93f9fcd2166dc4f7c23341874f9b95bb951654f",
+        "size": 457164
+      },
+      {
+        "repo": "bBoxType/FiraSans",
+        "rev": "6429991c74158825932112d19cbbf7ccbccc5181",
+        "path": "Fira_Sans_4_2/Fonts/FiraSans_WEB_4203/Normal/Roman/FiraSans-Regular.ttf",
+        "sha": "c93f9fcd2166dc4f7c23341874f9b95bb951654f",
+        "size": 457164
+      },
+      {
+        "repo": "bBoxType/FiraSans",
+        "rev": "c503516bcb54412d540a2e33efd1cc29f7dcce87",
+        "path": "Fira_Sans_4_2/Fonts/FiraSans_WEB_4202/Normal/Roman/FiraSans-Regular.ttf",
+        "sha": "b3e83f68c6420e75cd1f42bae14fc6e349beb973",
+        "size": 456128
+      },
+      {
+        "repo": "google/fonts",
+        "rev": "afaa9815bea167f04d6589ec3050e7427e8b2a17",
+        "path": "ofl/firasans/FiraSans-Regular.ttf",
+        "sha": "7544de9cc8d102e1597dac2fb71951c2019a08cd",
+        "size": 456996
+      }
+    ]
+  }
+}

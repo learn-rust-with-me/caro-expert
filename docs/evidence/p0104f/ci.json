@@ -1,0 +1,1250 @@
+[
+  {
+    "run": 49698254914,
+    "sha": "baa0569ecbbcd867c493c8845a49bd8e36b53f41",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254914",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16954425235,
+        "p0103-features-windows-x64",
+        "sha256:b5df2222f146d4fb922af4fc7df5d62735c734c2f5cbeb921723d0d539a39edb",
+        false,
+        true
+      ],
+      [
+        16953644643,
+        "p0103-notice-evidence",
+        "sha256:9f4ff5f0d345ee86536720b6f5727fbfe321f97a2f5a211a260c2b9fd7ef7d93",
+        false,
+        true
+      ],
+      [
+        16953577447,
+        "p0103-features-linux-x64",
+        "sha256:1d0d7b04cb2207af01c816165e101614f8c9f89ae6bedff9c318c853a9071e1c",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153088844546,
+        "name": "features (ubuntu-24.04, linux-x64, 16858296275)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254914/job/153088844546",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 846,
+        "decoded_log_sha256": "975ac18ac884114427d92bf48d71737fbfd95e29c6443767c353f84535a0d901",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153088844850,
+        "name": "notices",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254914/job/153088844850",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 785,
+        "decoded_log_sha256": "15684409a237e894a9d4e5a603b1f2350fd96dd4ddb261861f795724e82de5a8",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153088844856,
+        "name": "features (windows-latest, windows-x64, 16857644345)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254914/job/153088844856",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 829,
+        "decoded_log_sha256": "374a5115017005df207cd6c8250195b59f4dccf7de2d0b49cfe2d0c022bed54c",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49698254926,
+    "sha": "baa0569ecbbcd867c493c8845a49bd8e36b53f41",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254926",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153088844589,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254926/job/153088844589",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2091,
+        "decoded_log_sha256": "54fd0b18915aadef1cae62c84f31ef230be6f76f82083063c169e78ca2edcb46",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153088844882,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254926/job/153088844882",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "897c41144c747049555a7ed00d4d5703a6bbb3f9ca517296a331f747b2d0d2ab",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49698254920,
+    "sha": "baa0569ecbbcd867c493c8845a49bd8e36b53f41",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254920",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16953554806,
+        "p0104-recovery",
+        "sha256:4de3cc0b9972c627ceb6adb0802b3ca6ab44bc8255ca834396b7e0e683289d51",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153088844290,
+        "name": "recovery",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49698254920/job/153088844290",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 772,
+        "decoded_log_sha256": "123b24a3bbd1aac02bda59f3cad9709f343ea6d582428089c0201d3779fd7d1b",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49707616459,
+    "sha": "39abec8e2cddd939d8cc38f680752226cf083aed",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49707616459",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153120032331,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49707616459/job/153120032331",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "d56dffdcc4aae6874e10318099f8d6242f41310248a7ce93ddb79966f86abc5c",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153120032807,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49707616459/job/153120032807",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "a5dfce14128d7f03c86cb1c81d0a17dda0a489ef46722fe1605004239e8bd322",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49711537947,
+    "sha": "c6bad67bff3510daa42ec3b4b3991c3c9efdb69c",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16960610893,
+        "p010-static-review",
+        "sha256:5b9ec4afbb98f08f2f655af1a040e8776d572914b4cb54fc820659cf1b82d51d",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153132997544,
+        "name": "inspect",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947/job/153132997544",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 866,
+        "decoded_log_sha256": "ccd3d1ee8538430cc728935a264fa56b2b30667853bee0314f0846bb509ddbd2",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153133324218,
+        "name": "verify",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947/job/153133324218",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2841,
+        "decoded_log_sha256": "e4b3a66181b4674172ba543c9b655fd60be64b64dceea37755847850b3aeed8a",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49711537777,
+    "sha": "c6bad67bff3510daa42ec3b4b3991c3c9efdb69c",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153132997535,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777/job/153132997535",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "f5ac172ebc7421ae5007e8cac168bd4a0095992d8e2b8de9ace6e6413821d05b",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153132997996,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777/job/153132997996",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "60b5e49b9e1cf1cea36c9ab990009fb0acbf8bc2da8c2d7da1e6aadf767d291c",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49712487251,
+    "sha": "b176a41185f76fb2699103b15550c7bfb37d48fa",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49712487251",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153136128439,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49712487251/job/153136128439",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "5d1f618b1c563ccbe81eb0c9cc4cf5fddc7be8120a049e6cf84a57af7721337e",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153136128862,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49712487251/job/153136128862",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "995c619d69927ad87ca3e7862bc1c12c551d786750097961f68b63fac2f3fb03",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49715216379,
+    "sha": "ec9c87345eff768ff6db78df4e96f69779058ebc",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216379",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16961865161,
+        "p0103-notice-evidence",
+        "sha256:f2c3718a06cd60a71a81f32a26176bde738ee5cb204f85071dc775ba1fff90a9",
+        false,
+        true
+      ],
+      [
+        16961550983,
+        "p0103-features-windows-x64",
+        "sha256:be1a5072473bbc987be21f3bc8debc57746dfe0cc9a41caffc689b64de6995f6",
+        false,
+        true
+      ],
+      [
+        16961064309,
+        "p0103-features-linux-x64",
+        "sha256:ee75aaab772533591f4dfe4689960f8366b70a2b75914998f34e49241353e2a0",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153145180155,
+        "name": "notices",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216379/job/153145180155",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 785,
+        "decoded_log_sha256": "6e95f5004b8702e8a4b549f4bfef24562438354b14f6c71fed0e1b0c9a72b184",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153145180399,
+        "name": "features (ubuntu-24.04, linux-x64, 16858296275)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216379/job/153145180399",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 846,
+        "decoded_log_sha256": "8f5bffbd11a8ad1bf3a7de8e14acc880d2b31873dcad3094980ffd6e68e1b961",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153145180580,
+        "name": "features (windows-latest, windows-x64, 16857644345)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216379/job/153145180580",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 829,
+        "decoded_log_sha256": "fe14ced8200dca81916f43a63757898eb2d908bd5b790583046684f83b9c5f88",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49715216391,
+    "sha": "ec9c87345eff768ff6db78df4e96f69779058ebc",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216391",
+    "attempt": 1,
+    "conclusion": "failure",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153145180322,
+        "name": "inspect",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216391/job/153145180322",
+        "attempt": 1,
+        "conclusion": "failure",
+        "step": "",
+        "lines": 845,
+        "decoded_log_sha256": "365058ffb75a40bcca5c946cfadaff8781b6c97b990300b92c82a1f6c515ba41",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": [
+          "2026-12-16T04:05:19.8518470Z Traceback (most recent call last):",
+          "2026-12-16T04:05:19.8697119Z ##[error]Process completed with exit code 1."
+        ]
+      },
+      {
+        "job": 153145566043,
+        "name": "verify",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216391/job/153145566043",
+        "attempt": 1,
+        "conclusion": "skipped",
+        "step": ""
+      }
+    ]
+  },
+  {
+    "run": 49715216319,
+    "sha": "ec9c87345eff768ff6db78df4e96f69779058ebc",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216319",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153145179992,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216319/job/153145179992",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "e9251f1036be1cd370761fea2ca32cf94c3686641663765bf09b882764f9ef72",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153145180409,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715216319/job/153145180409",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "44e37c153e19d1810d5fc86820fd42ccbf83b3dac88108134ef1fb9d1e3dd1fb",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49715689480,
+    "sha": "66d2799975a003358380a32c9b6efa6220d1a7b0",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689480",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16961479075,
+        "p0103-features-windows-x64",
+        "sha256:de5179ae57b9ec1690fa527cab688c474e34170b92f0a0f4954cdeb7b1974275",
+        false,
+        true
+      ],
+      [
+        16961038273,
+        "p0103-notice-evidence",
+        "sha256:a5d48efb9ef5b97db7cb8b161db1d066965d3e33f89785544c1a4fbd1039e63e",
+        false,
+        true
+      ],
+      [
+        16960743751,
+        "p0103-features-linux-x64",
+        "sha256:a3bcc6aba1233ce4c2e76fcfaa04457dc78dea5c13123779d17cc1397bf9e497",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153146716426,
+        "name": "features (windows-latest, windows-x64, 16857644345)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689480/job/153146716426",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 829,
+        "decoded_log_sha256": "30dac9ffeba7488b62003b90d518f0842ff25f0a2f4c53b5771067c711ee4853",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153146716738,
+        "name": "notices",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689480/job/153146716738",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 785,
+        "decoded_log_sha256": "fc953e2a7f81383c55328cff5a7a3d15b5024b23e6e6986e29e2fd8d9e82ceff",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153146717013,
+        "name": "features (ubuntu-24.04, linux-x64, 16858296275)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689480/job/153146717013",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 846,
+        "decoded_log_sha256": "7b377433c6f3e950a428baf9484e186dcfbc4f1c24344b35b5372882102b5881",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49715689489,
+    "sha": "66d2799975a003358380a32c9b6efa6220d1a7b0",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689489",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16961053291,
+        "p010-static-review",
+        "sha256:06732981c63ad2fa4a2fbbb0faf6c540888813fa7b89f25be6d189aed8b44682",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153146716481,
+        "name": "inspect",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689489/job/153146716481",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 893,
+        "decoded_log_sha256": "ff3dde43b75750f957fb441f120b6f82326ed18e6eeca41e0e1f363804102ca0",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153147109443,
+        "name": "verify",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689489/job/153147109443",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 3072,
+        "decoded_log_sha256": "282eec47638c6de2c3a9d140b20f787bc88a2b705933228e0e44772b42cf9a55",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49715689457,
+    "sha": "66d2799975a003358380a32c9b6efa6220d1a7b0",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689457",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153146716194,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689457/job/153146716194",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "c8d8e2574106f4c7f1e677ebfb5107d28837a10780cb5e64945d83757e997639",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153146716427,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715689457/job/153146716427",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "8400baecc5e3f95d18afbaa7fbdda2a661dfec1d24c24d5c97c4098950ed647c",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49716091624,
+    "sha": "4ecb6abeb39a9b38541a47fc110206d7fca0b0c3",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091624",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153148046866,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091624/job/153148046866",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "6f03361aaae3c7c5d40ff8924978b2609a8e31826d5f9df32e9702e1b4c4a316",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153148047405,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091624/job/153148047405",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "4c9e566d53a671a55df8f4ad82daaf95b9a27506dbbdefbd682f03e6566eabac",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49716091641,
+    "sha": "4ecb6abeb39a9b38541a47fc110206d7fca0b0c3",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091641",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16961519661,
+        "p010-static-review",
+        "sha256:0069c780193f95038253a5fc73826cb50a4a274d2c905bd5edbd1e652c05631c",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153148046684,
+        "name": "inspect",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091641/job/153148046684",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 895,
+        "decoded_log_sha256": "c9de4b0ffad1160c6809ba76634fd3555ba3965140aadf01ecf757c61c707a98",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153148457253,
+        "name": "verify",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49716091641/job/153148457253",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 3069,
+        "decoded_log_sha256": "cc704d5870b9a7228c942fa3f252b8eaec53dc89de2676982bf16545dedf64de",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49717546694,
+    "sha": "f3bc6ed402f3e278e4411aaf4378bfadad79b2d5",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49717546694",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153152873903,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49717546694/job/153152873903",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "ceca8df90f742cf4f275304520bc18b8ce2261458f3158cffec7afc30daec42e",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153152874392,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49717546694/job/153152874392",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2091,
+        "decoded_log_sha256": "fe3f20b4b402316d9acb0340aae0938ef6f15c09c6d7aa40bcb084c5bb37e138",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49720581000,
+    "sha": "6b170d3b3e8279df8c6b50e2157421d909e2469d",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720581000",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153162903527,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720581000/job/153162903527",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "ed118d6be874934b520f5d2e3d0a201c5c330392659c5d9ac065eeeb0fc05904",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153162903835,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720581000/job/153162903835",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "b83a6bb87018ec3a9d9d1cddd1e4a28ffa9a204cfd636aaa023774e5f33d3396",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49720580986,
+    "sha": "6b170d3b3e8279df8c6b50e2157421d909e2469d",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720580986",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16963861846,
+        "p0103-features-linux-x64",
+        "sha256:ec89c5a4cc46e9590c5385dd579d5c3d78d798f4f8a1210fe8e87207b6296ec5",
+        false,
+        true
+      ],
+      [
+        16963324507,
+        "p0103-features-windows-x64",
+        "sha256:af578102d6bb47de1d520ba051fa491649d6c898c0f131bca7ee457f2c1e8642",
+        false,
+        true
+      ],
+      [
+        16963178644,
+        "p0103-notice-evidence",
+        "sha256:30242165dce8d095ab93c99019dff193d43ecf5e6ac55de1633befb7a029e841",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153162903907,
+        "name": "notices",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720580986/job/153162903907",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 785,
+        "decoded_log_sha256": "fbbbe67f7ead4aa57dc360019e552c954257b746c6734d43165c7ed6e9be5dae",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153162903949,
+        "name": "features (windows-latest, windows-x64, 16857644345)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720580986/job/153162903949",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 829,
+        "decoded_log_sha256": "1fbaea02c8d2b5ca37db9d0e32b688b37ea0063ed105638429924b695e1206f8",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153162904002,
+        "name": "features (ubuntu-24.04, linux-x64, 16858296275)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720580986/job/153162904002",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 846,
+        "decoded_log_sha256": "b53f8330e56542e4cae36939691fc5c6e56fdce427f936763eea5e32ee3a802d",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49720581190,
+    "sha": "6b170d3b3e8279df8c6b50e2157421d909e2469d",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720581190",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16963277402,
+        "p010-security-evidence",
+        "sha256:401b5564fbe0fb487a644f976ebad27ef89da91394a3ace2c00b110a231888c5",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153162903811,
+        "name": "audit",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720581190/job/153162903811",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1248,
+        "decoded_log_sha256": "b3216cb89eddd5b1cea29abe62accb67dff10892699a7c5c5e0fabdf2538c57f",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153164200062,
+        "name": "verify",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49720581190/job/153164200062",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 209,
+        "decoded_log_sha256": "f9f7fb4c86d8ddc69dd86cd988219520e730322a190c5ec52d3f985682219fbd",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49721341694,
+    "sha": "b35306d90e005454372447e2ac12106b3fc07e95",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341694",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16964236326,
+        "p0103-features-windows-x64",
+        "sha256:f4fbd800f078d8f9fed2829a690ab599b9048617e79359fb7e94fb026f62ed6f",
+        false,
+        true
+      ],
+      [
+        16964211700,
+        "p0103-notice-evidence",
+        "sha256:eaf5f272fd8ad533a01b6e42e526380586a8d2b7ade87242b9cf35e124b7f8df",
+        false,
+        true
+      ],
+      [
+        16963569128,
+        "p0103-features-linux-x64",
+        "sha256:6f8600a49981b8c64128dc213d835b61613a6ec520852759ca03d1f96c6475d8",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153165405605,
+        "name": "notices",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341694/job/153165405605",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 785,
+        "decoded_log_sha256": "0195ef0c8d57eb4436c40396b2d05a5fbff2a31a1a0db27c7610d2451db9f933",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153165405965,
+        "name": "features (windows-latest, windows-x64, 16857644345)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341694/job/153165405965",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 829,
+        "decoded_log_sha256": "cea20a6b1babcaa237d4450df4757744d36c621086efffe818b7fc21544d2f47",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153165405982,
+        "name": "features (ubuntu-24.04, linux-x64, 16858296275)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341694/job/153165405982",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 846,
+        "decoded_log_sha256": "82a25f5278cb5341555543458786eb7c0a4bc6d951cc2d53fcb75ca2b0153aad",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49721341778,
+    "sha": "b35306d90e005454372447e2ac12106b3fc07e95",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341778",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16964027184,
+        "p010-static-review",
+        "sha256:211b260fb504249e82280a2a3c61fd72ab52511ebdd055a6340ec83024fe7548",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153165405829,
+        "name": "inspect",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341778/job/153165405829",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 899,
+        "decoded_log_sha256": "947e1981dbf59c201add601c5958fbf48a2329bb8464d085456640b58043a0bd",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153166020941,
+        "name": "verify",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341778/job/153166020941",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 4413,
+        "decoded_log_sha256": "0b71cd2c6c0b092bcdeb6871af9a6b46ad957ebc0531f2ca3f12bc93e75fceaf",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49721341673,
+    "sha": "b35306d90e005454372447e2ac12106b3fc07e95",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341673",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153165405229,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341673/job/153165405229",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "b70cf9b040e31f7ab303171d72a13c7290776e83dfbefde946c915d226d31ac6",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153165405640,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721341673/job/153165405640",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "27c072389836f8496d7c63e6b35a900a5bea732559072e804479af1e3dbef409",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49721948557,
+    "sha": "d4a9e963bda9a09a4cb36e2d6b6d478f3efcb224",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721948557",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [
+      [
+        16965105227,
+        "p010-static-review",
+        "sha256:b21d3d68ad08575116c49097dd3e853960fa16874da4bb061891886d71581db9",
+        false,
+        true
+      ]
+    ],
+    "jobs": [
+      {
+        "job": 153167376289,
+        "name": "inspect",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721948557/job/153167376289",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 900,
+        "decoded_log_sha256": "8fabcb90cdc3b30902382529a62b7496c16f31b1a8da8e1db3ffc9b39f003ccc",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153167946884,
+        "name": "verify",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721948557/job/153167946884",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 4410,
+        "decoded_log_sha256": "3d96796d5588cedd05fbdef9e06b3713dea1e8fd8d66bc4afc422d2c393ef9d6",
+        "head": true,
+        "tests": 0,
+        "bench": [],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "run": 49721948560,
+    "sha": "d4a9e963bda9a09a4cb36e2d6b6d478f3efcb224",
+    "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721948560",
+    "attempt": 1,
+    "conclusion": "success",
+    "artifacts": [],
+    "jobs": [
+      {
+        "job": 153167376322,
+        "name": "validate (windows-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721948560/job/153167376322",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 1561,
+        "decoded_log_sha256": "6cc9b7021da6dc4f997bbb74a63d1067b05a085591fdc143874d7f75191d6ffc",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      },
+      {
+        "job": 153167376625,
+        "name": "validate (ubuntu-latest)",
+        "url": "https://github.com/learn-rust-with-me/caro-expert/actions/runs/49721948560/job/153167376625",
+        "attempt": 1,
+        "conclusion": "success",
+        "step": "",
+        "lines": 2092,
+        "decoded_log_sha256": "f3855edc5e3c33f33af2476f9d34e9ee3becda542e07f538ef712efe6087bd97",
+        "head": true,
+        "tests": 392,
+        "bench": [
+          "1700",
+          "1700"
+        ],
+        "warnings": 1,
+        "errors": []
+      }
+    ]
+  }
+]
