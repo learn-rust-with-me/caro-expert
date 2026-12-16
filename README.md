@@ -113,9 +113,13 @@ Exact head `3c847d2b1ba3b47514a84b5819793c4255774b2a`: [49594320363](https://git
 
 P010.3c exact b95285e818919fd01c32984e55fcaecb1fe8a3aa: runs 49599285592 and 49599285643, 5/5 jobs PASS, 13/13 regression groups, three ZIPs and 496 blobs independently rehashed, six clean feature trees verified. P010.4a recovery implementation uses locked crate VCS metadata and exact upstream revisions; 20 missing-text and 11 resource identities remain OPEN pending actual recovery evidence. [Evidence](docs/evidence/P010.4a-recovery.md). Distribution BLOCKED. No root license selection or source/lock/package changes.
 
+### P010.4b.1 — Targeted recovery remediation
+
+Original exact 43c83b86b3841b3721e1231bc6ecc10655bc58ff: 6/6 jobs PASS across ordinary, notice/feature and recovery CI. Independent recovery artifact validation: 24/24 text references, 7/7 blobs, 11 exact upstream revision/path hashes, 20 recovery identities, 11 resource identities, 37 resources. hexf-parse source mapping fixed with matching upstream SHA-256 and CC0 declaration, but named text missing; iced_tiny_skia exact commit API 422, OPEN. Exact font byte spans confirmed for Fira Sans and Iced Icons on both platforms and Cantarell on Linux. New recovery checks, binary full-resource search and 274-row matrix plus eight regression cases, fresh exact-head CI required. [Evidence](docs/evidence/P010.4b.1-remediation.md) · [Readiness report](docs/P010_4_READINESS_REPORT.md). Distribution BLOCKED; no root license or alternatives selected.
+
 ## CURRENT DEVELOPMENT PLAN — 2026-12-14
 
-**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P010.4a upstream recovery CI pending; P010.3c technical acceptance PASS; original notice collection technical gate passed, full notice clearance unestablished; P010.1 inventory and P010.2 audit execution PASS, security review required and distribution blocked. P009.2b technical acceptance PASS; P009.3 remaining operator observations explicitly DEFERRED, not PASS. Full runtime UAT remains unestablished.**
+**Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P010.4b.1 targeted recovery remediation CI pending; P010.3c technical acceptance PASS; original notice collection technical gate passed, full notice clearance unestablished; P010.1 inventory and P010.2 audit execution PASS, security review required and distribution blocked. P009.2b technical acceptance PASS; P009.3 remaining operator observations explicitly DEFERRED, not PASS. Full runtime UAT remains unestablished.**
 
 Nhánh P000 lịch sử: `master` (mã ứng dụng); P007 làm việc trên nhánh ứng viên riêng, không merge master/main. Baseline trước patch: `156cdddc679836323568f64ea6a1d182bc981ccf`. Giữ nguyên Cargo.toml, Cargo.lock, Iced 0.14, luật Freestyle 15×15, Expert duy nhất, MAX_DEPTH=12, BUDGET_MS=1700 và ba chế độ chơi. Không tự xác nhận CI/UAT chưa chạy.
 

@@ -2,7 +2,7 @@ name: P010 upstream license recovery
 on:
   push:
     branches: [candidate/p010-distribution-readiness]
-    paths: ['tools/p010-recovery.py', '.github/workflows/p010-recovery.yml']
+    paths: ['tools/p010-recovery.py', 'tools/test-p010-recovery.py', '.github/workflows/p010-recovery.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,9 +27,15 @@ jobs:
           CARGO_HOME: ${{ runner.temp }}/p0104-crates
         run: |
           set -euo pipefail
+          python tools/test-p010-recovery.py
           cargo fetch --locked
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16908741662/zip" > notices.zip
-          python tools/p010-recovery.py --notices notices.zip --cache "$CARGO_HOME/registry/cache" --out evidence-p0104
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16940550892/zip" > recovery-original.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16857644345/zip" > windows-original.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858296275/zip" > linux-original.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16909011438/zip" > windows-graph.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16906304917/zip" > linux-graph.zip
+          python tools/p010-recovery.py --notices notices.zip --previous recovery-original.zip --windows windows-original.zip --linux linux-original.zip --windows-graph windows-graph.zip --linux-graph linux-graph.zip --cache "$CARGO_HOME/registry/cache" --out evidence-p0104
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
