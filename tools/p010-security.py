@@ -13,7 +13,7 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
-DB = "e38d1f9528843c0beafa140dfd9f646e74728dec"
+DB = "e6a4960f44887d97ef7978baf51dbfcb12c89ef2"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 spec = importlib.util.spec_from_file_location("inventory", Path(__file__).with_name("p010-inventory.py"))
 inventory = importlib.util.module_from_spec(spec)
@@ -135,7 +135,9 @@ def validate_scan(report, rc, db_head, lock_count):
     require(settings["ignore"] == [] and settings["target_arch"] == [] and
             settings["target_os"] == [] and settings["severity"] is None,
             "filtered scan/ignored advisory")
-    require(settings["informational_warnings"], "informational warnings disabled")
+    classes = settings["informational_warnings"]
+    require(isinstance(classes, list) and sorted(classes) == ["notice", "unmaintained", "unsound"],
+            "partial or invalid informational coverage")
     database = report["database"]
     require(database["advisory-count"] > 0 and database["last-commit"] in (None, DB),
             "empty or inconsistent advisory database")
