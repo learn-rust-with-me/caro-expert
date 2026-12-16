@@ -227,6 +227,11 @@ def native(exes):
     return data
 
 
+def registry_flag(entry):
+    check(isinstance(entry, dict) and type(entry.get("yanked")) is bool, "missing or invalid yank flag")
+    return entry["yanked"]
+
+
 def index_snapshot(root, lock):
     index = {}
     for file in (root / "index").glob("*/.cache/**/*"):
@@ -247,7 +252,7 @@ def index_snapshot(root, lock):
         if x:
             check(x["cksum"] == p["checksum"], "index checksum")
         result.append(dict(name=k[0], version=k[1], checksum=p["checksum"],
-                           yanked=x.get("yanked") if x else None))
+                           yanked=registry_flag(x)))
     print("registry snapshot", len(result), Counter(r["yanked"] for r in result),
           [(r["name"], r["version"]) for r in result if r["yanked"]])
     write("registry", result)

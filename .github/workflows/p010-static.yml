@@ -40,6 +40,7 @@ jobs:
           python3 tools/p010-static.py
           cargo build --locked --offline --release -p ring@0.17.14 --target-dir ring-probe --message-format=json-render-diagnostics > ring-build.jsonl
           python3 tools/p010-static-objects.py
+          python3 tools/p010-static-relocations.py
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - name: Compare seven outlines to pinned upstream candidates
         run: python3 tools/p010-static-glyphs.py

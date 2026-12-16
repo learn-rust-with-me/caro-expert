@@ -10,6 +10,9 @@ scan = audit["offsets"]
 unzip = audit["unzip"]
 
 
+rel = run_path(str(Path(__file__).with_name("p010-static-relocations.py")))
+
+
 class StaticReview(unittest.TestCase):
     def test_overlap(self):
         self.assertEqual(scan(b"aaaa", b"aa"), [0, 1, 2])
@@ -123,6 +126,59 @@ class ObjectReview(unittest.TestCase):
         data["bindings"]["GLOBAL"].append("pidfd_getpid@GLIBC_2.39")
         with self.assertRaises(ValueError):
             objects["accepted_native"](data)
+
+
+    def test_reject_platform_only_or_modified_section_list(self):
+        path = Path(__file__).resolve().parents[1] / "docs/evidence/p0104e/ring-sections.csv"
+        b = path.read_bytes()
+        self.assertEqual(len(rel["frozen_rows"](b)), 108)
+        lines = b.splitlines(keepends=True)
+        reduced = b"".join([lines[0], lines[1], lines[-1]])
+        self.assertEqual({r["platform"] for r in rel["read_csv"](reduced)}, {"linux-x64", "windows-x64"})
+        for bad in (reduced, b.replace(b"5085440", b"5085441", 1)):
+            with self.assertRaises(ValueError):
+                rel["frozen_rows"](bad)
+
+    def test_relocation_arithmetic(self):
+        f = rel["destination"]
+        self.assertEqual(f("windows-x64", 4, 900, -32, 8), 864)
+        self.assertEqual(f("linux-x64", 2, 900, -32, -4), 872)
+        self.assertEqual(f("linux-x64", 4, 900, -32, -4), 872)
+        self.assertIsNone(f("linux-x64", 42, 900, 15, -4))
+        with self.assertRaises(ValueError):
+            f("windows-x64", 7, 900, 15, 0)
+
+    def test_reject_changed_unmasked_bytes(self):
+        body = bytes(range(160))
+        mod = body[:50] + b"test" + body[54:]
+        locate = rel["locate"]
+        self.assertEqual(locate(body, [(321, mod)], [50]), ("HIT", 321))
+        self.assertEqual(locate(body, [(321, mod)], [51]), ("MISS", None))
+        for positions in ([49, 51], [157], [-1]):
+            with self.assertRaises(ValueError):
+                locate(body, [(321, mod)], positions)
+        with self.assertRaises(ValueError):
+            locate(body, [(0, mod+mod)], [50])
+
+    def test_independent_field_verification(self):
+        base = dict(platform="linux-x64", section=".text", member="f.o")
+        rows = [dict(base, size="80", relocations="1", relocation_review="UNIQUE_FIXED_BYTES")]
+        r = dict(base, place="999", encoded="10", addend="-4", kind="2", offset="3",
+                 candidate="1013", expected="1013", outcome="SYMBOL_MATCH", region=".text")
+        validate = rel["verify_relocations"]
+        validate(rows, [r])
+        for bad in ([], [r, r], [dict(r, candidate="1014")], [dict(r, expected="1020")],
+                    [dict(r, offset="78")], [dict(r, expected="")]):
+            with self.assertRaises(ValueError):
+                validate(rows, bad)
+
+    def test_no_silent_yank_gaps(self):
+        f = audit["registry_flag"]
+        for x in (None, {}, {"yanked": None}, {"yanked": "false"}, {"yanked": 0}):
+            with self.assertRaises(ValueError):
+                f(x)
+        self.assertTrue(f({"yanked": True}))
+        self.assertFalse(f({"yanked": False}))
 
 
 unittest.main()
