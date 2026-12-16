@@ -1,0 +1,72 @@
+name: P011 isolated counter A/B
+on:
+  push:
+    branches: [candidate/p011-neon-arena-ui]
+    paths:
+      - 'tools/p011-counter.py'
+      - '.github/workflows/p011-counter.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  counter:
+    if: github.ref == 'refs/heads/candidate/p011-neon-arena-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - name: Freeze all inputs except counter alignment
+        run: |
+          set -euo pipefail
+          mkdir -p counter/compact-source
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > counter/head.txt
+          git ls-tree HEAD Cargo.toml Cargo.lock src > counter/tree.txt
+          test "$(git diff --name-only 93ee5de03e0a180f9cb7cc96d506bfb7c8111895 HEAD -- Cargo.lock Cargo.toml src)" = "src/main.rs"
+          git diff 93ee5de03e0a180f9cb7cc96d506bfb7c8111895 HEAD -- src > counter/source.diff
+          sha256sum src/*.rs > counter/clean.txt
+          test "$(sha256sum Cargo.lock | cut -d' ' -f1)" = "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
+          test "$(sha256sum src/main.rs | cut -d' ' -f1)" = "5871f034bb05c8266a1202dabe7fbfff3b88d23a7a4aaaced253305f061dfefc"
+          rustc -Vv > counter/rustc.txt
+          lscpu > counter/cpu.txt
+          cat /proc/sys/kernel/sched_schedstats > counter/schedstats.txt || true
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+      - name: Fetch pinned refined control and probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          temp=$(mktemp -d)
+          echo "ROOT=$temp" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16965587314/zip" > "$temp/frozen.zip"
+          sha256sum "$temp/frozen.zip"
+      - name: Build locked compact control and isolated probe
+        run: |
+          set -euo pipefail
+          app="$ROOT/app"
+          mkdir "$app" "$ROOT/private"
+          git archive HEAD | tar -xf - -C "$app"
+          cargo build --manifest-path "$app/Cargo.toml" --locked --release --bin caro-iced
+          cp "$app/target/release/caro-iced" "$ROOT/compact-control"
+          crate=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -type d -name 'iced_tiny_skia-0.14.1' -print -quit)
+          test -n "$crate"
+          /usr/bin/python3 tools/p011-cost.py instrument "$app" "$crate" "$ROOT/private" counter/compact-source
+          cargo clean --manifest-path "$app/Cargo.toml" --release -p iced_tiny_skia
+          RUSTC_WRAPPER="$ROOT/private/wrapper.py" cargo build --manifest-path "$app/Cargo.toml" --offline --locked --release --bin caro-iced
+          cp "$app/target/release/caro-iced" "$ROOT/compact-probe"
+          cmp Cargo.lock "$app/Cargo.lock"
+          cmp Cargo.toml "$app/Cargo.toml"
+          git diff --exit-code -- src Cargo.toml Cargo.lock
+      - name: Matched timings and separate intrusive renderer regression
+        run: |
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-counter.py "$ROOT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p011-counter-a${{ github.run_attempt }}
+          path: counter/
+          if-no-files-found: error

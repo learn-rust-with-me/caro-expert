@@ -199,10 +199,10 @@ impl Game {
             text(self.heading()).size(34).font(a::bold()).color(heading_color),
             text(self.status.as_str()).size(14).color(a::MUTED),
             row![
+                // Keep the changing count near the turn and status damage.
                 text("Nước đã đi").size(14).color(a::MUTED),
-                space::horizontal(),
                 text(format!("{} / {}",self.board.count(),N*N)).size(16).color(a::TEXT),
-            ].align_y(iced::Alignment::Center),
+            ].spacing(8).align_y(iced::Alignment::Center),
             row![undo,swap].spacing(8),
             rule::horizontal(1).style(a::divider),
             row![
