@@ -222,9 +222,50 @@ class Sampler:
             ptrace(17,self.pid);self.attached=False;self.stopped=False
         except (OSError,RuntimeError) as e:self.error=str(e)
     def evidence(self):
-        return {"status":"COMPLETE" if self.samples and not self.error else "UNAVAILABLE_OR_PARTIAL",
+        return {"status":"COMPLETE" if len(self.samples)==480 and not self.error else "UNAVAILABLE_OR_PARTIAL",
+                "mappings":[[a,b,off,Path(path).name] for a,b,off,path in self.maps],
                 "error":self.error,"symbol_count":len(self.symbols),"elf_load_delta":self.load_delta,
                 "raw":self.samples}
+
+def field_state(img, name):
+    # Same pinned field, extended 12 px left to include the entire digit.
+    # In the archived crops the final placeholder "8" spans columns 8..15
+    # (original) or 12..19 (Neon), away from both caret positions.
+    require(img.shape==(24,152,3),"wrong field ROI")
+    left=20 if name=="original" else 24
+    ink=np.any(img!=img[:,100:101],axis=2).any(axis=0)
+    tail=int(ink[left:left+8].sum())
+    if tail>=5:return "empty"
+    if tail==0 and ink[4:left].sum()>=3:return "typed"
+    return "unknown"
+
+def observe_field(read,name,target,timeout=5.0):
+    # One key only. Keep the original dwell, then bound the observation
+    # window independently of the profiler. Never convert this to latency.
+    deadline=time.monotonic()+timeout
+    polls=0
+    while True:
+        frame=read();polls+=1
+        if field_state(frame,name)==target or time.monotonic()>=deadline:
+            return frame,polls
+        time.sleep(.01)
+
+def field_regression():
+    for name in NAMES:
+        left=20 if name=="original" else 24
+        blank=np.zeros((24,152,3),dtype=np.uint8)
+        empty=blank.copy();empty[5:16,left:left+8]=1
+        caret=empty.copy();caret[:,5]=1
+        typed=blank.copy();typed[5:16,8:14]=1
+        require(field_state(blank,name)=="unknown","blank accepted as typed")
+        for target,frames in (("typed",[empty,caret,typed]),("empty",[typed,typed,empty])):
+            result,polls=observe_field(iter(frames).__next__,name,target)
+            require(polls==3 and np.array_equal(result,frames[-1]),"stale frame or caret accepted")
+        result,polls=observe_field(lambda:caret,name,"typed",timeout=0)
+        require(polls==1 and field_state(result,name)!="typed","missing key accepted")
+    sampler=Sampler.__new__(Sampler)
+    sampler.samples=[{}]*479;sampler.error=None;sampler.symbols=[];sampler.maps=[];sampler.load_delta=0
+    require(sampler.evidence()["status"]=="UNAVAILABLE_OR_PARTIAL","partial trace marked complete")
 
 class Session:
     def __init__(self,conn,binary,name,out):
@@ -331,7 +372,7 @@ class Session:
         self.away();time.sleep(.12);after=self.pix()
         board_after=board_pixels(after,self.grid)
         restore=pixel_delta(roi,board_after)
-        for name,img in (("before",roi),("after",board_after)):
+        for name,img in (("before",roi),("after",board_after),("active",board_pixels(active,self.grid))):
             path=self.out/(stage+"-"+name+".png");Image.fromarray(img).save(path)
         # The frozen original reference is not subject to the candidate-only
         # strict gate in the accepted 120-sample protocol. Preserve its actual
@@ -345,6 +386,7 @@ class Session:
                     "occupied hover changed board")
         return {"events":12,"latency_ms":samples,"changed_frame":pixel_delta(before,active),
                 "changed_board":pixel_delta(roi,board_pixels(active,self.grid)),
+                "active_file":{"file":stage+"-active.png","sha256":digest(self.out/(stage+"-active.png"))},
                 "restoration":restore,"strict_required":strict_required,
                 "restoration_status":"EXACT" if restore["changed_pixels"]==0 else "REFERENCE_DIFFERENCE_OBSERVED",
                 "restoration_files":[{"file":stage+"-"+k+".png","sha256":digest(self.out/(stage+"-"+k+".png"))}
@@ -354,23 +396,36 @@ class Session:
         self.win.set_input_focus(X.RevertToParent,X.CurrentTime);self.conn.sync()
         self.click(x,y);time.sleep(.15);before=self.pix()
         roi=board_pixels(before,self.grid).copy()
-        field=(x-85,y-12,140,24);changed=[]
+        field=(x-97,y-12,152,24);edits=[]
+        def save(i,side,img):
+            path=self.out/("panel-%02d-%s.png"%(i,side))
+            Image.fromarray(img).save(path)
+            return {"file":path.name,"sha256":digest(path),"size":[152,24]}
         for i in range(12):
+            key,prior,target=("1","empty","typed") if i%2==0 else ("BackSpace","typed","empty")
             b=self.pix(field)
-            self.key("1" if i%2==0 else "BackSpace");self.observe("panel_edit",i)
-            time.sleep(.12);a=self.pix(field)
-            changed.append(pixel_delta(b,a))
-            if i==0:
-                for label,img in (("panel-field-before",b),("panel-field-typed",a)):
-                    Image.fromarray(img).save(self.out/(label+".png"))
+            event={"index":i,"key":key,"before":save(i,"before",b)}
+            edits.append(event)
+            write_json(self.out/"panel-events.json",edits)
+            require(field_state(b,self.name)==prior,"unexpected coordinate state before event %d"%i)
+            self.key(key);self.observe("panel_edit",i)
+            time.sleep(.12)
+            a,polls=observe_field(lambda:self.pix(field),self.name,target)
+            event.update(after=save(i,"after",a),polls=polls,delta=pixel_delta(b,a),
+                         observed=field_state(a,self.name))
+            write_json(self.out/"panel-events.json",edits)
+            require(event["observed"]==target and event["delta"]["changed_pixels"]>0,
+                    "coordinate event %d (%s) did not reach %s after %d reads"%(i,key,target,polls))
         after=self.pix();board_after=board_pixels(after,self.grid)
+        boards=[]
+        for label,img in (("before",roi),("after",board_after)):
+            path=self.out/("panel-board-"+label+".png")
+            Image.fromarray(img).save(path)
+            boards.append({"file":path.name,"sha256":digest(path)})
         require(np.array_equal(roi,board_after),"panel edit changed board")
-        require(all(x["changed_pixels"]>0 for x in changed),"coordinate edit did not visibly change field")
         self.require_board(self.placed)
-        return {"events":12,"field_delta_per_event":changed,"changed_frame":pixel_delta(before,after),
-                "board_changed_pixels":0,"latency_status":"NOT_MEASURED: caret/blink and fixed dwell",
-                "field_files":[{"file":label+".png","sha256":digest(self.out/(label+".png"))}
-                               for label in ("panel-field-before","panel-field-typed")]}
+        return {"events":12,"edits":edits,"changed_frame":pixel_delta(before,after),
+                "board_changed_pixels":0,"board_files":boards,"latency_status":"NOT_MEASURED: caret and bounded polling"}
     def stage(self,label,action):
         start=snap_sched(self.proc.pid);t=time.monotonic_ns()
         r=action();end=snap_sched(self.proc.pid)
@@ -381,7 +436,7 @@ class Session:
 def dense_lane(conn,binary,name,out,profile):
     record={"name":name,"binary_sha256":digest(binary),"mode":"intrusive" if profile else "untraced",
             "stages":[],"captures":[],"status":"INCOMPLETE"}
-    seq=fixture()
+    seq=fixture();s=None
     try:
         with Session(conn,binary,name,out) as s:
             record["mode_capture"]=s.mode_capture
@@ -402,12 +457,13 @@ def dense_lane(conn,binary,name,out,profile):
             stage("dense_moves",lambda:moves("dense_moves",seq[64:]))
             record["captures"].append(s.capture("dense-72"))
             stage("panel_edit",s.panel)
-            if s.sampler:
-                s.sampler.close();record["profile"]=s.sampler.evidence()
             record["status"]="OBSERVATION_COMPLETE"
     except Exception as e:
         record["error"]=repr(e);raise
-    finally:write_json(out/"lane.json",record)
+    finally:
+        # Session.__exit__ detaches first. Preserve even a failing stage's samples.
+        if s is not None and s.sampler:record["profile"]=s.sampler.evidence()
+        write_json(out/"lane.json",record)
     return record
 
 def main():
@@ -420,10 +476,11 @@ def main():
                 {"changed_pixels":0,"bbox":None},"zero pixel diff")
         a=np.zeros((2,3,3),dtype=np.uint8);b=a.copy();b[1,2,0]=1
         require(pixel_delta(a,b)=={"changed_pixels":1,"bbox":[2,1,3,2]},"pixel diff bounds")
-        print("fixture, schedule and framebuffer-diff regression PASS");return
+        field_regression()
+        print("fixture, schedule, framebuffer, field transition and partial trace regression PASS");return
     require(args.archives is not None and args.out is not None,"archives and out required")
     out=args.out;out.mkdir(parents=True,exist_ok=True)
-    report={"schema":1,"head":os.environ.get("GITHUB_SHA"),"run":os.environ.get("GITHUB_RUN_ID"),
+    report={"schema":2,"head":os.environ.get("GITHUB_SHA"),"run":os.environ.get("GITHUB_RUN_ID"),
             "attempt":os.environ.get("GITHUB_RUN_ATTEMPT"),"scope":"DIAGNOSTIC_ONLY",
             "physical_uat":"NOT_RUN","performance_acceptance":"NOT_RUN","status":"INCOMPLETE",
             "timing_schedule":ORDERS,"dense_schedule":PROFILE_ORDERS,"profile_schedule":PROFILE_ORDERS,

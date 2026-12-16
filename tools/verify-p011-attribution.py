@@ -36,6 +36,55 @@ def restore(root,files,strict=True):
     changed=int(np.any(a!=b,axis=2).sum())
     if strict:require(changed==0,"nonzero restoration pixels")
     return changed
+def check_field(b,a,n,i):
+    require(b.shape==a.shape==(24,152,3),"field shape")
+    # Compare ink in the last placeholder glyph. A blinking caret cannot
+    # erase and restore all of those columns.
+    left=20 if n=="original" else 24
+    empty,typed=(b,a) if i%2==0 else (a,b)
+    def ink(frame):
+        return np.any(frame!=frame[:,100:101],axis=(0,2))
+    require(ink(empty)[left:left+8].sum()>=5 and not ink(typed)[left:left+8].any()
+            and ink(typed)[4:left].sum()>=3,"wrong coordinate transition")
+    return int(np.any(b!=a,axis=2).sum())
+
+def check_sched(s):
+    start,end,diff=(s["sched_"+k] for k in ("before","after","delta"))
+    for key in ("voluntary_ctxt_switches","nonvoluntary_ctxt_switches","schedstat"):
+        if key not in start or key not in end:
+            require(key not in diff,"unsupported counter")
+            continue
+        def values(v):return v[key] if key=="schedstat" else {key:v[key]}
+        a,b,c=map(values,(start,end,diff))
+        require(a.keys()==b.keys()==c.keys() and all(b[k]-a[k]==c[k]>=0 for k in a),"scheduling counter mismatch")
+
+def check_profile(pr):
+    order=[(s,i) for s,count in zip(STAGES,(12,64,12,12,8,12)) for i in range(count) for _ in range(4)]
+    raw=pr["raw"]
+    require([(x["stage"],x["event"]) for x in raw]==order[:len(raw)],"wrong sample order")
+    require(all(x["monotonic_ns"]<y["monotonic_ns"] for x,y in zip(raw,raw[1:])),"sample clock")
+    require(pr["status"]!="COMPLETE" or (len(raw)==len(order) and not pr["error"]),"incomplete trace")
+    for x in raw:
+        if x["elf_address"] is None:continue
+        matches=[(start,off) for start,end,off,name in pr["mappings"]
+                 if start<=x["ip"]<end and name==x["mapping"]]
+        require(len(matches)==1,"missing executable map")
+        start,off=matches[0]
+        require(x["ip"]-start+off+pr["elf_load_delta"]==x["elf_address"],"incorrect ELF address")
+
+def regression():
+    empty=np.zeros((24,152,3),dtype=np.uint8);empty[5:15,24:32]=1
+    typed=np.zeros_like(empty);typed[5:15,10:16]=1
+    blink=empty.copy();blink[:,4]=1
+    require(check_field(empty,typed,"cache",0)==check_field(typed,empty,"cache",1)>0,"field transition")
+    for fn in (lambda:check_field(empty,blink,"cache",0),lambda:check_field(typed,empty,"cache",0),
+               lambda:check_profile({"raw":[],"status":"COMPLETE","error":None}),
+               lambda:check_sched({"sched_"+key:{"voluntary_ctxt_switches":v}
+                                   for key,v in zip(("before","after","delta"),(2,5,2))})):
+        try:fn()
+        except ValueError:continue
+        raise ValueError("invalid diagnostic evidence accepted")
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("root",nargs="?",type=Path)
     p.add_argument("--head");p.add_argument("--run");p.add_argument("--attempt")
@@ -46,8 +95,10 @@ def main():
             try:stats(vals)
             except ValueError:continue
             raise ValueError("invalid sample accepted")
-        print("percentile and invalid sample regression PASS");return
+        regression()
+        print("percentile, field, counter and trace regression PASS");return
     r=json.loads((a.root/"report.json").read_text())
+    require(r["schema"]==2,"diagnostic schema")
     require((r["head"],r["run"],r["attempt"])==(a.head,a.run,a.attempt),"wrong exact run")
     require(r["status"]=="DIAGNOSTIC_OBSERVATION_COMPLETE" and r["scope"]=="DIAGNOSTIC_ONLY" and
             r["performance_acceptance"]==r["physical_uat"]=="NOT_RUN","scope/status")
@@ -82,6 +133,7 @@ def main():
             for c in l["captures"]:png(d,c);captures+=1
             for s in l["stages"]:
                 name=s["stage"]
+                check_sched(s)
                 require(s["wall_window_ns"]>0,"bad stage window")
                 if name in ("empty_hover","dense_empty_hover","occupied_hover"):
                     strict=n!="original"
@@ -89,16 +141,26 @@ def main():
                     diff=restore(d,s["restoration_files"],strict)
                     require(s["restoration"]["changed_pixels"]==diff and s["events"]==12,"hover integrity")
                     require(s["restoration_status"]==("EXACT" if diff==0 else "REFERENCE_DIFFERENCE_OBSERVED"),"restoration status")
+                    prior=png(d,s["restoration_files"][0]);active=png(d,s["active_file"])
+                    require(prior.shape==active.shape,"hover dimensions")
+                    changed=int(np.any(prior!=active,axis=2).sum())
+                    require(changed==s["changed_board"]["changed_pixels"] and (changed==0)==(name=="occupied_hover"),"active hover")
                     if strict:restores+=1
                     else:reference_restoration.append({"kind":kind,"block":e["block"],"stage":name,"changed_pixels":diff})
                 if name=="populate_64":require(s["positions"]==r["fixture"][:64] and s["stone_count_after"]==64,"density fixture")
                 if name=="dense_moves":require(s["positions"]==r["fixture"][64:] and s["stone_count_after"]==72,"density fixture")
                 if name=="panel_edit":
-                    require(s["board_changed_pixels"]==0 and len(s["field_delta_per_event"])==12 and
-                            all(x["changed_pixels"]>0 for x in s["field_delta_per_event"]),"panel integrity")
-                    field=[png(d,x) for x in s["field_files"]]
-                    require(len(field)==2 and field[0].shape==field[1].shape,"field proof")
-                    require(int(np.any(field[0]!=field[1],axis=2).sum())==s["field_delta_per_event"][0]["changed_pixels"],"field diff mismatch")
+                    require(s["events"]==len(s["edits"])==12 and s["board_changed_pixels"]==0,"panel integrity")
+                    restore(d,s["board_files"])
+                    require(json.loads((d/"panel-events.json").read_text())==s["edits"],"event journal")
+                    for i,event in enumerate(s["edits"]):
+                        key,expected=("1","typed") if i%2==0 else ("BackSpace","empty")
+                        require((event["index"],event["key"],event["observed"])==(i,key,expected)
+                                and event["polls"]>=1,"key sequence")
+                        for side in ("before","after"):
+                            require(event[side]["file"]=="panel-%02d-%s.png"%(i,side),"field filename")
+                        count=check_field(png(d,event["before"]),png(d,event["after"]),n,i)
+                        require(count==event["delta"]["changed_pixels"]>0,"field diff mismatch")
                 values=s.get("latency_ms",[])
                 if kind=="profile":require(not values,"intrusive latency leaked")
                 else:
@@ -107,7 +169,7 @@ def main():
                     if values:dense_summary[n].setdefault(name,[]).extend(values)
             if kind=="profile":
                 pr=l["profile"];require(pr["status"] in ("COMPLETE","UNAVAILABLE_OR_PARTIAL"),"profile status")
-                require(pr["status"]!="COMPLETE" or len(pr["raw"])==480,"incomplete profile declared complete")
+                check_profile(pr)
                 require(all(x["stage"] in STAGES and x["ip"]>0 for x in pr["raw"]),"invalid IP")
                 profile_status.append({"name":n,"block":e["block"],"status":pr["status"],"samples":len(pr["raw"]),"error":pr["error"]})
     print(json.dumps({"scope":"DIAGNOSTIC_ONLY","first_move":summary,
