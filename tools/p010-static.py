@@ -111,9 +111,14 @@ def import_members(raw, pe):
                 overlap=sorted(exports & pairs), archive_linkage="NOT_ESTABLISHED")
 
 
-def fiat_compare(source, path, binary):
-    # Separately assemble the locked x86-64 ELF body. Supply explicit preprocessor
-    # definitions in place of ring's generated headers. Never link or run the result.
+def trial_result(actual, body):
+    check(actual and body, "empty symbol")
+    return dict(sha256=sha(body), size=len(body), byte_equal=actual == body,
+                equal_after_endbr64=actual == b"\xf3\x0f\x1e\xfa" + body)
+
+
+def fiat_compare(source, path, binary, archive, crate):
+    # Keep the first no-CET diagnostic and separately test the original headers.
     symbol = Path(path).stem
     check(symbol in ("fiat_curve25519_adx_mul", "fiat_curve25519_adx_square"), "unexpected fiat source")
     lines = subprocess.check_output(["readelf", "-Ws", "linux-x64.bin"], text=True).splitlines()
@@ -137,8 +142,24 @@ def fiat_compare(source, path, binary):
                    input=source, check=True)
     subprocess.run(["objcopy", "-O", "binary", "-j", ".text", "probe.o", "probe.text"], check=True)
     probe = Path("probe.text").read_bytes()
-    result = dict(source=sha(source), symbol=row[-1], file_offset=offset, size=size,
-                  observed=sha(actual), probe=sha(probe), byte_equal=actual == probe,
+    trials = {"initial_stub": probe}
+    headers = {}
+    for name in ("asm_base.h", "target.h"):
+        content = archive.extractfile(crate + "/include/ring-core/" + name).read()
+        headers[name] = sha(content)
+        (stub / name).write_bytes(content)
+    generated = stub.parent / "ring_core_generated"
+    generated.mkdir(exist_ok=True)
+    (generated / "prefix_symbols_asm.h").write_text("#define " + symbol + " " + row[-1] + "\n")
+    for mode in ("none", "branch"):
+        subprocess.run(["gcc", "-c", "-x", "assembler-with-cpp", "-Iprobe-headers",
+                        "-fcf-protection=" + mode, "-o", "probe.o", "-"], input=source, check=True)
+        subprocess.run(["objcopy", "-O", "binary", "-j", ".text", "probe.o", "probe.text"], check=True)
+        trials[mode] = Path("probe.text").read_bytes()
+    result = dict(source=sha(source), symbol=row[-1], file_offset=offset, size=size, headers=headers,
+                  observed=sha(actual), byte_equal=actual in trials.values(),
+                  trials={key: trial_result(actual, body) for key, body in trials.items()},
+                  assembler=subprocess.check_output(["gcc", "--version"], text=True).splitlines()[0],
                   historical_toolchain="NOT_ATTESTED")
     print("Fiat", result)
     return result
@@ -296,7 +317,7 @@ def analyze():
                     native_info["import_library"] = import_members(raw, native_info["pe_imports"])
                     d["linked_or_transformed"] = "221_IMPORT_PAIR_OVERLAPS_ARCHIVE_ORIGIN_OPEN"
                 if path.startswith("third_party/fiat/asm/") and path.endswith(".S"):
-                    result = fiat_compare(raw, path, exes["linux-x64"])
+                    result = fiat_compare(raw, path, exes["linux-x64"], tf, crate)
                     native_info.setdefault("fiat", []).append(result)
                     d["linked_or_transformed"] = ("ELF_SYMBOL_BODY_BYTE_MATCH" if result["byte_equal"]
                                                    else "ELF_SYMBOL_PRESENT_PROBE_DIFFERS")
