@@ -1,0 +1,118 @@
+name: P006.7 distinct winning-hole hot-path A/B
+on:
+  push:
+    branches: [candidate/p0067-hole-scan]
+    paths:
+      - 'src/**'
+      - 'examples/**'
+      - 'tools/verify-p0067.py'
+      - 'tools/verify-p0066.py'
+      - '.github/workflows/p0067.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/candidate/p0067-hole-scan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+      - name: Source pins and independent hole equivalence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object examples/support/engine_p0067.rs)" = "1001badd788d06f1385aef24d52529441b8ac6a9"
+          test "$(git hash-object examples/support/engine_p0064.rs)" = "9232adb759e11f45cf7f14b9d8b30aeae04d7b05"
+          test "$(git hash-object src/board.rs)" = "0ae2d67fd24059df387801155d4df5136fa69e2d"
+          test "$(git hash-object Cargo.lock)" = "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8"
+          test "$(git hash-object docs/evidence/p0065-403b06b/summary.json)" = "90ac2c9af107aff810aa37723dfcdc8f7f0c1844"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-0.csv)" = "4308ef6c41c95b41da7e606ba328a269d178fabe"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-1.csv)" = "6a49e597be17950653da1af1376b91d367957ff2"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-2.csv)" = "237027fcd307dfdb49964df3b3d6043af03fe0bc"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-3.csv)" = "473ec6692693278895cb8738fef4dd6c00d4bf4c"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-4.csv)" = "2b3960013dd791fbf32cb8524dcba3675bf723e8"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-5.csv)" = "b4e123bc06cb07d3bcc371b5602d4449ed67097d"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-6.csv)" = "6d1e13f5c30336531c7f3416353953da29d02a8d"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p000-7.csv)" = "34afb2fb175e5edfb2f91e6e5981933d5bdbc72b"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-0.csv)" = "43e5de75a501649f124b721ebc962cd8eee552cf"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-1.csv)" = "86a833ee449ff58a1abf43530e54af9c12315bfb"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-2.csv)" = "2cfe37f753e516e576c496efab7ad8a601899d64"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-3.csv)" = "75764b4f5db53ac3fac6d2cd7caeef79e4cb19ae"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-4.csv)" = "b72800d7a5ad38f2b1095f3e8f4669a168eb0478"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-5.csv)" = "a4d73081560f901ad8dd5bc2171a1a79bcaf51a9"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-6.csv)" = "d1c3c2cb2c2d0da2e9e0724998393ab0869acee7"
+          test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-7.csv)" = "b55653a49cfdc5061406980c53103fcfb4b2917e"
+          python3 tools/verify-p0066.py --check-corpus
+          rustc --edition=2024 --test -C opt-level=2 examples/p0067_hole_scan.rs -o /tmp/p0067-tests
+          /tmp/p0067-tests --test-threads=1
+  paired:
+    needs: regression
+    if: github.ref == 'refs/heads/candidate/p0067-hole-scan'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+      - name: Build exact head and record host
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object examples/support/engine_p0067.rs)" = "1001badd788d06f1385aef24d52529441b8ac6a9"
+          test "$(git hash-object examples/support/engine_p0064.rs)" = "9232adb759e11f45cf7f14b9d8b30aeae04d7b05"
+          mkdir -p evidence-ab
+          git rev-parse HEAD > evidence-ab/head.txt
+          printf '%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence-ab/run.txt
+          lscpu > evidence-ab/cpu.txt
+          rustc -Vv > evidence-ab/toolchain.txt
+          rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 examples/p0067_hole_scan.rs -o /tmp/p0067
+      - name: Paired full-budget and fixed-work comparison
+        shell: bash
+        env:
+          SHARD: "${{ matrix.shard }}"
+        run: |
+          set -euo pipefail
+          /tmp/p0067 "$SHARD" | tee evidence-ab/ab.csv
+      - name: Record SHA-256 manifest
+        if: always()
+        run: |
+          cd evidence-ab
+          sha256sum ab.csv head.txt run.txt cpu.txt toolchain.txt > manifest.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p0067-ab-${{ matrix.shard }}-a${{ github.run_attempt }}
+          path: evidence-ab/
+          if-no-files-found: error
+  summarize:
+    needs: [regression,paired]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: p0067-ab-*-a${{ github.run_attempt }}
+          path: evidence-input
+      - name: Verify corpus, fixed tuples, timing and bounded tactical equivalence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/verify-p0067.py --root evidence-input --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output evidence-summary/summary.json
+          (cd evidence-summary && sha256sum summary.json > manifest.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p0067-summary-a${{ github.run_attempt }}
+          path: evidence-summary/
+          if-no-files-found: error
+      - name: Enforce execution and preregistered performance screen
+        run: python3 -c 'import json; s=json.load(open("evidence-summary/summary.json")); assert s["execution_gate"]=="PASS", "execution gate"; assert s["performance_gate"]=="PASS", "performance not established; do not promote or rerun selectively"'
