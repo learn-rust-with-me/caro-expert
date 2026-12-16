@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B1_REMEDIATION_CI_PENDING / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B2_TECHNICAL_AUDIT_PASS / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -47,3 +47,13 @@ See [evidence and scope](evidence/P010.4a-recovery.md). P010.3c technical accept
 ## P010.4b.1 targeted remediation
 
 [Evidence](evidence/P010.4b.1-remediation.md) and [readiness report](P010_4_READINESS_REPORT.md). Original recovery execution PASS, 18/20 text candidates rehashed against exact upstream paths; hexf source/declaration corroborated but named text missing; iced_tiny_skia commit inaccessible. Five exact binary-font memberships confirmed. Corrected recovery and full-resource byte-search CI pending. No legal clearance, distribution BLOCKED.
+
+## P010.4b.2 final technical acceptance and transition to P010.4c
+
+[Independent evidence](evidence/P010.4b.2-final-audit.md) · [readiness report](P010_4_READINESS_REPORT.md). The frozen exact-head `baa0569ecbbcd867c493c8845a49bd8e36b53f41` passed all six GitHub Actions jobs (three workflows, run attempt 1), 8/8 targeted and 13/13 notice regression groups, and 392/392 Rust tests on each OS. Four original current-workflow artifact ZIPs and both historical accepted P008 package artifact ZIPs were downloaded, rehashed and CRC-checked; all ten original package manifest file hashes matched. Full-byte-span SHA-256 confirms all five previously verified font inclusions at their exact offsets. The 274-row obligation CSV digest is `93dcd2ea11de50511a3ab8846a9aad34e8522b70c1141d1521fae91865291c90`; no license alternative is selected or legally cleared.
+
+Outstanding: `hexf-parse` has exact source and CC0 declaration but no separate named legal text; `iced_tiny_skia` exact revision is inaccessible (HTTP 422); Iced Icons includes Fontello-origin glyphs with no per-glyph manifest/license; Fira Sans/Cantarell notices and other original resources require obligation review. Historical binary reachability for lru remains unproven; ttf-parser maintenance warning remains REVIEW_REQUIRED. Native OS closure, yanked versions, license authorization, signing/attestation and actual deferred UAT are not established. **P010.4b.2 technical audit accepted as scoped; public distribution BLOCKED.** Parent commit passed CI; documentation commit is not itself a new original-artifact acceptance. No source, Cargo.lock, original P008 package, engine configuration or default worker changes.
+
+### P010.4c next: Fontello glyph provenance and remaining obligation closure
+
+Recover an exact Iced-Icons Fontello configuration, original icon-set origins and individual glyph copyright/attribution/license conditions before distribution. Independently investigate exact upstream `iced_tiny_skia` revision and source-declared `hexf-parse` legal terms without substituting versions or generic texts. Complete 37-resource production/test/example inclusion disposition with actual linked-binary evidence or explicit REVIEW_REQUIRED, native imports and font notices, and a 274-identity clearance/exception ledger reviewed by an authorized owner. Separate technical pass from legal clearance. Never invent a root license, waive real-runtime gates, merge main/master or release.
