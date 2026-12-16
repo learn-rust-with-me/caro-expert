@@ -79,6 +79,88 @@ def offsets(b, needle):
     return [m.start() for m in re.finditer(b"(?=" + re.escape(needle) + b")", b)]
 
 
+
+def binding_groups(symbols):
+    groups = {"WEAK": [], "GLOBAL": []}
+    for line in symbols.splitlines():
+        if " UND " in line and "@GLIBC_" in line:
+            fields = line.split()
+            check(fields[4] in groups and fields[6] == "UND", "unexpected ELF binding")
+            groups[fields[4]].append(fields[7])
+    return groups
+
+
+def import_members(raw, pe):
+    check(raw.startswith(b"!<arch>\n"), "import archive")
+    i, count, exports = 8, 0, set()
+    while i < len(raw):
+        header = raw[i:i+60]
+        check(header.endswith(b"\x60\n"), "member header")
+        size = int(header[48:58])
+        data = raw[i+60:i+60+size]
+        check(len(data) == size, "archive length")
+        count += 1
+        if data.startswith(b"\0\0\xff\xff"):
+            symbol, dll = data[20:].split(b"\0")[:2]
+            exports.add((dll.decode().lower(), symbol.decode()))
+        i += 60 + size + size % 2
+    pairs = {(dll.lower(), line.split()[-1]) for dll, lines in pe.items()
+             for line in lines if not line.startswith("vma:")}
+    check(len(pairs) == 282 and len(exports & pairs) == 221, "unexpected import mapping")
+    return dict(members=count, distinct_short_imports=len(exports), pairs=len(pairs),
+                overlap=sorted(exports & pairs), archive_linkage="NOT_ESTABLISHED")
+
+
+def fiat_compare(source, path, binary):
+    # Separately assemble the locked x86-64 ELF body. Supply explicit preprocessor
+    # definitions in place of ring's generated headers. Never link or run the result.
+    symbol = Path(path).stem
+    check(symbol in ("fiat_curve25519_adx_mul", "fiat_curve25519_adx_square"), "unexpected fiat source")
+    lines = subprocess.check_output(["readelf", "-Ws", "linux-x64.bin"], text=True).splitlines()
+    row, = (s.split() for s in lines if s.endswith(" ring_core_0_17_14__" + symbol))
+    address, size = int(row[1], 16), int(row[2])
+    loads = subprocess.check_output(["readelf", "-Wl", "linux-x64.bin"], text=True).splitlines()
+    offsets = []
+    for s in loads:
+        f = s.split()
+        if f and f[0] == "LOAD":
+            pos, va, length = [int(f[k], 16) for k in (1, 2, 4)]
+            if va <= address and address + size <= va + length:
+                offsets.append(address - va + pos)
+    offset, = offsets
+    actual = binary[offset:offset+size]
+    check(len(actual) == size and size > 0, "symbol span")
+    stub = Path("probe-headers/ring-core")
+    stub.mkdir(parents=True, exist_ok=True)
+    (stub / "asm_base.h").write_text("#define OPENSSL_X86_64 1\n#define _CET_ENDBR\n")
+    subprocess.run(["gcc", "-c", "-x", "assembler-with-cpp", "-Iprobe-headers", "-o", "probe.o", "-"],
+                   input=source, check=True)
+    subprocess.run(["objcopy", "-O", "binary", "-j", ".text", "probe.o", "probe.text"], check=True)
+    probe = Path("probe.text").read_bytes()
+    result = dict(source=sha(source), symbol=row[-1], file_offset=offset, size=size,
+                  observed=sha(actual), probe=sha(probe), byte_equal=actual == probe,
+                  historical_toolchain="NOT_ATTESTED")
+    print("Fiat", result)
+    return result
+
+
+def font_names(raw):
+    from struct import unpack_from
+    for j in range(unpack_from(">H", raw, 4)[0]):
+        tag, _, pos, size = unpack_from(">4sIII", raw, 12 + 16*j)
+        if tag != b"name":
+            continue
+        buf = raw[pos:pos+size]
+        _, count, strings = unpack_from(">3H", buf)
+        found = {}
+        for k in range(count):
+            platform, _, _, key, length, start = unpack_from(">6H", buf, 6 + 12*k)
+            if platform == 3 and key in (0, 1, 5, 13, 14):
+                text = buf[strings+start:strings+start+length].decode("utf-16be")
+                found[str(key)] = text if len(text) <= 400 else "long text sha256 " + sha(text.encode())
+        return found
+    raise ValueError("missing name table")
+
 def native(exes):
     data = {}
     for platform, raw in exes.items():
@@ -101,6 +183,9 @@ def native(exes):
             data["needed"] = re.findall(r"Shared library: \[(.*?)\]", run("readelf", "-Wd"))
             data["interpreter"] = re.findall(r"Requesting program interpreter: (.*?)\]", run("readelf", "-Wl"))
             symbols = run("readelf", "-W", "--dyn-syms")
+            data["bindings"] = binding_groups(symbols)
+            print("ELF 2.35 and 2.39", {k:[s for s in v if s.endswith(("@GLIBC_2.39", "@GLIBC_2.35"))]
+                                          for k,v in data["bindings"].items()})
             data["undefined"] = [s.split(" UND ")[1].strip() for s in symbols.splitlines() if " UND " in s]
             data["version_needs"] = run("readelf", "-WV").split("Version needs section")[-1].splitlines()
             print("ELF", data["needed"], data["interpreter"], [s for s in data["undefined"] if "@GLIBC_2.39" in s])
@@ -113,7 +198,7 @@ def native(exes):
     data["dynamic_closure"] = "NOT_RUN"
     data["host_vulnerabilities"] = "NOT_ASSESSED"
     data["literal_scope"] = "String candidates only, neither loaded nor exhaustive"
-    (out / "native.json").write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+    return data
 
 
 def index_snapshot(root, lock):
@@ -153,7 +238,7 @@ def write(name, rows):
 def analyze():
     out.mkdir(exist_ok=True)
     exes = {p: package(p) for p in pins}
-    native(exes)
+    native_info = native(exes)
     root = Path(os.environ["CARGO_HOME"]) / "registry"
     registry = index_snapshot(root, security["frozen_lock"]())
     rec = unzip(Path("16953554806.zip").read_bytes(), recovery)
@@ -207,6 +292,16 @@ def analyze():
                 if path.endswith("Iced-Icons.ttf"):
                     check(hashlib.sha1(b"blob 5700\0" + raw).hexdigest() ==
                           "f6b5a4edf585e8118f8fd28644719be0beacb1a7", "icon blob")
+                if path.endswith("windows.0.52.0.lib"):
+                    native_info["import_library"] = import_members(raw, native_info["pe_imports"])
+                    d["linked_or_transformed"] = "221_IMPORT_PAIR_OVERLAPS_ARCHIVE_ORIGIN_OPEN"
+                if path.startswith("third_party/fiat/asm/") and path.endswith(".S"):
+                    result = fiat_compare(raw, path, exes["linux-x64"])
+                    native_info.setdefault("fiat", []).append(result)
+                    d["linked_or_transformed"] = ("ELF_SYMBOL_BODY_BYTE_MATCH" if result["byte_equal"]
+                                                   else "ELF_SYMBOL_PRESENT_PROBE_DIFFERS")
+                if path.endswith(("Cantarell-Regular.ttf", "FiraSans-Regular.ttf", "Iced-Icons.ttf")):
+                    native_info.setdefault("fonts", {})[path] = font_names(raw)
                 for platform, binary in exes.items():
                     found = offsets(binary, raw)
                     prior = item["binary_byte_search"][platform]
@@ -218,6 +313,8 @@ def analyze():
                 reviewed.append(d)
     check(len(reviewed) == 37 and positives == 5, "expected 5 hits and 69 negative comparisons")
     print("274 identities, 37 resources, 5 present, 69 no contiguous match. No exclusion inferred.")
+    check(len(native_info["fiat"]) == 2 and len(native_info["fonts"]) == 3, "native scope")
+    (out / "native.json").write_text(json.dumps(native_info, indent=2, sort_keys=True) + "\n")
     write("obligations", rows)
     write("resources", reviewed)
     (out / "scope.json").write_text(json.dumps(dict(head=os.environ["GITHUB_SHA"], packages=pins,

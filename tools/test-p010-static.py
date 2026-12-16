@@ -18,6 +18,12 @@ class StaticReview(unittest.TestCase):
         self.assertEqual(scan(b"\x00.*[x]\x00", b".*[x]"), [1])
         self.assertEqual(scan(b"\x00.*[x]\x00", b".*[x]\x01"), [])
 
+    def test_weak_version_is_not_strong(self):
+        symbols = ("  7: 0000 0 FUNC WEAK DEFAULT UND pidfd_getpid@GLIBC_2.39 (18)\n"
+                   "  9: 0000 0 FUNC GLOBAL DEFAULT UND hypotf@GLIBC_2.35 (10)\n")
+        groups = audit["binding_groups"](symbols)
+        self.assertEqual(groups, {"WEAK": ["pidfd_getpid@GLIBC_2.39"], "GLOBAL": ["hypotf@GLIBC_2.35"]})
+
     def test_empty(self):
         with self.assertRaises(ValueError):
             scan(b"", b"")

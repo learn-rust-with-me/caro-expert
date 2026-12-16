@@ -39,6 +39,8 @@ jobs:
           cargo fetch --locked
           python3 tools/p010-static.py
           git diff --exit-code -- Cargo.lock Cargo.toml src
+      - name: Compare seven outlines to pinned upstream candidates
+        run: python3 tools/p010-static-glyphs.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         id: publish
         with:
@@ -62,3 +64,15 @@ jobs:
         env:
           EXPECTED: ${{ needs.inspect.outputs.digest }}
         run: python3 tools/p010-static-verify.py
+      - name: Cross-check pinned audit and same-push notice ZIPs for workflow edits
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' > changes.txt
+          CHECK_CURRENT=false
+          if grep -q '^.github/workflows/' changes.txt; then CHECK_CURRENT=true; fi
+          export CHECK_CURRENT
+          python3 tools/p010-static-siblings.py
