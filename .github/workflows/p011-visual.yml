@@ -266,6 +266,18 @@ jobs:
           unzip -p "$RUNNER_TEMP/compact.zip" candidate-linux-x64 > "$RUNNER_TEMP/compact"
           chmod +x "$RUNNER_TEMP/compact"
           xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind compact --reference "$RUNNER_TEMP/compact" --optimized target/release/caro-iced --out p011-evidence/compact-ablation
+      - name: Compare with the wrapped Engine result before shortening the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16983542862/zip" > "$RUNNER_TEMP/wrapped.zip"
+          echo "b77b3b3ee8f838f6d1f6e5441b58df77d5b44862de05316df46ecadd4b0d051e  $RUNNER_TEMP/wrapped.zip" | sha256sum -c
+          unzip -tq "$RUNNER_TEMP/wrapped.zip"
+          test "$(unzip -p "$RUNNER_TEMP/wrapped.zip" head.txt)" = 583a5278247fed94c1498ade904e24a5b31ed5cf
+          unzip -p "$RUNNER_TEMP/wrapped.zip" fixed > "$RUNNER_TEMP/wrapped"
+          chmod +x "$RUNNER_TEMP/wrapped"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind wrapped --reference "$RUNNER_TEMP/wrapped" --optimized target/release/caro-iced --out p011-evidence/wrapped-ablation
       - name: Check actual Engine thinking layout against the cache control
         run: |
           set -euo pipefail

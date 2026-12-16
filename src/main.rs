@@ -137,7 +137,15 @@ impl Game {
                 if id!=self.generation || !self.thinking || !self.ai_turn(){return Task::none();}
                 self.thinking=false;
                 match reply {
-                    Some(r) if self.place(r.pos)=>{self.status=format!("{} · {}",r.source,coordinate(r.pos));},
+                    Some(r) if self.place(r.pos)=>{
+                        // The Engine picker and EXPERT badge already identify the bot.
+                        // Keep the result on one line so the counter stays above the buttons.
+                        let pos = coordinate(r.pos);
+                        self.status = match (self.mode, r.source.strip_prefix("Rust Expert · sâu ")) {
+                            (Mode::Engine, Some(stats)) => format!("Sâu {stats} · {pos}"),
+                            _ => format!("{} · {pos}", r.source),
+                        };
+                    },
                     _=>{self.status="Không lấy được nước đi. Chọn Thử lại hoặc Ván mới.".into();}
                 }
                 Task::none()
@@ -380,6 +388,18 @@ mod tests {
         assert_eq!(g.status, "Bot Rust đang suy nghĩ…");
         g.mode = Mode::AiProvider;
         assert_eq!(g.heading(), "X đang suy nghĩ");
+    }
+
+    #[test]
+    fn engine_result_keeps_stats_and_coordinate_without_repeating_the_badge() {
+        let mut game = Game::default();
+        drop(game.play(112));
+        let reply = BotReply {
+            pos: 113,
+            source: "Rust Expert · sâu 6 · 123456 nút · 1700 ms".into(),
+        };
+        drop(game.update(Message::Done(game.generation, Some(reply))));
+        assert_eq!(game.status, format!("Sâu 6 · 123456 nút · 1700 ms · {}", coordinate(113)));
     }
 
     #[test]

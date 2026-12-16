@@ -13,7 +13,7 @@ trace = runpy.run_path(str(Path(__file__).with_name("p011-pixel-trace.py")))
 fixtures = runpy.run_path(str(Path(__file__).with_name("test-p011-counter-pixels.py")))
 a, out, cells = (trace[key] for key in ("a", "out", "cells"))
 modes = fixtures["MODES"]
-variants = ("compact-control", "slots", "fixed", "right", "probe")
+variants = ("compact-control", "wrapped", "fixed", "right", "probe")
 
 
 def extent(frame):
@@ -30,12 +30,12 @@ def compare():
             def read(name):
                 return fixtures["rgb"]((out/str(block)/(name+"-"+mode)/(shot+".png")).read_bytes())
 
-            compact, slots, fixed, right, probe = map(read, variants)
+            compact, wrapped, fixed, right, probe = map(read, variants)
             diff = fixtures["difference"]
             before, after = extent(right), extent(fixed)
             results.append(dict(block=block, mode=mode, shot=shot, before=before, after=after,
                 outside=diff(right,fixed,outside_counter=True), instrumented=diff(fixed,probe),
-                canvas=diff(compact,slots), status=diff(slots,fixed)))
+                both_repairs=diff(compact,wrapped), result=diff(wrapped,fixed)))
     a.write_json(out/"comparisons.json", results)
     for row in results:
         before, after = row["before"], row["after"]
