@@ -50,4 +50,43 @@ class StaticReview(unittest.TestCase):
             unzip(damaged, hashlib.sha256(damaged).hexdigest())
 
 
+objects = run_path(str(Path(__file__).with_name("p010-static-objects.py")))
+
+
+class ObjectReview(unittest.TestCase):
+    def test_exact_span_and_ambiguity(self):
+        probe = bytes(range(128))
+        classify = objects["classify"]
+        self.assertEqual(classify(probe, [("x", 12, b"p" + probe, 0)]), ("UNIQUE_FULL_SPAN", 13))
+        self.assertEqual(classify(probe, [("x", 0, probe * 2, 0)])[0], "AMBIGUOUS")
+        self.assertEqual(classify(probe, [("x", 0, probe[:-1], 0)])[0], "NO_FULL_SPAN")
+        self.assertEqual(classify(probe[:4], [("x", 0, probe, 0)])[0], "LOW_SPECIFICITY")
+
+    def test_truncation_and_wrong_architecture(self):
+        with self.assertRaises(ValueError):
+            objects["chunk"](b"sample", 1, 6)
+        with self.assertRaises(ValueError):
+            list(objects["coff"](bytes(100), False))
+        with self.assertRaises(ValueError):
+            list(objects["elf"](bytes(100), False))
+
+    def test_prior_fiat_regression(self):
+        import json
+        ref = Path(__file__).resolve().parents[1] / "docs/evidence/p0104d/native.json"
+        data = json.loads(ref.read_bytes())
+        objects["accepted_native"](data)
+        data["fiat"][0]["byte_equal"] = False
+        self.assertEqual(len(data["fiat"]), 2)  # Original count-only gate still passed.
+        with self.assertRaises(ValueError):
+            objects["accepted_native"](data)
+
+    def test_strong_binding_drift(self):
+        import json
+        ref = Path(__file__).resolve().parents[1] / "docs/evidence/p0104d/native.json"
+        data = json.loads(ref.read_bytes())
+        data["bindings"]["GLOBAL"].append("pidfd_getpid@GLIBC_2.39")
+        with self.assertRaises(ValueError):
+            objects["accepted_native"](data)
+
+
 unittest.main()

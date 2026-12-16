@@ -26,7 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for id in 16857644345 16858296275 16953554806 16953644643; do
+          for id in 16857644345 16858296275 16953554806 16953644643 16960610893 16953577447 16954425235; do
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$id.zip"
           done
       - name: Compare locked source assets against both originals without execution
@@ -38,6 +38,8 @@ jobs:
           python3 tools/test-p010-static.py
           cargo fetch --locked
           python3 tools/p010-static.py
+          cargo build --locked --offline --release -p ring@0.17.14 --target-dir ring-probe
+          python3 tools/p010-static-objects.py
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - name: Compare seven outlines to pinned upstream candidates
         run: python3 tools/p010-static-glyphs.py

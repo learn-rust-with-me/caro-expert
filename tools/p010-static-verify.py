@@ -14,7 +14,7 @@ if digest != os.environ["EXPECTED"].removeprefix("sha256:"):
     raise ValueError("artifact digest mismatch")
 print("Original Actions ZIP", digest, len(raw))
 with zipfile.ZipFile(io.BytesIO(raw)) as z:
-    if sorted(z.namelist()) != ["native.json", "obligations.csv", "registry.csv", "resources.csv", "scope.json"]:
+    if sorted(z.namelist()) != ["native.json", "obligations.csv", "registry.csv", "resources.csv", "ring-sections.csv", "scope.json"]:
         raise ValueError("unexpected evidence")
     for item in z.infolist():
         b = z.read(item)
@@ -23,7 +23,10 @@ with zipfile.ZipFile(io.BytesIO(raw)) as z:
         print("verified", item.filename, hashlib.sha256(b).hexdigest(), len(b), hex(item.CRC))
         if item.filename.endswith(".csv"):
             rows = list(csv.DictReader(io.StringIO(b.decode())))
-            if len(rows) != {"obligations.csv": 274, "registry.csv": 370, "resources.csv": 37}[item.filename]:
+            if item.filename == "ring-sections.csv":
+                if {r["platform"] for r in rows} != {"windows-x64", "linux-x64"}:
+                    raise ValueError("platform coverage")
+            elif len(rows) != {"obligations.csv": 274, "registry.csv": 370, "resources.csv": 37}[item.filename]:
                 raise ValueError("row count")
         if item.filename == "scope.json" and json.loads(b)["head"] != os.environ["GITHUB_SHA"]:
             raise ValueError("head")
