@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B2_TECHNICAL_AUDIT_PASS / P010.4C_STATIC_PROVENANCE_PASS_WITH_OPEN_RIGHTS / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B2_TECHNICAL_AUDIT_PASS / P010.4C_STATIC_PROVENANCE_PASS_WITH_OPEN_RIGHTS / P010.4D_STATIC_REPLAY_ACCEPTED / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -71,3 +71,9 @@ hexf source identity and CC0 declaration remain corroborated; official CC0 stand
 ### P010.4d — Source-of-Glyph License, Runtime Native Closure and Owner Decision
 
 Next: recover the **original** source-license/attribution mapping for seven Iced Icons glyphs, independently corroborate CC0/hexf and inaccessible iced_tiny_skia source history without inventing substitutes, resolve ring compiled-object and Windows import-library attribution plus font OFL notices, and document actual native dependency closure on eligible Windows/Linux operator hosts. Preserve the exact 274-by-37 evidence matrix with explicit remaining gaps and require the authorized owner to decide project root and any license alternatives separately. Do not repeat deferred operator P009.3 or profiling P006.8c, change frozen application/lock/packages, merge or release.
+
+## P010.4d — Static replay accepted, distribution BLOCKED
+
+At `c6bad67bff3510daa42ec3b4b3991c3c9efdb69c` both [ordinary CI](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777) and [independent audit](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947) succeeded, attempt 1. All 74 resource comparisons replayed. Two Linux Fiat symbol bodies match the locked assembly with branch protection. GLIBC_2.39 is weak, with a highest global GLIBC reference of 2.35. The existing Windows review host resolved 282 direct imports. No clean-machine acceptance. Six Font Awesome catalog candidates and one Iced logo candidate have measured outline support. Rights remain OPEN. No yanked entries among 370 registry records at collection. Legal clearance NOT_ESTABLISHED, security REVIEW_REQUIRED.
+
+[Evidence](evidence/P010.4d-static-audit.md) · [274 obligations](evidence/p0104d/obligations.csv) · [37 resources](evidence/p0104d/resources.csv) · [Next P010.4e](evidence/p0104d/continue.md)

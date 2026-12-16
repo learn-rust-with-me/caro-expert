@@ -11,10 +11,10 @@ Decision: BLOCKED (internal audit only). Scope: frozen P008 package artifacts 16
 | hexf-parse 0.2.1 | OPEN | Source/CC0 declaration corroborated, exact separate text absent |
 | iced_tiny_skia 0.14.1 | OPEN | Exact revision inaccessible; authenticated provenance required |
 | Third-party license alternatives / full terms | REVIEW_REQUIRED | Review per identity; no branch selected |
-| Embedded fonts and other resources | REVIEW_REQUIRED | 5/5 full positive spans verified; exact Iced 0.14.0 font Git blob SHA-1 matched; 7/7 Unicode glyph codepoints identified with per-glyph copyright/license still OPEN; 37 asset records (11 test/example by pathname only); 69 negative comparisons are CI-reported, not independent negative proof |
+| Embedded fonts and other resources | REVIEW_REQUIRED | 5/5 full positive spans verified; exact Iced 0.14.0 font Git blob SHA-1 matched; 7/7 Unicode glyph codepoints identified with per-glyph copyright/license still OPEN; 37 asset records (11 test/example by pathname only); P010.4d independently replayed all 69 negative contiguous comparisons, transformed code remains in scope |
 | Root authorization | BLOCKED | Owner decision, not selected here |
 | RustSec | REVIEW_REQUIRED | lru feature graph excluded; ttf-parser active, maintenance risk; no historical binary reachability proof |
-| Native dependency/yank/signing/attestation | REVIEW_REQUIRED | Original ELF DT_NEEDED and max GLIBC_2.39 symbol, Windows PE imports identified; native redistribution/clean-machine dependency closure, yank/signing/attestation not established |
+| Native dependency/yank/signing/attestation | REVIEW_REQUIRED | P010.4d found GLIBC_2.39 WEAK, local Windows imports resolved and 0/370 yanked at snapshot. Native rights, clean hosts, OS advisories, signing and attestation remain open |
 | Actual operator/provider/physical performance | DEFERRED | No fabricated results or request to repeat |
 | Public distribution | BLOCKED | All applicable gates and authorization |
 
@@ -29,3 +29,9 @@ P010.4b.2: six original CI jobs PASS at run attempt 1 (Build 49698254926, Notice
 - hexf authoritative CC0 legal code available at Creative Commons, but no separately named exact-upstream legal file; not substituted into recovery. iced_tiny_skia commit still unresolved HTTP 422. Root authorization still BLOCKED. Public distribution still BLOCKED.
 
 This report is a readiness decision, not a release approval or legal opinion. No source or Cargo.lock changes, package rebuild, master merge or release.
+
+## P010.4d — Static replay accepted, distribution BLOCKED
+
+At `c6bad67bff3510daa42ec3b4b3991c3c9efdb69c` both [ordinary CI](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537777) and [independent audit](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49711537947) succeeded, attempt 1. All 74 resource comparisons replayed. Two Linux Fiat symbol bodies match the locked assembly with branch protection. GLIBC_2.39 is weak, with a highest global GLIBC reference of 2.35. The existing Windows review host resolved 282 direct imports. No clean-machine acceptance. Six Font Awesome catalog candidates and one Iced logo candidate have measured outline support. Rights remain OPEN. No yanked entries among 370 registry records at collection. Legal clearance NOT_ESTABLISHED, security REVIEW_REQUIRED.
+
+[Evidence](evidence/P010.4d-static-audit.md) · [274 obligations](evidence/p0104d/obligations.csv) · [37 resources](evidence/p0104d/resources.csv) · [Next P010.4e](evidence/p0104d/continue.md)
