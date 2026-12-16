@@ -11,6 +11,7 @@ spec = importlib.util.spec_from_file_location("visual", Path(__file__).with_name
 visual = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(visual)
 REFERENCE_PINS = {
+    "panel":"fdb098067025d86ec0e93250409b2573fae9ff9d286ae44dbd21d2777fac651d",
     "cache":"b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af",
     "overdraw":"85617123854442f06d86c6143ba4ea3add29b0d67aa32891a8974772215d74d2",
     "solid":"bd7240d8c1d6a8e5451b02143bd2ed5c600628d4baa23e16c5303f74e6724f3a",
@@ -47,7 +48,7 @@ def main():
         for label,binary,lane,positions in schedule:
             dest = a.out / label
             dest.mkdir(exist_ok=True)
-            strict=(label=="optimized" or a.reference_kind in ("raster","overdraw","cache"))
+            strict=(label=="optimized" or a.reference_kind in ("raster","overdraw","cache","panel"))
             row = visual.run_lane(conn,"candidate",binary,dest,lane,positions,visual.SIZES,
                                   strict_empty_trace=strict)
             visual.require(len(row["raw"]) == 5 and row["empty_grid_checks"] == 8 and

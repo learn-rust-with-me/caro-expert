@@ -50,6 +50,11 @@ impl Default for Game {
     }}
 }
 fn coordinate(p:usize)->String { format!("{:02}, {:02}",p/N+1,p%N+1) }
+// Newest first, left to right. Only real moves from this game are shown.
+fn recent_moves(history:&[(usize,Side)]) -> Vec<(usize,usize,Side)> {
+    history.iter().enumerate().rev().take(6)
+        .map(|(i,&(p,side))|(i+1,p,side)).collect()
+}
 fn parse_coord(s:&str)->Option<usize> {
     let (r,c)=s.split_once(',')?;
     let r=r.trim().parse::<usize>().ok()?; let c=c.trim().parse::<usize>().ok()?;
@@ -160,11 +165,11 @@ impl Game {
         let brand=row![
             text("CARO").size(28).font(a::bold()).color(a::CYAN),
             text("/").size(25).font(a::bold()).color(a::GRID_EDGE),
-            text("AI ARENA").size(28).font(a::bold()).color(a::VIOLET)
+            text("AI ARENA").size(28).font(a::bold()).color(a::PINK)
         ].spacing(9).align_y(iced::Alignment::Center);
         let top=row![
             brand,
-            text("15 × 15  ·  Freestyle Gomoku  ·  v0.2.0").size(13).color(a::MUTED),
+            text("15 × 15   /   Freestyle Gomoku").size(14).color(a::MUTED),
             space::horizontal(),
             button(text("Ván mới").font(a::bold()).size(15))
                 .padding([10,20]).style(a::primary).on_press(Message::New)
@@ -179,10 +184,12 @@ impl Game {
         let left=container(board).width(Length::Fill).height(Length::Fill)
             .padding(10).style(a::board_panel);
 
-        let undo=button(text("Hoàn tác").size(14)).padding([10,12]).width(Length::Fill)
+        let undo=button(container(text("Hoàn tác").size(14)).center_x(Length::Fill))
+            .padding([10,6]).width(Length::FillPortion(4))
             .style(a::secondary).on_press_maybe(self.can_undo().then_some(Message::Undo));
-        let swap=button(text("Đổi bên · ván mới").size(14)).padding([10,12]).width(Length::Fill)
-            .style(a::primary).on_press_maybe((self.mode!=Mode::TwoPlayers).then_some(Message::SwapSide));
+        let swap=button(container(text("Đổi bên · ván mới").size(14)).center_x(Length::Fill))
+            .padding([10,6]).width(Length::FillPortion(5))
+            .style(a::secondary).on_press_maybe((self.mode!=Mode::TwoPlayers).then_some(Message::SwapSide));
         let heading_color=match self.outcome {
             Outcome::Won(_)=>a::WIN, Outcome::Draw=>a::AMBER,
             Outcome::Playing=>a::side_color(self.turn),
@@ -191,10 +198,18 @@ impl Game {
             text("TRẬN ĐẤU").size(13).font(a::bold()).color(a::CYAN),
             text(self.heading()).size(34).font(a::bold()).color(heading_color),
             text(self.status.as_str()).size(14).color(a::MUTED),
-            text(format!("{} / {} nước",self.board.count(),N*N)).size(16).color(a::TEXT),
+            row![
+                text("Nước đã đi").size(14).color(a::MUTED),
+                space::horizontal(),
+                text(format!("{} / {}",self.board.count(),N*N)).size(16).color(a::TEXT),
+            ].align_y(iced::Alignment::Center),
             row![undo,swap].spacing(8),
             rule::horizontal(1).style(a::divider),
-            text("Đối thủ (đổi = ván mới)").size(13).font(a::bold()).color(a::CYAN),
+            row![
+                text("CHỌN ĐỐI THỦ").size(13).font(a::bold()).color(a::CYAN),
+                space::horizontal(),
+                text("Đổi để tạo ván mới").size(12).color(a::MUTED),
+            ].align_y(iced::Alignment::Center),
             pick_list(Mode::ALL,Some(self.mode),Message::Mode)
                 .width(Length::Fill).padding(10).style(a::select),
         ].spacing(9).width(Length::Fill);
@@ -206,11 +221,12 @@ impl Game {
                 text("AI:").size(14).color(a::MUTED),
                 text(self.human.other().mark()).size(19).font(a::bold()).color(a::side_color(self.human.other())),
             ].spacing(8).align_y(iced::Alignment::Center);
-            settings=settings.push(sides)
-                .push(container(text(if self.mode==Mode::AiProvider {"Bot dự phòng: Expert"}else{"Expert · Rất khó"})
-                    .font(a::bold()).size(16).color(a::PINK)).padding([8,13]).style(a::badge))
-                .push(text(format!("Tối đa {} ply · ngân sách {:.1} giây",engine::MAX_DEPTH,
-                    engine::BUDGET_MS as f32/1000.0)).size(12).color(a::MUTED));
+            let badge=container(text("EXPERT").font(a::bold()).size(13).color(a::PINK))
+                .padding([5,11]).style(a::badge);
+            settings=settings.push(row![sides,space::horizontal(),badge].align_y(iced::Alignment::Center))
+                .push(text(format!("{}  ·  {} ply  ·  {:.1} giây",
+                    if self.mode==Mode::AiProvider {"Bot dự phòng"} else {"Rất khó"},
+                    engine::MAX_DEPTH,engine::BUDGET_MS as f32/1000.0)).size(13).color(a::MUTED));
         }
         if self.mode==Mode::AiProvider {
             settings=settings.push(rule::horizontal(1).style(a::divider))
@@ -237,31 +253,37 @@ impl Game {
                 button(text("Đánh").font(a::bold()).size(15)).padding([10,17]).style(a::primary)
                     .on_press_maybe(self.human_turn().then_some(Message::PlayCoordinate))
             ].spacing(8).align_y(iced::Alignment::Center))
-            .push(text("Hàng, cột: 1–15 · X đi trước").size(12).color(a::MUTED));
+            .push(text("Hàng, cột từ 1 đến 15   ·   X đi trước").size(13).color(a::MUTED));
 
-        // Actual move history only. No simulated threat score or Elo.
         let mut recent=column![text("NƯỚC GẦN ĐÂY").size(13).font(a::bold()).color(a::AMBER)].spacing(8);
         if self.history.is_empty() {
             recent=recent.push(text("Chưa có nước đi").size(14).color(a::MUTED));
-        } else {
-            for (i,(p,s)) in self.history.iter().rev().take(6).enumerate() {
-                recent=recent.push(row![
-                    text(format!("#{:02}",self.history.len()-i)).size(13).color(a::MUTED),
-                    text(s.mark()).size(15).font(a::bold()).color(a::side_color(*s)),
-                    text(coordinate(*p)).size(14).color(a::TEXT),
-                ].spacing(12).align_y(iced::Alignment::Center));
-            }
         }
-        settings=settings.push(container(recent).padding(12).width(Length::Fill).style(a::history));
+        for pair in recent_moves(&self.history).chunks(2) {
+            let mut moves=row![].spacing(12);
+            for &(number,pos,side) in pair {
+                moves=moves.push(row![
+                    text(format!("#{number:02}")).size(13).width(37).color(a::MUTED),
+                    text(side.mark()).size(15).font(a::bold()).color(a::side_color(side)),
+                    text(coordinate(pos)).size(14).color(a::TEXT),
+                ].spacing(6).align_y(iced::Alignment::Center).width(Length::Fill));
+            }
+            recent=recent.push(moves);
+        }
+        // Leave a dedicated gutter even when the scroll thumb is hidden.
+        // The settings should never move sideways when a game grows longer.
+        settings=settings.push(container(recent).padding(12).width(Length::Fill).style(a::history))
+            .padding(iced::Padding { right:16.0,..Default::default() });
         let panel=container(scrollable(settings).height(Length::Fill).width(Length::Fill))
             .width(320).height(Length::Fill).padding(16).style(a::panel);
         let footer=container(row![
             container(text("i").font(a::bold()).size(15).color(a::CYAN)).padding([2,8]).style(a::info),
-            text("Chọn một ô trống. Đường thắng được tô xanh.").size(13).color(a::MUTED),
+            text("Chọn ô trống hoặc nhập hàng, cột.").size(14).color(a::TEXT),
             space::horizontal(),
-            text("X").font(a::bold()).size(15).color(a::CYAN),
+            text("Nước cuối").font(a::bold()).size(13).color(a::AMBER),
             text("·").size(13).color(a::MUTED),
-            text("O").font(a::bold()).size(15).color(a::PINK),
+            text("Đường thắng").font(a::bold()).size(13).color(a::WIN),
+            text(" /  v0.2.0").size(12).color(a::MUTED),
         ].spacing(9).align_y(iced::Alignment::Center))
             .width(Length::Fill).padding([9,14]).style(a::footer);
         container(column![header,row![left,panel].spacing(18).height(Length::Fill),footer].spacing(14))
@@ -353,6 +375,20 @@ mod tests {
         assert_eq!(g.heading(), "X đang suy nghĩ");
     }
 
+    #[test]
+    fn recent_moves_use_real_numbers_in_newest_first_pairs() {
+        let mut history=Vec::new();
+        assert!(recent_moves(&history).is_empty());
+        for n in 1..=N*N {
+            history.push((n-1,if n%2==1 {Side::X}else{Side::O}));
+            let moves=recent_moves(&history);
+            assert_eq!(moves.len(),n.min(6));
+            for (i,&(number,p,s)) in moves.iter().enumerate() {
+                assert_eq!(number,n-i);
+                assert_eq!((p,s),history[number-1]);
+            }
+        }
+    }
     #[test] fn coordinate_is_one_based(){assert_eq!(parse_coord(" 8,8 "),Some(112));assert_eq!(parse_coord("15,15"),Some(224));for s in ["0,1","16,1","a,1","1,2,3"]{assert!(parse_coord(s).is_none());}}
     #[test] fn stale_result_does_not_change_board(){let mut g=Game::default();let id=g.generation;drop(g.reset());drop(g.update(Message::Done(id,Some(BotReply{pos:0,source:"old".into()}))));assert_eq!(g.board.count(),0);}
     #[test] fn undo_pair_and_turn(){let mut g=Game::default();g.place(112);g.place(113);drop(g.undo());assert_eq!(g.board.count(),0);assert_eq!(g.turn,Side::X);}

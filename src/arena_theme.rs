@@ -14,11 +14,13 @@ pub const GRID:Color=rgb(14,27,49);
 pub const GRID_LINE:Color=rgb(51,80,116);
 pub const GRID_EDGE:Color=rgb(102,147,192);
 pub const FIELD:Color=rgb(12,25,48);
+pub const HOVER:Color=rgb(18,68,91);
+pub const BADGE:Color=rgb(49,29,78);
 pub const TEXT:Color=rgb(232,246,255);
-pub const MUTED:Color=rgb(159,186,220);
+pub const MUTED:Color=rgb(173,199,229);
 pub const CYAN:Color=rgb(65,233,255);
 pub const PINK:Color=rgb(255,126,236);
-pub const VIOLET:Color=rgb(194,143,255);
+pub const VIOLET:Color=rgb(218,145,255);
 pub const WIN:Color=rgb(121,255,198);
 pub const AMBER:Color=rgb(255,202,104);
 pub const BUTTON_TOP:Color=rgb(43,202,243);
@@ -71,12 +73,12 @@ pub fn footer(_: &Theme)->container::Style {
     }
 }
 pub fn badge(_: &Theme)->container::Style {
-    container::Style { background:Some(rgb(48,29,77).into()),
-        border:border(rgb(156,80,194),10.0),text_color:Some(PINK),..Default::default() }
+    container::Style { background:Some(BADGE.into()),
+        border:border(PINK,14.0),text_color:Some(PINK),..Default::default() }
 }
 pub fn history(_: &Theme)->container::Style {
-    container::Style { background:Some(rgb(39,31,45).into()),
-        border:border(rgb(130,91,62),10.0),text_color:Some(TEXT),..Default::default() }
+    container::Style { background:Some(PANEL_BOTTOM.into()),
+        border:border(EDGE,10.0),text_color:Some(TEXT),..Default::default() }
 }
 pub fn info(_: &Theme)->container::Style {
     container::Style { background:Some(rgb(10,65,99).into()),
@@ -167,6 +169,9 @@ mod tests {
         }
         assert!(contrast(CYAN,GRID)>=4.5);
         assert!(contrast(PINK,GRID)>=4.5);
+        assert!(contrast(PINK,BADGE)>=4.5);
+        assert!(contrast(CYAN,HOVER)>=4.5);
+        assert!(contrast(AMBER,PANEL_BOTTOM)>=4.5);
         for bg in [BUTTON_TOP,BUTTON_BOTTOM,BUTTON_HOVER,BUTTON_PRESSED] {
             assert!(contrast(BUTTON_INK,bg)>=4.5);
         }

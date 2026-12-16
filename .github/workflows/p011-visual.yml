@@ -9,6 +9,7 @@ on:
       - 'tools/p011-visual.py'
       - 'tools/p011-ablation.py'
       - 'tools/test-p011-first-panel.py'
+      - 'tools/test-p011-refinement.py'
       - 'tools/p011_grid.py'
       - 'tools/test-p011-grid.py'
       - 'tools/test-p011-hover.py'
@@ -209,10 +210,36 @@ jobs:
           p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
           PY
           xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind cache --reference "$RUNNER_TEMP/p011-bound-reference" --optimized target/release/caro-iced --out p011-evidence/isolated-ablation
+      - name: Visual refinement versus accepted stable panel (separate diagnostic)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16959304657/zip" > "$RUNNER_TEMP/p011-panel-reference.zip"
+          /usr/bin/python3 - "$RUNNER_TEMP/p011-panel-reference.zip" "$RUNNER_TEMP/p011-panel-reference" <<'PY'
+          import hashlib, io, json, sys, zipfile
+          from pathlib import Path
+          raw=Path(sys.argv[1]).read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="a4d170975b7286925c2bb8230f290f9abb2d777335e5fe0964369218cdd3e45e"
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              report=json.loads(z.read("report.json"))
+              assert (report["head"],report["run"],report["attempt"])==("0c869d6982e7b1ee9b00be672d70053e330dc202","49712661547","1")
+              assert report["performance_proxy"]=="WITHIN_REVIEW_TARGET"
+              data=z.read("candidate-linux-x64")
+          assert hashlib.sha256(data).hexdigest()=="fdb098067025d86ec0e93250409b2573fae9ff9d286ae44dbd21d2777fac651d"
+          p=Path(sys.argv[2]);p.write_bytes(data);p.chmod(0o755)
+          PY
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind panel --reference "$RUNNER_TEMP/p011-panel-reference" --optimized target/release/caro-iced --out p011-evidence/panel-ablation
       - name: Check actual Engine thinking layout against the cache control
         run: |
           set -euo pipefail
           xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/test-p011-first-panel.py "$RUNNER_TEMP/p011-bound-reference" target/release/caro-iced p011-evidence
+      - name: Verify actual responsive layout and hover at three sizes
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/test-p011-refinement.py target/release/caro-iced p011-evidence
       - name: Enforce unchanged numeric performance gate after collecting diagnostic
         shell: bash
         run: |

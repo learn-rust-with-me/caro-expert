@@ -93,6 +93,18 @@ impl Grid {
         if x>=0.0 && y>=0.0 && x<N as f32 && y<N as f32{Some(y.floor() as usize*N+x.floor() as usize)}else{None}
     }
 }
+// Four snap-aligned corners leave the stone and its halo unobstructed.
+fn latest_corners(cell:Rectangle)->[Rectangle;8] {
+    let gap=2.0;
+    let span=(cell.width.min(cell.height)*0.24).round().clamp(2.0,12.0);
+    let weight=if cell.width.min(cell.height)<32.0 {1.0} else {2.0};
+    std::array::from_fn(|i| {
+        let (width,height)=if i%2==0 {(span,weight)} else {(weight,span)};
+        let x=if i&2==0 {cell.x+gap} else {cell.x+cell.width-gap-width};
+        let y=if i&4==0 {cell.y+gap} else {cell.y+cell.height-gap-height};
+        Rectangle{x,y,width,height}
+    })
+}
 fn line(frame:&mut Frame,a:Point,b:Point,color:Color,width:f32){
     frame.stroke(&Path::line(a,b),Stroke::default().with_color(color).with_width(width));
 }
@@ -179,12 +191,9 @@ impl canvas::Program<Message> for BoardView<'_> {
                     let c=if snapshot.win.contains(&p){a::WIN}else{a::side_color(side)};
                     mark(f,g.center(p),g.cell,side,c);
                     if Some(p)==snapshot.last {
-                        let o=g.origin(p);
-                        let inset=g.cell*0.06;
-                        f.stroke_rectangle(Point::new(o.x+inset,o.y+inset),
-                            Size::new(g.cell-2.0*inset,g.cell-2.0*inset),
-                            Stroke::default().with_color(a::AMBER).with_width(1.4));
-                        f.fill(&Path::circle(Point::new(o.x+g.cell*0.85,o.y+g.cell*0.15),(g.cell*0.06).clamp(1.4,2.6)),a::AMBER);
+                        for corner in latest_corners(g.raster_cell(p)) {
+                            f.fill_rectangle(Point::new(corner.x,corner.y),corner.size(),a::AMBER);
+                        }
                     }
                 }
             }
@@ -205,8 +214,8 @@ impl canvas::Program<Message> for BoardView<'_> {
             overlay.fill_rectangle(Point::new(r.x,r.y),r.size(),a::CYAN);
             overlay.fill_rectangle(Point::new(r.x+1.0,r.y+1.0),
                 Size::new((r.width-2.0).max(0.1),(r.height-2.0).max(0.1)),
-                Color::from_rgb8(21,56,78));
-            overlay.fill(&Path::circle(g.center(p),(g.cell*0.075).clamp(1.2,3.0)),a::CYAN);
+                a::HOVER);
+            overlay.fill(&Path::circle(g.center(p),(g.cell*0.08).clamp(1.5,3.0)),a::CYAN);
             layers.push(overlay.into_geometry());
         }
         layers
@@ -292,6 +301,24 @@ mod tests {
                 assert_eq!(cell.x+cell.width-hover.x-hover.width,3.0);
                 assert_eq!(cell.y+cell.height-hover.y-hover.height,3.0);
                 assert_eq!(g.at(g.center(p)),Some(p));
+            }
+        }
+    }
+    #[test]
+    fn latest_move_stays_inside_the_cached_cell_at_each_size() {
+        for (width,height) in [(502.,439.),(802.,659.),(1010.,875.)] {
+            let g=Grid::new(Rectangle{x:0.,y:0.,width,height});
+            for p in 0..AREA {
+                let cell=g.cell_bounds(p);
+                for corner in latest_corners(g.raster_cell(p)) {
+                    assert!(corner.width>0. && corner.height>0.);
+                    assert!(corner.x>cell.x && corner.y>cell.y);
+                    assert!(corner.x+corner.width<cell.x+cell.width);
+                    assert!(corner.y+corner.height<cell.y+cell.height);
+                    for px in [corner.x,corner.y,corner.width,corner.height] {
+                        assert_eq!(px.fract(),0.);
+                    }
+                }
             }
         }
     }
