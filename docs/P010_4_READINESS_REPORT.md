@@ -1,6 +1,6 @@
 # P010.4 — Distribution readiness disposition
 
-Decision: BLOCKED (internal audit only). Scope: frozen P008 package artifacts 16857644345 and 16858296275; accepted app dfc26332c9934bc8fd761e3bb1a03fd6e092e85a. Evidence: [P010.4b.1](evidence/P010.4b.1-remediation.md); [P010.4b.2 independently checked original artifacts](evidence/P010.4b.2-final-audit.md).
+Decision: BLOCKED (internal audit only). Scope: frozen P008 package artifacts 16857644345 and 16858296275; accepted app dfc26332c9934bc8fd761e3bb1a03fd6e092e85a. Evidence: [P010.4b.1](evidence/P010.4b.1-remediation.md); [P010.4b.2](evidence/P010.4b.2-final-audit.md); [P010.4c font/native static audit](evidence/P010.4c-provenance-audit.md).
 
 | Gate | State | Required next evidence |
 |---|---|---|
@@ -11,13 +11,21 @@ Decision: BLOCKED (internal audit only). Scope: frozen P008 package artifacts 16
 | hexf-parse 0.2.1 | OPEN | Source/CC0 declaration corroborated, exact separate text absent |
 | iced_tiny_skia 0.14.1 | OPEN | Exact revision inaccessible; authenticated provenance required |
 | Third-party license alternatives / full terms | REVIEW_REQUIRED | Review per identity; no branch selected |
-| Embedded fonts and other resources | REVIEW_REQUIRED | 5/5 recorded positive original-binary font spans independently verified; 11 resource identities and 37 records remain under review, Iced Icons glyph provenance unresolved; no-match does not prove exclusion |
+| Embedded fonts and other resources | REVIEW_REQUIRED | 5/5 full positive spans verified; exact Iced 0.14.0 font Git blob SHA-1 matched; 7/7 Unicode glyph codepoints identified with per-glyph copyright/license still OPEN; 37 asset records (11 test/example by pathname only); 69 negative comparisons are CI-reported, not independent negative proof |
 | Root authorization | BLOCKED | Owner decision, not selected here |
 | RustSec | REVIEW_REQUIRED | lru feature graph excluded; ttf-parser active, maintenance risk; no historical binary reachability proof |
-| Native dependency/yank/signing/attestation | REVIEW_REQUIRED | Separate evidence |
+| Native dependency/yank/signing/attestation | REVIEW_REQUIRED | Original ELF DT_NEEDED and max GLIBC_2.39 symbol, Windows PE imports identified; native redistribution/clean-machine dependency closure, yank/signing/attestation not established |
 | Actual operator/provider/physical performance | DEFERRED | No fabricated results or request to repeat |
 | Public distribution | BLOCKED | All applicable gates and authorization |
 
 P010.4b.2: six original CI jobs PASS at run attempt 1 (Build 49698254926, Notice/Feature 49698254914, Recovery 49698254920); 8/8 targeted and 13/13 notice regression groups PASS; 392 Rust tests per OS PASS. Original P008 package artifact IDs 16857644345 and 16858296275 rehashed with valid outer ZIP CRC, inner package SHA-256 and complete MANIFEST file hashes. Of 20 upstream recovery identities, 18 have original exact-revision text candidates (not necessarily complete terms), hexf remains source/CC0 declaration corroborated but named text OPEN, and iced_tiny_skia exact commit OPEN (Git remote not our ref and REST 422). All 274 matrix rows remain NOT_SELECTED/NOT_ESTABLISHED. Full original-resource negative-byte-search independent replay and complete per-glyph licensing remain REVIEW_REQUIRED. Source commits for upstream samples are recorded, but not all 76 samples were independently re-fetched. No local Rust compilation was performed; CI logs are directly inspected evidence. Documentation-only commits after original exact-head require their own CI check.
+
+## P010.4c precise new static scope (2026-12-16)
+
+- Documentation exact-head `22aa0071b1e7d293d1ad2f7ebc4d80ef8b585d72`: ordinary CI [49706185946](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49706185946) attempt 1 PASS, jobs `153115309928` (Windows) and `153115310381` (Linux), 392 Rust tests per OS. This is distinct from previous six-job P010.4b.2 acceptance. No new P010 recovery artifact for documentation head.
+- Git tag `iced-rs/iced` `0.14.0` contains `graphics/fonts/Iced-Icons.ttf` with Git blob SHA-1 `f6b5a4edf585e8118f8fd28644719be0beacb1a7`; recomputed exact Git blob hash from original binary's 5700 contiguous bytes matches. Upstream `graphics/src/text.rs` unconditionally embeds it; seven Unicode glyph codepoints mapped. Missing original Fontello generated `config.json`/`LICENSE.txt` and precise glyph author/licensing remain OPEN.
+- Independent review re-opened original P008 packages (CRC, sidecars, all ten manifest file hashes) and original recovery report, rehashed all five positive resource byte-spans. Native static imports examined directly: Linux `libgcc_s.so.1`, `libm.so.6`, `libc.so.6`, `ld-linux-x86-64.so.2`; highest GLIBC version observed `GLIBC_2.39`; Windows PE DLL names include `VCRUNTIME140.dll`. This is not a dynamic dependency closure.
+- 37 resource-review records preserved, with eleven test/example path names only, and 69 negative byte match results not independently replayed from actual source archive bytes in this review. Ring code generation, native .lib role and font notices remain REVIEW_REQUIRED. The extended independent local 274-row obligation ledger has all legal choices NOT_SELECTED and clearances NOT_ESTABLISHED; see [P010.4c evidence](evidence/P010.4c-provenance-audit.md).
+- hexf authoritative CC0 legal code available at Creative Commons, but no separately named exact-upstream legal file; not substituted into recovery. iced_tiny_skia commit still unresolved HTTP 422. Root authorization still BLOCKED. Public distribution still BLOCKED.
 
 This report is a readiness decision, not a release approval or legal opinion. No source or Cargo.lock changes, package rebuild, master merge or release.
