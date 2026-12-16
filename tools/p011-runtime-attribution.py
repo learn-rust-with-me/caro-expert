@@ -248,6 +248,8 @@ class Session:
                              w.get_geometry().width>=500 and w.get_attributes().map_state==X.IsViewable),None)
             self.win=v.wait_for(find,"attribution mapped window",20)
             self.win.configure(x=20,y=20,width=W,height=H);self.conn.sync()
+            # Xvfb without a window manager does not guarantee keyboard focus.
+            self.win.set_input_focus(X.RevertToParent,X.CurrentTime);self.conn.sync()
             v.wait_for(lambda:(self.win.get_geometry().width,self.win.get_geometry().height)==(W,H),"resize")
             self.away();time.sleep(.35)
             self.grid=v.wait_for(lambda:grid_box(v.pixels(self.win),self.pal["grid"]),"grid detection")
@@ -257,7 +259,7 @@ class Session:
             self.click(1220,416 if self.name=="original" else 452)
             self.away();time.sleep(.25)
             self.require_board([])
-            self.capture("mode-empty")
+            self.mode_capture=self.capture("mode-empty")
             return self
         except BaseException:
             self.__exit__(None,None,None);raise
@@ -331,18 +333,25 @@ class Session:
         restore=pixel_delta(roi,board_after)
         for name,img in (("before",roi),("after",board_after)):
             path=self.out/(stage+"-"+name+".png");Image.fromarray(img).save(path)
-        require(restore["changed_pixels"]==0,stage+" strict board restoration failed")
+        # The frozen original reference is not subject to the candidate-only
+        # strict gate in the accepted 120-sample protocol. Preserve its actual
+        # differences, including known adjacent-hover AA residue, as diagnostics.
+        strict_required=self.name!="original"
+        if strict_required:
+            require(restore["changed_pixels"]==0,stage+" strict board restoration failed")
         self.require_board(self.placed)
         if stage=="occupied_hover":
             require(pixel_delta(roi,board_pixels(active,self.grid))["changed_pixels"]==0,
                     "occupied hover changed board")
         return {"events":12,"latency_ms":samples,"changed_frame":pixel_delta(before,active),
                 "changed_board":pixel_delta(roi,board_pixels(active,self.grid)),
-                "restoration":restore,
+                "restoration":restore,"strict_required":strict_required,
+                "restoration_status":"EXACT" if restore["changed_pixels"]==0 else "REFERENCE_DIFFERENCE_OBSERVED",
                 "restoration_files":[{"file":stage+"-"+k+".png","sha256":digest(self.out/(stage+"-"+k+".png"))}
                                      for k in ("before","after")]}
     def panel(self):
         x,y=(1210,395) if self.name=="original" else (1180,426)
+        self.win.set_input_focus(X.RevertToParent,X.CurrentTime);self.conn.sync()
         self.click(x,y);time.sleep(.15);before=self.pix()
         roi=board_pixels(before,self.grid).copy()
         field=(x-85,y-12,140,24);changed=[]
@@ -351,12 +360,17 @@ class Session:
             self.key("1" if i%2==0 else "BackSpace");self.observe("panel_edit",i)
             time.sleep(.12);a=self.pix(field)
             changed.append(pixel_delta(b,a))
+            if i==0:
+                for label,img in (("panel-field-before",b),("panel-field-typed",a)):
+                    Image.fromarray(img).save(self.out/(label+".png"))
         after=self.pix();board_after=board_pixels(after,self.grid)
         require(np.array_equal(roi,board_after),"panel edit changed board")
         require(all(x["changed_pixels"]>0 for x in changed),"coordinate edit did not visibly change field")
         self.require_board(self.placed)
         return {"events":12,"field_delta_per_event":changed,"changed_frame":pixel_delta(before,after),
-                "board_changed_pixels":0,"latency_status":"NOT_MEASURED: caret/blink and fixed dwell"}
+                "board_changed_pixels":0,"latency_status":"NOT_MEASURED: caret/blink and fixed dwell",
+                "field_files":[{"file":label+".png","sha256":digest(self.out/(label+".png"))}
+                               for label in ("panel-field-before","panel-field-typed")]}
     def stage(self,label,action):
         start=snap_sched(self.proc.pid);t=time.monotonic_ns()
         r=action();end=snap_sched(self.proc.pid)
@@ -370,6 +384,7 @@ def dense_lane(conn,binary,name,out,profile):
     seq=fixture()
     try:
         with Session(conn,binary,name,out) as s:
+            record["mode_capture"]=s.mode_capture
             if profile:s.sampler=Sampler(s.proc.pid,binary)
             def stage(label,fn):
                 r=s.stage(label,fn);record["stages"].append(r);write_json(out/"lane.json",record)

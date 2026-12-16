@@ -29,9 +29,13 @@ def png(root,entry):
         require(im.format=="PNG","not PNG")
         if "size" in entry:require(list(im.size)==entry["size"],"PNG dimensions")
         return np.asarray(im.convert("RGB"))
-def restore(root,files):
+def restore(root,files,strict=True):
     require(len(files)==2 and files[0]["file"]!=files[1]["file"],"missing before/after")
-    a,b=[png(root,x) for x in files];require(np.array_equal(a,b),"nonzero restoration pixels")
+    a,b=[png(root,x) for x in files]
+    require(a.shape==b.shape,"restoration dimensions")
+    changed=int(np.any(a!=b,axis=2).sum())
+    if strict:require(changed==0,"nonzero restoration pixels")
+    return changed
 def main():
     p=argparse.ArgumentParser();p.add_argument("root",nargs="?",type=Path)
     p.add_argument("--head");p.add_argument("--run");p.add_argument("--attempt")
@@ -50,7 +54,7 @@ def main():
     require(set(r["pins"])==set(NAMES) and all(r["pins"][n]["binary_sha256"]==PINS[n] for n in NAMES),"binary pins")
     require([(x["block"],x["name"]) for x in r["first_move"]]==[(b,n) for b,o in enumerate(ORDERS) for n in o],"timing order")
     samples={n:[] for n in NAMES};positions={n:[] for n in NAMES}
-    captures=0;restores=0;profile_status=[];dense_summary={n:{} for n in NAMES}
+    captures=0;restores=0;reference_restoration=[];profile_status=[];dense_summary={n:{} for n in NAMES}
     for l in r["first_move"]:
         n=l["name"];d=a.root/"first-move"/str(l["block"])/n
         require(l["binary_sha256"]==PINS[n] and len(l["raw"])==5 and l["warmup_excluded"]==1,"first lane")
@@ -74,16 +78,27 @@ def main():
             require(l["mode"]==("intrusive" if kind=="profile" else "untraced"),"mixed profiling/timing")
             require([s["stage"] for s in l["stages"]]==STAGES,"missing stage")
             require(len(l["captures"])==2,"dense capture coverage")
+            png(d,l["mode_capture"]);captures+=1
             for c in l["captures"]:png(d,c);captures+=1
             for s in l["stages"]:
                 name=s["stage"]
                 require(s["wall_window_ns"]>0,"bad stage window")
                 if name in ("empty_hover","dense_empty_hover","occupied_hover"):
-                    restore(d,s["restoration_files"]);restores+=1
-                    require(s["restoration"]["changed_pixels"]==0 and s["events"]==12,"hover integrity")
+                    strict=n!="original"
+                    require(s["strict_required"]==strict,"changed restoration scope")
+                    diff=restore(d,s["restoration_files"],strict)
+                    require(s["restoration"]["changed_pixels"]==diff and s["events"]==12,"hover integrity")
+                    require(s["restoration_status"]==("EXACT" if diff==0 else "REFERENCE_DIFFERENCE_OBSERVED"),"restoration status")
+                    if strict:restores+=1
+                    else:reference_restoration.append({"kind":kind,"block":e["block"],"stage":name,"changed_pixels":diff})
                 if name=="populate_64":require(s["positions"]==r["fixture"][:64] and s["stone_count_after"]==64,"density fixture")
                 if name=="dense_moves":require(s["positions"]==r["fixture"][64:] and s["stone_count_after"]==72,"density fixture")
-                if name=="panel_edit":require(s["board_changed_pixels"]==0 and len(s["field_delta_per_event"])==12,"panel integrity")
+                if name=="panel_edit":
+                    require(s["board_changed_pixels"]==0 and len(s["field_delta_per_event"])==12 and
+                            all(x["changed_pixels"]>0 for x in s["field_delta_per_event"]),"panel integrity")
+                    field=[png(d,x) for x in s["field_files"]]
+                    require(len(field)==2 and field[0].shape==field[1].shape,"field proof")
+                    require(int(np.any(field[0]!=field[1],axis=2).sum())==s["field_delta_per_event"][0]["changed_pixels"],"field diff mismatch")
                 values=s.get("latency_ms",[])
                 if kind=="profile":require(not values,"intrusive latency leaked")
                 else:
@@ -97,6 +112,6 @@ def main():
                 profile_status.append({"name":n,"block":e["block"],"status":pr["status"],"samples":len(pr["raw"]),"error":pr["error"]})
     print(json.dumps({"scope":"DIAGNOSTIC_ONLY","first_move":summary,
         "dense_untraced":{n:{k:stats(x) for k,x in v.items()} for n,v in dense_summary.items()},
-        "verified_captures":captures,"verified_restoration_pairs":restores,"profile_status":profile_status,
+        "verified_captures":captures,"verified_required_restoration_pairs":restores,"reference_restoration":reference_restoration,"profile_status":profile_status,
         "performance_acceptance":"NOT_RUN","physical_uat":"NOT_RUN"},indent=2))
 if __name__=="__main__":main()

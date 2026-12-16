@@ -31,7 +31,12 @@ jobs:
           git rev-parse HEAD > p011-attribution/head.txt
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(sha256sum Cargo.lock | cut -d' ' -f1)" = "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
-          git diff --exit-code 86d826b936044ae9a616fb95e70b6d62a3a0c33d HEAD -- src Cargo.toml Cargo.lock
+          # Shallow checkout has no ancestor object; compare exact Git object pins instead.
+          test "$(git rev-parse HEAD:src)" = "94d6fe8287ace0c9925c7e84ebc6cda84dcb554d"
+          test "$(git rev-parse HEAD:Cargo.toml)" = "cd0ef076810998195c2aade6ad77c8f2f268ae0f"
+          test "$(git rev-parse HEAD:Cargo.lock)" = "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8"
+          git ls-tree HEAD src Cargo.toml Cargo.lock > p011-attribution/frozen-tree.txt
+          git diff --exit-code -- src Cargo.toml Cargo.lock
           lscpu > p011-attribution/cpu.txt
           uname -a > p011-attribution/kernel.txt
           cat /etc/os-release > p011-attribution/os-release.txt
