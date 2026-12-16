@@ -1,28 +1,33 @@
 # Neon Arena UI — candidate P011.1
 
-Status: P011.2b_BOUNDED_CACHE_TECHNICAL_OBSERVATION_PASS / RELATIVE_LATENCY_FAIL / CI_HOST_RUNTIME_ATTRIBUTION_COMPLETE / DESKTOP_VISUAL_UAT_NOT_RUN.
+Status: P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_VISUAL_REFINEMENT_OPEN / DESKTOP_VISUAL_UAT_NOT_RUN.
 
 The user supplied a dark neon CARO / AI ARENA screenshot on 2026-12-15. This candidate implements its visual direction in native Rust/Iced 0.14, not a screenshot or web wrapper. Isolated branch from P010 head `73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9`; the P010 distribution/security baseline and original packages remain frozen and must not be replaced by this candidate.
 
-## P011.2b — CI-host runtime attribution
+## P011.2b — Engine first move accepted on Xvfb
 
-[Independent review](evidence/P011.2b-attribution-24123e5.md) · [24123e5 data](evidence/p011-24123e5/audit.json) · [376b223 data](evidence/p011-376b223/audit.json) · [d42020a data](evidence/p011-d42020a/audit.json)
+[Attribution and direct renderer measurements](evidence/P011.2b-first-move-ceb616a.md) · [controlled repair and acceptance](evidence/P011.2b-first-panel-0c869d6.md) · [raw measurements and artifact hashes](evidence/p011-0c869d6/acceptance.json)
 
-The first two attempts remain incomplete. Coordinate edits lost event evidence at `24123e5`. The 120 ms post-hover image still showed the entire overlay at `376b223`. Both harness repairs preserve failed observations and the strict zero-pixel requirement. At `d42020a`, ordinary CI and the separate diagnostic completed. Independently reviewed 90 first moves, nine untraced dense lanes, nine intrusive lanes, 4,320 instruction samples and 216 coordinate edits. First-move p95 was 16.4464 / 42.0385 / 39.0436 ms for original / overdraw / cache. Bounded cache improved the dense-board comparison against overdraw. The Engine first-move gap remains unexplained. The original `86d826b` gate still fails at 28.645 ms against 14.674 ms. No diagnostic sample enters acceptance.
+At `ceb616a`, the Engine thinking heading wrapped and displaced the panel. The isolated probe recorded a median 26 damage rectangles and 870 clip adjustments against 5 and 163 with two players. At `0c869d6`, a compact Engine heading preserved the explicit thinking status and stopped this displacement. Windows and Linux passed 401 tests each. Original first-X p95 was **13.7755 ms baseline and 10.3801 ms candidate**, passing both 50 ms and 18.7755 ms. The four diagnostic groups remain separate. The frozen-cache comparison alone improved 39.0909 → 10.0497 ms. All 16 strict hover pairs were identical. Earlier failures remain recorded.
 
 ### Development plan
 
-1. P011.2b — first-move attribution. Compare the same pinned binaries at 1200×840, same coordinates, warmup, pointer transitions and balanced orders. Collect separate per-event main-thread scheduling deltas and intrusive samples around the first visible X in Engine mode. Use two-player mode at the same dimensions as a control. Keep this experiment outside the original gate.
-2. If the evidence identifies a specific cost, isolate a single change with regressions and a same-host controlled comparison. For renderer metrics, use a separately labeled instrumented build with an unmodified control. Record actual damage rectangles, clip-mask duration, cache activity and mark drawing directly before claiming those costs.
-3. Re-run original 60 observations plus the three independent groups of 20 only after a justified change. Retain both p95 limits, strict restoration, cyan checks, 1,700 ms Expert budget and the pinned references.
-4. P011.2c stays blocked. After acceptance, review typography, spacing, controls, badge, palette, hover, last move and responsive layout. Keep large gradients and blurred widget shadows disabled. Native DPI, active frame intervals, physical display latency and desktop UAT require distinct evidence.
+1. P011.2c — refine the visual hierarchy, Expert badge, scroll clearance, compact history, hover and latest move at all three sizes. Preserve the one-line Engine heading, opaque large surfaces and bounded paint.
+2. Verify the new revision against the original performance and pixel gates, the existing isolated comparisons and a direct comparison to the accepted heading fix. Keep all diagnostics separate.
+3. Native Windows/Linux DPI, active frame intervals, physical latency and desktop UAT remain open. Preserve P010 and the original packages. No merge or release.
+
+## P011.2b — CI-host runtime attribution (historical)
+
+[Independent review](evidence/P011.2b-attribution-24123e5.md) · [24123e5 data](evidence/p011-24123e5/audit.json) · [376b223 data](evidence/p011-376b223/audit.json) · [d42020a data](evidence/p011-d42020a/audit.json)
+
+The first two attempts remain incomplete. Coordinate edits lost event evidence at `24123e5`. The 120 ms post-hover image still showed the entire overlay at `376b223`. Both harness repairs preserve failed observations and the strict zero-pixel requirement. At `d42020a`, ordinary CI and the separate diagnostic completed. Independently reviewed 90 first moves, nine untraced dense lanes, nine intrusive lanes, 4,320 instruction samples and 216 coordinate edits. First-move p95 was 16.4464 / 42.0385 / 39.0436 ms for original / overdraw / cache. Bounded cache improved the dense-board comparison against overdraw. At that stage the Engine first-move gap remained unexplained. The original `86d826b` run failed at 28.645 ms against 14.674 ms. No diagnostic sample enters acceptance.
 
 ## Design
-- Deep navy gradient window, blue bordered rounded cards, compact single-row wordmark and cyan New Game button.
+- Solid deep navy window, blue bordered rounded cards, compact single-row wordmark and cyan New Game button.
 - Square 15×15 board with correct 01–15 labels on both axes, cyan X, pink O, cached bounded stroke halos, amber last-move border/dot, cyan legal hover, green actual winning line.
 - Right-side scrollable match panel: live heading/status/count, undo/swap, opponent selection, Expert badge, provider controls, coordinates, and real latest move history. No fabricated Elo, recommended moves or prefilled board. All three modes remain available.
 - Full-width bottom instruction bar. Default 1200×840; minimum 900×620; side panel scrolls at smaller sizes. Palette and widget styles in src/arena_theme.rs.
-- Performance: preserve BoardState cache invalidation and uncached hover overlay; no animated blur, new assets, new crates, renderer change or engine logic change. Static layered strokes and card shadow only.
+- Performance: preserve BoardState cache invalidation and uncached hover overlay; no animated blur, new assets, new crates, renderer change or engine logic change. Static layered strokes and opaque card edges. No blurred widget shadows.
 - Accessibility: X/O shape distinction; actual turn and win text; contrast assertions for foreground and button palette; disabled styles, focus border on input, original controls. Full WCAG and keyboard-accessible canvas are not asserted.
 
 ## Acceptance

@@ -1,14 +1,26 @@
 ## P011.1 — Neon Arena UI candidate (isolated)
 
-**P011.2b_BOUNDED_CACHE_TECHNICAL_OBSERVATION_PASS / RELATIVE_LATENCY_FAIL / CI_HOST_RUNTIME_ATTRIBUTION_COMPLETE; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
+**P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_VISUAL_REFINEMENT_OPEN; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
 
-## P011.2b — CI-host runtime attribution
+## P011.2b — Engine first move accepted on Xvfb
+
+[Attribution and direct renderer measurements](docs/evidence/P011.2b-first-move-ceb616a.md) · [controlled repair and acceptance](docs/evidence/P011.2b-first-panel-0c869d6.md) · [raw measurements and artifact hashes](docs/evidence/p011-0c869d6/acceptance.json)
+
+At `ceb616a`, the Engine thinking heading wrapped and displaced the panel. The isolated probe recorded a median 26 damage rectangles and 870 clip adjustments against 5 and 163 with two players. At `0c869d6`, a compact Engine heading preserved the explicit thinking status and stopped this displacement. Windows and Linux passed 401 tests each. Original first-X p95 was **13.7755 ms baseline and 10.3801 ms candidate**, passing both 50 ms and 18.7755 ms. The four diagnostic groups remain separate. The frozen-cache comparison alone improved 39.0909 → 10.0497 ms. All 16 strict hover pairs were identical. Earlier failures remain recorded.
+
+### Development plan
+
+1. P011.2c — refine the visual hierarchy, Expert badge, scroll clearance, compact history, hover and latest move at all three sizes. Preserve the one-line Engine heading, opaque large surfaces and bounded paint.
+2. Verify the new revision against the original performance and pixel gates, the existing isolated comparisons and a direct comparison to the accepted heading fix. Keep all diagnostics separate.
+3. Native Windows/Linux DPI, active frame intervals, physical latency and desktop UAT remain open. Preserve P010 and the original packages. No merge or release.
+
+## P011.2b — CI-host runtime attribution (historical)
 
 [Independent review](docs/evidence/P011.2b-attribution-24123e5.md) · [24123e5 data](docs/evidence/p011-24123e5/audit.json) · [376b223 data](docs/evidence/p011-376b223/audit.json) · [d42020a data](docs/evidence/p011-d42020a/audit.json)
 
-The first two attempts remain incomplete. Coordinate edits lost event evidence at `24123e5`. The 120 ms post-hover image still showed the entire overlay at `376b223`. Both harness repairs preserve failed observations and the strict zero-pixel requirement. At `d42020a`, ordinary CI and the separate diagnostic completed. Independently reviewed 90 first moves, nine untraced dense lanes, nine intrusive lanes, 4,320 instruction samples and 216 coordinate edits. First-move p95 was 16.4464 / 42.0385 / 39.0436 ms for original / overdraw / cache. Bounded cache improved the dense-board comparison against overdraw. The Engine first-move gap remains unexplained. The original `86d826b` gate still fails at 28.645 ms against 14.674 ms. No diagnostic sample enters acceptance.
+The first two attempts remain incomplete. Coordinate edits lost event evidence at `24123e5`. The 120 ms post-hover image still showed the entire overlay at `376b223`. Both harness repairs preserve failed observations and the strict zero-pixel requirement. At `d42020a`, ordinary CI and the separate diagnostic completed. Independently reviewed 90 first moves, nine untraced dense lanes, nine intrusive lanes, 4,320 instruction samples and 216 coordinate edits. First-move p95 was 16.4464 / 42.0385 / 39.0436 ms for original / overdraw / cache. Bounded cache improved the dense-board comparison against overdraw. At that stage the Engine first-move gap remained unexplained. The original `86d826b` run failed at 28.645 ms against 14.674 ms. No diagnostic sample enters acceptance.
 
-Next, isolate the first move in Engine mode on the same host. Keep P011.2c blocked until the original performance gate passes. Physical UAT remains outstanding. Earlier entries below record the history of each experiment.
+Earlier entries below record the history of each experiment. Their pending actions are superseded by the current plan above.
 
 P011.2: [preflight evidence](docs/evidence/P011.2-preflight-e788730.md). Added real X11 framebuffer screenshot/latency evidence on Linux with exact original accepted baseline, paired 30 positions per variant, three resize sizes, actual hover/move/reset and independent evidence verifier. No physical UAT, FPS or candidate visual acceptance until actual evidence is reviewed.
 

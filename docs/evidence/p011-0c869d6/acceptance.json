@@ -1,0 +1,873 @@
+{
+  "head": "0c869d6982e7b1ee9b00be672d70053e330dc202",
+  "attempt": 1,
+  "scope": "ORIGINAL_ACCEPTANCE_PLUS_SEPARATE_DIAGNOSTICS",
+  "performance_acceptance": {
+    "absolute": true,
+    "relative": true,
+    "limit_ms": 18.7755
+  },
+  "physical_uat": "NOT_RUN",
+  "ci": {
+    "49712661547": {
+      "153136684460": {
+        "job": "visual",
+        "status": "success",
+        "lines": 1718,
+        "decoded_log_sha256": "742c1e77bfee346b2720c83711c078fd943cdaef863a6045e447178d2923abb1",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read"
+        ]
+      }
+    },
+    "49712661556": {
+      "153136684486": {
+        "job": "validate (windows-latest)",
+        "status": "success",
+        "lines": 1570,
+        "decoded_log_sha256": "399d274d064f67423e972092e32ca33392bb516f1f77975e3ea5469c7d822f09",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 401,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      },
+      "153136684966": {
+        "job": "validate (ubuntu-latest)",
+        "status": "success",
+        "lines": 2101,
+        "decoded_log_sha256": "62a2f797d888d97cc81e411d7667fb3ab18db1233cf941ba63374d4342812617",
+        "failed_steps": [],
+        "alerts": [
+          "##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced ",
+          "warning: `caro-iced` (example \"p0063_replay\" test) generated 2 warnings",
+          "warning: `caro-iced` (example \"p0064_qsearch\" test) generated 1 warning",
+          "warning: `caro-iced` (example \"p0066_loss_diagnostics\" test) generated 2 warnings",
+          "warning: `caro-iced` (lib test) generated 1 warning (1 duplicate)",
+          "warning: `caro-iced` (lib) generated 1 warning",
+          "warning: constant `CORPUS` is never used",
+          "warning: constant `SHARDS` is never used",
+          "warning: fields `elapsed_us`, `nodes`, `proof_pos`, `proof_plies`, and `stop` are never read",
+          "warning: fields `pair` and `ply` are never read",
+          "warning: fields `pair`, `ply`, `recorded_us`, `recorded_depth`, and `recorded_kind` are never read"
+        ],
+        "tests": 401,
+        "locked_release": true,
+        "expert_worst_ms": [
+          1700,
+          1700
+        ]
+      }
+    }
+  },
+  "pins": {
+    "original": "9076c35a6dd1a23b60e25b131297bc6489b22aaa217f8004dd1f5b3a97b1222a",
+    "overdraw": "85617123854442f06d86c6143ba4ea3add29b0d67aa32891a8974772215d74d2",
+    "cache": "b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af",
+    "solid": "bd7240d8c1d6a8e5451b02143bd2ed5c600628d4baa23e16c5303f74e6724f3a",
+    "raster": "0eb722aac2338246b1f7a81d08e26a4d4ec93e09f45c74a835cb49d9a0d1ce72"
+  },
+  "archives": {
+    "16959304657": {
+      "sha256": "a4d170975b7286925c2bb8230f290f9abb2d777335e5fe0964369218cdd3e45e",
+      "bytes": 12675975,
+      "unique_members": 216,
+      "crc": "OK"
+    },
+    "16858296275": {
+      "sha256": "5c3b89f54c70d0d6eb7ffaff5dc76ab8646e6fc25e6d5d0107b9418dac3fc568",
+      "bytes": 5004611,
+      "unique_members": 2,
+      "crc": "OK"
+    },
+    "16908862557": {
+      "sha256": "a438d1036a9af99d8fd997d77bff1ce2abe100fe86bca35efd810b6a45928128",
+      "bytes": 9298136,
+      "unique_members": 125,
+      "crc": "OK"
+    },
+    "16942741842": {
+      "sha256": "438c94fbb196eadbb48757f212213aa6d0dd0631c845a06c4266351c70825d91",
+      "bytes": 10701867,
+      "unique_members": 162,
+      "crc": "OK"
+    },
+    "16904386462": {
+      "sha256": "47b281286e9c1d91a37da26bf5f97317ec34f1aa9ad084397a739330ed2b80ea",
+      "bytes": 7937590,
+      "unique_members": 73,
+      "crc": "OK"
+    },
+    "16905909696": {
+      "sha256": "108104a43b489517f4dad000b9477d43667cd3353a67e710ae931d0da2c5c532",
+      "bytes": 7874906,
+      "unique_members": 85,
+      "crc": "OK"
+    }
+  },
+  "lock_sha256": "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0",
+  "candidate_sha256": "fdb098067025d86ec0e93250409b2573fae9ff9d286ae44dbd21d2777fac651d",
+  "groups": {
+    "original": {
+      "raw_ms": {
+        "baseline": [
+          10.5378,
+          13.177,
+          10.4284,
+          10.8024,
+          13.7167,
+          13.4444,
+          13.3454,
+          13.4698,
+          13.7755,
+          10.1942,
+          13.2426,
+          10.3355,
+          13.2108,
+          13.4406,
+          10.162,
+          13.436,
+          13.1887,
+          13.0203,
+          13.4186,
+          10.7748,
+          13.6991,
+          12.1875,
+          13.2566,
+          14.274,
+          13.3174,
+          13.4423,
+          13.4795,
+          13.7363,
+          13.5736,
+          13.2452
+        ],
+        "candidate": [
+          10.1047,
+          9.9968,
+          10.0289,
+          10.0579,
+          10.0535,
+          10.0056,
+          10.1087,
+          10.1473,
+          9.9999,
+          9.9976,
+          9.9278,
+          10.2059,
+          10.0517,
+          10.1125,
+          7.5552,
+          10.0963,
+          9.7583,
+          9.7761,
+          9.9786,
+          10.4955,
+          9.9806,
+          9.7921,
+          9.9361,
+          10.2051,
+          9.9804,
+          10.0128,
+          10.3801,
+          10.3216,
+          9.8745,
+          10.0268
+        ]
+      },
+      "statistics": {
+        "baseline": {
+          "n": 30,
+          "p50": 13.2566,
+          "p95": 13.7755,
+          "maximum": 14.274
+        },
+        "candidate": {
+          "n": 30,
+          "p50": 10.0128,
+          "p95": 10.3801,
+          "maximum": 10.4955
+        }
+      },
+      "faster": 30
+    },
+    "solid": {
+      "raw_ms": {
+        "reference": [
+          65.9775,
+          61.8991,
+          62.4681,
+          61.6724,
+          61.8415,
+          64.5218,
+          64.6271,
+          64.6257,
+          70.7157,
+          65.3255
+        ],
+        "optimized": [
+          9.894,
+          10.7598,
+          10.0073,
+          9.979,
+          10.0038,
+          10.3136,
+          9.7873,
+          9.8305,
+          9.8914,
+          10.0203
+        ]
+      },
+      "statistics": {
+        "reference": {
+          "n": 10,
+          "p50": 64.5218,
+          "p95": 70.7157,
+          "maximum": 70.7157
+        },
+        "optimized": {
+          "n": 10,
+          "p50": 9.979,
+          "p95": 10.7598,
+          "maximum": 10.7598
+        }
+      },
+      "faster": 10
+    },
+    "raster": {
+      "raw_ms": {
+        "reference": [
+          36.7464,
+          36.3586,
+          36.0147,
+          39.1843,
+          40.3234,
+          36.1566,
+          35.928,
+          36.3474,
+          39.1315,
+          35.548
+        ],
+        "optimized": [
+          9.9353,
+          10.1717,
+          10.2157,
+          7.4091,
+          10.0924,
+          9.873,
+          9.9864,
+          9.9815,
+          10.2215,
+          9.9917
+        ]
+      },
+      "statistics": {
+        "reference": {
+          "n": 10,
+          "p50": 36.3474,
+          "p95": 40.3234,
+          "maximum": 40.3234
+        },
+        "optimized": {
+          "n": 10,
+          "p50": 9.9864,
+          "p95": 10.2215,
+          "maximum": 10.2215
+        }
+      },
+      "faster": 10
+    },
+    "overdraw": {
+      "raw_ms": {
+        "reference": [
+          36.0498,
+          36.3725,
+          39.4923,
+          36.2963,
+          41.6338,
+          35.6557,
+          35.5974,
+          35.642,
+          41.8567,
+          35.966
+        ],
+        "optimized": [
+          10.0465,
+          10.0093,
+          9.976,
+          9.931,
+          7.5321,
+          10.3463,
+          10.0253,
+          9.952,
+          7.0815,
+          9.9032
+        ]
+      },
+      "statistics": {
+        "reference": {
+          "n": 10,
+          "p50": 36.0498,
+          "p95": 41.8567,
+          "maximum": 41.8567
+        },
+        "optimized": {
+          "n": 10,
+          "p50": 9.952,
+          "p95": 10.3463,
+          "maximum": 10.3463
+        }
+      },
+      "faster": 10
+    },
+    "cache": {
+      "raw_ms": {
+        "reference": [
+          35.7255,
+          35.748,
+          38.9966,
+          35.8802,
+          36.1638,
+          36.1184,
+          39.0909,
+          38.7613,
+          36.2621,
+          36.0875
+        ],
+        "optimized": [
+          9.9906,
+          9.8743,
+          10.0222,
+          7.6346,
+          10.0497,
+          10.0073,
+          9.9946,
+          9.8547,
+          10.0274,
+          7.1191
+        ]
+      },
+      "statistics": {
+        "reference": {
+          "n": 10,
+          "p50": 36.1184,
+          "p95": 39.0909,
+          "maximum": 39.0909
+        },
+        "optimized": {
+          "n": 10,
+          "p50": 9.9906,
+          "p95": 10.0497,
+          "maximum": 10.0497
+        }
+      },
+      "faster": 10
+    }
+  },
+  "panel_regression": {
+    "candidate": {
+      "initial": {
+        "file": "initial.png",
+        "sha256": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1"
+      },
+      "observations": [
+        {
+          "frame": {
+            "file": "first-0.png",
+            "sha256": "043efcb12727a9cb8e5c11371f1ac2745ab904b76541cb5eea8b5610d8870f0e"
+          },
+          "heading_last_row": 166,
+          "label_changed_pixels": 0,
+          "position": [
+            7,
+            7
+          ],
+          "reset": {
+            "file": "reset-0.png",
+            "sha256": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42"
+          },
+          "stable": true
+        },
+        {
+          "frame": {
+            "file": "first-1.png",
+            "sha256": "2ead9f717186e919b98f3b2fb03dc7609f274f707b9660836d34b2df60dfa70a"
+          },
+          "heading_last_row": 166,
+          "label_changed_pixels": 0,
+          "position": [
+            6,
+            6
+          ],
+          "reset": {
+            "file": "reset-1.png",
+            "sha256": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42"
+          },
+          "stable": true
+        },
+        {
+          "frame": {
+            "file": "first-2.png",
+            "sha256": "f86abcbdad8ed213f577d9927c5210bc6054ad3aeeb379146d89acde16be1ef2"
+          },
+          "heading_last_row": 166,
+          "label_changed_pixels": 0,
+          "position": [
+            8,
+            8
+          ],
+          "reset": {
+            "file": "reset-2.png",
+            "sha256": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42"
+          },
+          "stable": true
+        }
+      ],
+      "sha256": "fdb098067025d86ec0e93250409b2573fae9ff9d286ae44dbd21d2777fac651d"
+    },
+    "reference": {
+      "initial": {
+        "file": "initial.png",
+        "sha256": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1"
+      },
+      "observations": [
+        {
+          "frame": {
+            "file": "first-0.png",
+            "sha256": "22cc0a3cbe1d7587237429391efbd943a6246b2dc2631fa4fb9c041097d2413b"
+          },
+          "heading_last_row": 209,
+          "label_changed_pixels": 2977,
+          "position": [
+            7,
+            7
+          ],
+          "reset": {
+            "file": "reset-0.png",
+            "sha256": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42"
+          },
+          "stable": false
+        },
+        {
+          "frame": {
+            "file": "first-1.png",
+            "sha256": "e94bb3aba9db7b4be803ab9dd9bfad05efc36dd03a56afbc8c06840e244b8a99"
+          },
+          "heading_last_row": 209,
+          "label_changed_pixels": 2977,
+          "position": [
+            6,
+            6
+          ],
+          "reset": {
+            "file": "reset-1.png",
+            "sha256": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42"
+          },
+          "stable": false
+        },
+        {
+          "frame": {
+            "file": "first-2.png",
+            "sha256": "5303e0a68482f90de87a746b59344e9c504213bc3515b6b550c05970c9373b68"
+          },
+          "heading_last_row": 209,
+          "label_changed_pixels": 2977,
+          "position": [
+            8,
+            8
+          ],
+          "reset": {
+            "file": "reset-2.png",
+            "sha256": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42"
+          },
+          "stable": false
+        }
+      ],
+      "sha256": "b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af"
+    }
+  },
+  "images": {
+    "empty_centers": 13950,
+    "captures": 100,
+    "full_boards": 46,
+    "grid_checks": 200,
+    "trace_checks": 212,
+    "no_cyan_empty": 50,
+    "exact_pairs": 16,
+    "solid_control_cyan_pixels": 488,
+    "panel_layout_pairs": 6
+  },
+  "png_sha256": {
+    "ablation/optimized/candidate-0-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "ablation/optimized/candidate-0-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "ablation/optimized/candidate-0-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "ablation/optimized/candidate-0-eight-stones.png": "febdf431bfc7ebc6a0af0427226d230fb42e245abb774b4f606ac565f1252573",
+    "ablation/optimized/candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "ablation/optimized/candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "ablation/optimized/candidate-0-played.png": "4c4272f11365306215bc3288c5e27069bc7800c4e4f451d4a599e39210a0f6ec",
+    "ablation/optimized/candidate-1-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "ablation/optimized/candidate-1-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "ablation/optimized/candidate-1-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "ablation/optimized/candidate-1-eight-stones.png": "725ccdbd5d52cfc71574a0adfd8f07a2ed041aaf87fe750f46cb3142e1613cfa",
+    "ablation/optimized/candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "ablation/optimized/candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "ablation/optimized/candidate-1-played.png": "65f5aded530629bc4fa15ffa88f2207778aa9a4ae7d14f877b599aad8cbb48be",
+    "ablation/reference/candidate-0-1200x840-empty.png": "f673896d9755817bb13bc806727288b205d55cce283ecb98dddf3bf5d6772fe8",
+    "ablation/reference/candidate-0-1408x1056-empty.png": "cc5e0bae0cf2ae09ed4dc5b7981cc27609942c602e488dd4e6459e829c31b954",
+    "ablation/reference/candidate-0-900x620-empty.png": "071bcdeb41f230d0516be79b2ec232e008e6cdacf2120be6a24daf7560da5305",
+    "ablation/reference/candidate-0-eight-stones.png": "8aae2c7e6ac8b245599d5618001ffa2f2b71a3d48a94abdbdd5ed032dfef8f72",
+    "ablation/reference/candidate-0-played.png": "9c8272e353c8fa95acae6f1e37981f16b6268908d2fc11adfe33b7c49df94c38",
+    "ablation/reference/candidate-1-1200x840-empty.png": "93a6fb10c134685a44dead7a5f352579fa68c374a6ff3732195a1cade0c64586",
+    "ablation/reference/candidate-1-1408x1056-empty.png": "cc5e0bae0cf2ae09ed4dc5b7981cc27609942c602e488dd4e6459e829c31b954",
+    "ablation/reference/candidate-1-900x620-empty.png": "071bcdeb41f230d0516be79b2ec232e008e6cdacf2120be6a24daf7560da5305",
+    "ablation/reference/candidate-1-eight-stones.png": "dccffd1cedf73c863bf2fc4c1320d04c60e55f4f5b841d7f7cd59b4146f52eee",
+    "ablation/reference/candidate-1-played.png": "13ebba3b3c23fd9103a7fa689692baa3cf2b3839479e5f4b28e09fc4ad66957e",
+    "baseline-0-1200x840-empty.png": "45370a9c153dbce05384c8d8505ea48853a7521eb4913142d34b05c0bf5d8ad1",
+    "baseline-0-1408x1056-empty.png": "743def5948b09c35e1c914f9db1d143e6f515db461ac9f801029c2f5b3ab9735",
+    "baseline-0-900x620-empty.png": "8fb4e8692ef7669c98e50ea71e47c4ebfc78ea6077e35edde013e7cc42a4f8d9",
+    "baseline-0-eight-stones.png": "26e8c811fa945d568caf299ba230d2c296f43e91494215e302a04dfd8d7a4c27",
+    "baseline-0-played.png": "30d71815eb3abed348105fd94a56092e186c876f0fdbd702e4286ba4ba449351",
+    "baseline-1-1200x840-empty.png": "45370a9c153dbce05384c8d8505ea48853a7521eb4913142d34b05c0bf5d8ad1",
+    "baseline-1-1408x1056-empty.png": "743def5948b09c35e1c914f9db1d143e6f515db461ac9f801029c2f5b3ab9735",
+    "baseline-1-900x620-empty.png": "8fb4e8692ef7669c98e50ea71e47c4ebfc78ea6077e35edde013e7cc42a4f8d9",
+    "baseline-1-eight-stones.png": "2975a44bda078c0dde6d1627d0f8f4697d5a77272320e783d0eb41fc5992df07",
+    "baseline-1-played.png": "b809d6c34cb2b0cb87de8f4041d2782f950064477ce0929a8e4b88842ebeefe2",
+    "cache-ablation/optimized/candidate-0-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "cache-ablation/optimized/candidate-0-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "cache-ablation/optimized/candidate-0-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "cache-ablation/optimized/candidate-0-eight-stones.png": "febdf431bfc7ebc6a0af0427226d230fb42e245abb774b4f606ac565f1252573",
+    "cache-ablation/optimized/candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/optimized/candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/optimized/candidate-0-played.png": "cf6f27a0ce127e206a7eb7eb8581452ac65224a8b2f1b60cc1600982d6980aa8",
+    "cache-ablation/optimized/candidate-1-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "cache-ablation/optimized/candidate-1-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "cache-ablation/optimized/candidate-1-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "cache-ablation/optimized/candidate-1-eight-stones.png": "febdf431bfc7ebc6a0af0427226d230fb42e245abb774b4f606ac565f1252573",
+    "cache-ablation/optimized/candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/optimized/candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/optimized/candidate-1-played.png": "c9218fa37ff68f6ab7b440c64a898a6c4955f6eeda557b23971eb8c6bb692d28",
+    "cache-ablation/reference/candidate-0-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "cache-ablation/reference/candidate-0-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "cache-ablation/reference/candidate-0-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "cache-ablation/reference/candidate-0-eight-stones.png": "87b8bdcaba335eb7637a4f0036e0d697b0dbe8fc9d9d392d5802ca149c6dce5d",
+    "cache-ablation/reference/candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/reference/candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/reference/candidate-0-played.png": "2b69d5bb8be6fda0767b953c503a6056c6608d856891b47f64dcd6df02fcc471",
+    "cache-ablation/reference/candidate-1-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "cache-ablation/reference/candidate-1-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "cache-ablation/reference/candidate-1-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "cache-ablation/reference/candidate-1-eight-stones.png": "3dee1d6e54da86bd713d09a49557d00241e4be7aafe97322d2c1c6ac0a8ab33a",
+    "cache-ablation/reference/candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/reference/candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "cache-ablation/reference/candidate-1-played.png": "52dc7290aeef6ed09dbbdd4700ff5c9d63c8d9c67cd9575b31fb1cdf179ca668",
+    "candidate-0-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "candidate-0-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "candidate-0-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "candidate-0-eight-stones.png": "e1c96ce29098caa2eb493264658e17934ed80a05fa5ea4778eaf861c191fff60",
+    "candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "candidate-0-played.png": "78a326e171c28f64cdf0634605fc97efee5e967289d07cc632b9ab30a6598d10",
+    "candidate-1-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "candidate-1-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "candidate-1-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "candidate-1-eight-stones.png": "e770145692a395eb084da59573acc40f87baf4136c1eabaddc3cd796eb5bccd8",
+    "candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "candidate-1-played.png": "7e2768c6bfa1c0f063656d80609c1d49d82f0e592f475f38d76555ac07cb518e",
+    "isolated-ablation/optimized/candidate-0-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "isolated-ablation/optimized/candidate-0-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "isolated-ablation/optimized/candidate-0-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "isolated-ablation/optimized/candidate-0-eight-stones.png": "febdf431bfc7ebc6a0af0427226d230fb42e245abb774b4f606ac565f1252573",
+    "isolated-ablation/optimized/candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/optimized/candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/optimized/candidate-0-played.png": "3dd7f2da69683f1a62612c77bcef40f6c8eb52fec881d299de7a9d4357758b2d",
+    "isolated-ablation/optimized/candidate-1-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "isolated-ablation/optimized/candidate-1-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "isolated-ablation/optimized/candidate-1-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "isolated-ablation/optimized/candidate-1-eight-stones.png": "725ccdbd5d52cfc71574a0adfd8f07a2ed041aaf87fe750f46cb3142e1613cfa",
+    "isolated-ablation/optimized/candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/optimized/candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/optimized/candidate-1-played.png": "d20cf3a1ca0916b4090b16a558ef1d01dee1f8f4f773f07e1e775ecdca4ea78b",
+    "isolated-ablation/reference/candidate-0-1200x840-empty.png": "525e37c3c20980a42a7cbbedd8829e9fa6e673ef41abe09ba51d9171c9014ad9",
+    "isolated-ablation/reference/candidate-0-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "isolated-ablation/reference/candidate-0-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "isolated-ablation/reference/candidate-0-eight-stones.png": "7b28cc39db733c0ac6b5f673b1bb9888323ce317a8f25260a078f1817e83bcd5",
+    "isolated-ablation/reference/candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/reference/candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/reference/candidate-0-played.png": "36c3c72b624fbc7e34fb7a12dfc14a2def68c825de9e1f4b501c2396767cef9b",
+    "isolated-ablation/reference/candidate-1-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "isolated-ablation/reference/candidate-1-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "isolated-ablation/reference/candidate-1-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "isolated-ablation/reference/candidate-1-eight-stones.png": "3dee1d6e54da86bd713d09a49557d00241e4be7aafe97322d2c1c6ac0a8ab33a",
+    "isolated-ablation/reference/candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/reference/candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "isolated-ablation/reference/candidate-1-played.png": "dd227bec723893b7c7ca7683ecdfa1a1ca19e179ec37ad014f03f3c2f9109000",
+    "overdraw-ablation/optimized/candidate-0-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "overdraw-ablation/optimized/candidate-0-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "overdraw-ablation/optimized/candidate-0-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "overdraw-ablation/optimized/candidate-0-eight-stones.png": "1e22b54b6ef43464eade531f5f6d4d8b0b55e06a6c9df923f7c7ae673444df61",
+    "overdraw-ablation/optimized/candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/optimized/candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/optimized/candidate-0-played.png": "632f901c5271f1540c9bb9f3c13a6ecbb7857f359784b7aeccd7e3922609f340",
+    "overdraw-ablation/optimized/candidate-1-1200x840-empty.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "overdraw-ablation/optimized/candidate-1-1408x1056-empty.png": "8e5592c9100fc2fb57e1f09d9b1a5c399ac910c67826bed6c5493a884d6ce604",
+    "overdraw-ablation/optimized/candidate-1-900x620-empty.png": "5fa02ccc006af5e4c5731bc09a908bd1dee336d69c5cc3102e9ac991ca49bdf4",
+    "overdraw-ablation/optimized/candidate-1-eight-stones.png": "febdf431bfc7ebc6a0af0427226d230fb42e245abb774b4f606ac565f1252573",
+    "overdraw-ablation/optimized/candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/optimized/candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/optimized/candidate-1-played.png": "227492d14826d1f4d6088857449b534c04aea5e8ead420a79e7c675ccb689b7f",
+    "overdraw-ablation/reference/candidate-0-1200x840-empty.png": "4d08717cc47e8cd59d29c3345357eda534b082d7b5b76d928db28aa88b8e24b0",
+    "overdraw-ablation/reference/candidate-0-1408x1056-empty.png": "4adf9444e62841887e22ed81aec8837c497b47dca9340f69a80adec21624a37d",
+    "overdraw-ablation/reference/candidate-0-900x620-empty.png": "1b6b9f037713aa5651986e834bce085d1446216c429a3fbcb1b485b093f50c6f",
+    "overdraw-ablation/reference/candidate-0-eight-stones.png": "2dc73ee30b9915d2b820ec3ac913c409daa39c87b03af3cd70f0a33401d13d28",
+    "overdraw-ablation/reference/candidate-0-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/reference/candidate-0-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/reference/candidate-0-played.png": "a38a713e12e435e8ce9bc7506af5351dede9611aafed902b075432f6a44383d6",
+    "overdraw-ablation/reference/candidate-1-1200x840-empty.png": "2049ff61609090162da732cb15206668d3e1e8489826b4cbe6b1de9b7e8ee652",
+    "overdraw-ablation/reference/candidate-1-1408x1056-empty.png": "4adf9444e62841887e22ed81aec8837c497b47dca9340f69a80adec21624a37d",
+    "overdraw-ablation/reference/candidate-1-900x620-empty.png": "1b6b9f037713aa5651986e834bce085d1446216c429a3fbcb1b485b093f50c6f",
+    "overdraw-ablation/reference/candidate-1-eight-stones.png": "8c57178d4d57f154f8c82a662b70e23e0df35975a25c8aeb7b4b57f932ad256f",
+    "overdraw-ablation/reference/candidate-1-hover-after.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/reference/candidate-1-hover-before.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "overdraw-ablation/reference/candidate-1-played.png": "eb3ab2ebb92b090da6d0dca4a33ac2aaba8305f5204799162be952474d4c95fb",
+    "panel-check/candidate/first-0.png": "043efcb12727a9cb8e5c11371f1ac2745ab904b76541cb5eea8b5610d8870f0e",
+    "panel-check/candidate/first-1.png": "2ead9f717186e919b98f3b2fb03dc7609f274f707b9660836d34b2df60dfa70a",
+    "panel-check/candidate/first-2.png": "f86abcbdad8ed213f577d9927c5210bc6054ad3aeeb379146d89acde16be1ef2",
+    "panel-check/candidate/initial.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "panel-check/candidate/reset-0.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "panel-check/candidate/reset-1.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "panel-check/candidate/reset-2.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "panel-check/reference/first-0.png": "22cc0a3cbe1d7587237429391efbd943a6246b2dc2631fa4fb9c041097d2413b",
+    "panel-check/reference/first-1.png": "e94bb3aba9db7b4be803ab9dd9bfad05efc36dd03a56afbc8c06840e244b8a99",
+    "panel-check/reference/first-2.png": "5303e0a68482f90de87a746b59344e9c504213bc3515b6b550c05970c9373b68",
+    "panel-check/reference/initial.png": "ba6197d53bfaccce1bd6573c73bf7b4742d185d4b2b467fdeafb2cae2cfdfcd1",
+    "panel-check/reference/reset-0.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "panel-check/reference/reset-1.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42",
+    "panel-check/reference/reset-2.png": "bf12d21ce3d37093576ceedb48912c67bc73fc43b918405faad765d59188ea42"
+  },
+  "paired_positions_zero_based": {
+    "original": [
+      [
+        7,
+        7
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        9,
+        7
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        5,
+        9
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        10,
+        7
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        4,
+        10
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        11,
+        7
+      ],
+      [
+        7,
+        11
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        3,
+        11
+      ],
+      [
+        11,
+        3
+      ],
+      [
+        7,
+        8
+      ]
+    ],
+    "each_ablation": [
+      [
+        7,
+        7
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        7
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        4,
+        10
+      ]
+    ]
+  },
+  "protocol": {
+    "quantile": "nearest rank, all positive raw ms",
+    "schedule": "A0 B0 B1 A1, one excluded warmup per lane",
+    "gate": "original only, p95 <= 50 and <= max(b * 1.25, b + 5)",
+    "groups": "60 original, 3 x 20 diagnostics, 20 separate bounded cache control",
+    "display": "Xvfb at 96 dpi, X11 detection, no scanout"
+  },
+  "replays": {
+    "grid-detector-regression.txt": "8/8 P011 grid detector regression groups PASS (synthetic only)\nActual archived screenshot replay: baseline-0-1200x840-empty.png (117, 117, 656.0)\nActual archived screenshot replay: baseline-0-900x620-empty.png (77, 117, 436.0)\nActual archived screenshot replay: baseline-0-1408x1056-empty.png (113, 117, 872.0)\nActual archived screenshot replay: candidate-0-failure.png (129, 122, 624.5)\n4/4 archived screenshot detector replays PASS (not live runtime)\nArchived resize screenshot replay: candidate-0-1200x840-empty.png (129, 122, 624.5)\nArchived resize screenshot replay: candidate-0-900x620-empty.png (89, 122, 404.5)\nArchived resize screenshot replay: candidate-0-failure.png None\n3/3 resize screenshot detector replays PASS (corrupted framebuffer rejected)",
+    "hover-edge-replay.txt": "candidate-0-1408x1056-empty.png 0 cyan-like pixels\ncandidate-1-1408x1056-empty.png 164 cyan-like pixels\nablation/reference/candidate-0-1408x1056-empty.png 164 cyan-like pixels\nablation/optimized/candidate-0-1408x1056-empty.png 164 cyan-like pixels\nablation/optimized/candidate-1-1408x1056-empty.png 0 cyan-like pixels\nablation/reference/candidate-1-1408x1056-empty.png 164 cyan-like pixels\n6/6 archived hover-edge replay groups PASS; 4 residuals detected, 2 clean frames",
+    "pixel-restore-replay.txt": "1/1 pinned full-board pixel replay PASS: equality rejects 78 changed pixels; max delta 2; bbox [461, 415, 462, 453]"
+  },
+  "git_tree": {
+    "Cargo.lock": "f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8",
+    "Cargo.toml": "cd0ef076810998195c2aade6ad77c8f2f268ae0f",
+    "src": "78a2a415a8932876b36450a8f5f2a70f79e29d26",
+    "src/arena_theme.rs": "8ea64fecfd31e6e0795965e64d85f858e46c0b2a",
+    "src/board.rs": "0ae2d67fd24059df387801155d4df5136fa69e2d",
+    "src/engine.rs": "9232adb759e11f45cf7f14b9d8b30aeae04d7b05",
+    "src/lib.rs": "051029960ee12e7d4b8dea91839c94c53fc0443a",
+    "src/main.rs": "868c63ecef2565cd6a66b17b574e68b28a1fe7a9",
+    "src/provider.rs": "5878781be21f27108f4ed655d762eb9e54c851ae",
+    "src/ui_board.rs": "ce2ba131decaee9485debe26fd85aa6acf870285"
+  },
+  "additional_replay_inputs": {
+    "16868065738": {
+      "bytes": 390011,
+      "crc": "OK",
+      "sha256": "4a6ad55c1b21d0def132f7e49cadf0301c730d770b79b680b771e6062680a41d"
+    },
+    "16868278441": {
+      "bytes": 531010,
+      "crc": "OK",
+      "sha256": "8b06bcd7fc0e95ce7ed69fb3227edf89ef763881c014ce99396cb68390c635fb"
+    },
+    "16904383704": {
+      "bytes": 5712883,
+      "crc": "OK",
+      "sha256": "48be007076971ff3704968766e91e738feef1303b8de8ed08179aa1c083bafd8"
+    }
+  }
+}
