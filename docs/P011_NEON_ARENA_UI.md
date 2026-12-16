@@ -1,6 +1,6 @@
 # Neon Arena UI — candidate P011.1
 
-Status: P011.2b_BOARD_OVERDRAW_TECHNICAL_PASS / RELATIVE_LATENCY_FAIL / BOUNDED_CACHE_EXPERIMENT_CI_PENDING / DESKTOP_VISUAL_UAT_NOT_RUN.
+Status: P011.2b_BOUNDED_CACHE_TECHNICAL_OBSERVATION_PASS / RELATIVE_LATENCY_FAIL / CI_HOST_RUNTIME_ATTRIBUTION_NEXT / DESKTOP_VISUAL_UAT_NOT_RUN.
 
 The user supplied a dark neon CARO / AI ARENA screenshot on 2026-12-15. This candidate implements its visual direction in native Rust/Iced 0.14, not a screenshot or web wrapper. Isolated branch from P010 head `73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9`; the P010 distribution/security baseline and original packages remain frozen and must not be replaced by this candidate.
 
@@ -57,3 +57,9 @@ Exact head `291ddcf6a26cca076a2c2d00f84b4e3eddb31814`: [ordinary CI 49517496831]
 
 
 P011.2b bounded cache build failure: [exact-head evidence](evidence/P011.2b-cache-build-6d30f8d.md). All three jobs failed E0596 at the second winning-line stroke: closure already receives &mut Frame. Pass it directly, retaining cache experiment and unchanged gates. No fresh latency or screenshots produced; runtime profiling and acceptance pending fresh CI.
+
+## P011.2b — bounded cache remediation disposition; CI-host runtime attribution next
+
+P011.2b bounded cache remediation: [exact-head independent evidence](evidence/P011.2b-bounded-cache-86d826b.md) · [120 raw measurements and audit JSON](evidence/p011-86d826b/final.json). At `86d826b936044ae9a616fb95e70b6d62a3a0c33d`, ordinary Windows/Linux 2/2 PASS (400 tests/OS); visual run 49671696480 all observations and ablations completed, numeric gate FAIL. Independently verified original ZIP and references, 80 captures, 32 played X/O count checks, 10,800 empty centers, 24 restoration images and 12 exact zero-pixel pairs, 14 archived replays. Baseline 9.674 vs candidate 28.645 ms p95: absolute <=50 PASS, relative <=14.674 FAIL. Isolated overdraw-to-cache p95 28.646→28.843 ms (+0.69%, 3/10 faster); no demonstrated cache benefit. Local exact-binary profiling did not consistently reproduce CI gap; mask_u8 appears but no causal residual bottleneck established. Actual local Xvfb winning line, undo, populated resize and reset pass; not physical UAT. Next CI-host runtime attribution on pinned binaries before further renderer remediation. No P011.2c yet, no engine/provider/lock/P010 changes, no merge/release.
+
+Diagnostic-only profiling must use pinned executables, balance lanes on one host, separate intrusive sampling from timing, record cache/damage/scheduling evidence and dense-board cases. No speculative renderer change. Repeat original acceptance only on a justified candidate change, with all original gates unchanged; no pooled ablation measurements or cherry-picked reruns.
