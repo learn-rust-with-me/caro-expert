@@ -1,6 +1,6 @@
 # P010 — Independent distribution-readiness audit
 
-Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B2_TECHNICAL_AUDIT_PASS / DISTRIBUTION_BLOCKED.
+Status: P009_REMAINING_UAT_DEFERRED / P010.1_INVENTORY_TECHNICAL_PASS / P010.2_AUDIT_EXECUTION_PASS / SECURITY_REVIEW_REQUIRED / P010.3C_TECHNICAL_PASS / P010.4B2_TECHNICAL_AUDIT_PASS / P010.4C_STATIC_PROVENANCE_PASS_WITH_OPEN_RIGHTS / DISTRIBUTION_BLOCKED.
 
 The user explicitly deferred further operator steps on 2026-12-15. P008.2b package technical PASS and P009.2b harness technical PASS remain valid; actual Windows process evidence is retained, not equivalent to GUI UAT. All unexecuted operator, provider, performance and profiling gates remain deferred/unverified. P010 is the next independent technical plan selected from the existing P008/P009 license and distribution blockers; not an authorization to distribute.
 
@@ -57,3 +57,17 @@ Outstanding: `hexf-parse` has exact source and CC0 declaration but no separate n
 ### P010.4c next: Fontello glyph provenance and remaining obligation closure
 
 Recover an exact Iced-Icons Fontello configuration, original icon-set origins and individual glyph copyright/attribution/license conditions before distribution. Independently investigate exact upstream `iced_tiny_skia` revision and source-declared `hexf-parse` legal terms without substituting versions or generic texts. Complete 37-resource production/test/example inclusion disposition with actual linked-binary evidence or explicit REVIEW_REQUIRED, native imports and font notices, and a 274-identity clearance/exception ledger reviewed by an authorized owner. Separate technical pass from legal clearance. Never invent a root license, waive real-runtime gates, merge main/master or release.
+
+## P010.4c — Glyph provenance and native static evidence (2026-12-16)
+
+[Independent detailed evidence](evidence/P010.4c-provenance-audit.md) · [readiness disposition](P010_4_READINESS_REPORT.md). Verified documentation parent head `22aa0071b1e7d293d1ad2f7ebc4d80ef8b585d72` with ordinary exact-head GitHub Actions run `49706185946` attempt 1, 2/2 jobs PASS (Windows/Linux 392 Rust tests per OS). This CI does not imply P010 legal clearance.
+
+At the exact Iced upstream `0.14.0` tag, `graphics/fonts/Iced-Icons.ttf` has Git blob `f6b5a4edf585e8118f8fd28644719be0beacb1a7` (5700 bytes). Hashing `blob 5700\\0` and the 5700 actual bytes independently extracted from original P008 Windows binary at offset `5636224` proves equality to that source Git blob; Unicode cmap shows seven glyph codepoints. The upstream renderer unconditionally includes the font via `include_bytes!`. The actual Fontello per-glyph author/license mapping and generated config/license archive remain OPEN; MIT of Iced cannot automatically cover external icon glyphs.
+
+Rechecked CRC, sidecars, the ten original manifest member hashes, five positive full-byte-span asset matches, and 274 original unique obligation records; 11 source packages contribute 37 tracked resource records (11 paths named test/example, still not proof of exclusion). The 69 negative full-resource comparisons are original-CI reported but not independently re-run with all original crate asset bytes locally. ELF DT_NEEDED and version requirements (max GLIBC_2.39), Windows PE DLL imports (including VCRUNTIME140.dll), and import-library build-input role were inspected without executing binaries. Native dynamic and licensing closure remain REVIEW_REQUIRED.
+
+hexf source identity and CC0 declaration remain corroborated; official CC0 standard legal code located, but no named legal file in the exact revision. iced_tiny_skia exact revision remains inaccessible (Git ref failure, API 422). 274-row local enriched obligation ledger keeps all license selections NOT_SELECTED, clearances NOT_ESTABLISHED, and exceptions NOT_AUTHORIZED. lru 0.16.4 historical reachability and active ttf-parser 0.25.1 maintenance status remain REVIEW_REQUIRED. Root authorization remains NOT_DECLARED. **P010.4c static technical findings accepted as scoped, license/provenance closure remains OPEN and distribution BLOCKED.**
+
+### P010.4d — Source-of-Glyph License, Runtime Native Closure and Owner Decision
+
+Next: recover the **original** source-license/attribution mapping for seven Iced Icons glyphs, independently corroborate CC0/hexf and inaccessible iced_tiny_skia source history without inventing substitutes, resolve ring compiled-object and Windows import-library attribution plus font OFL notices, and document actual native dependency closure on eligible Windows/Linux operator hosts. Preserve the exact 274-by-37 evidence matrix with explicit remaining gaps and require the authorized owner to decide project root and any license alternatives separately. Do not repeat deferred operator P009.3 or profiling P006.8c, change frozen application/lock/packages, merge or release.
