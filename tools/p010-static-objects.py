@@ -184,6 +184,19 @@ def font_sources():
     print("Font evidence", result)
     return result
 
+
+def core_archive(events):
+    # Cargo owns build directory layout. Resolve only the declared core archive.
+    key = "ring_core_0_17_14_"
+    matches = [e for e in events if e.get("reason") == "build-script-executed"
+               and "static=" + key in e.get("linked_libs", [])]
+    check(len(matches) == 1, "missing or ambiguous core build script")
+    output = Path(matches[0]["out_dir"])
+    expected = output / ("lib" + key + ".a")
+    print("ring OUT_DIR", output, "archives", [p.name for p in output.glob("*.a")])
+    check(expected.is_file() and expected.read_bytes().startswith(b"!<arch>\n"), "wrong core archive")
+    return expected
+
 def main():
     prior = historical()
     native = json.loads((out / "native.json").read_bytes())
@@ -199,8 +212,9 @@ def main():
         win = [(m.name.split("/", 1)[1], tf.extractfile(m).read()) for m in tf if m.isfile()
                and "/pregenerated/" in m.name and "x86_64" in m.name and m.name.endswith("-nasm.o")]
     check(len(win) == len({n for n, _ in win}) == 12, "x64 COFF scope")
-    lib, = (p for p in Path("ring-probe/release/build").glob("ring-*/out/libring_core_0_17_14*.a")
-            if "test" not in p.name)
+    events = [json.loads(s) for s in Path("ring-build.jsonl").read_text().splitlines()]
+    lib = core_archive(events)
+    print("legacy matches", list(Path("ring-probe/release/build").glob("ring-*/out/libring_core_0_17_14*.a")))
     names = subprocess.check_output(["ar", "t", lib], text=True).splitlines()
     check(names and len(names) == len(set(names)), "archive member identity")
     linux = [(n, subprocess.check_output(["ar", "p", lib, n])) for n in names]

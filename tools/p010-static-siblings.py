@@ -64,5 +64,6 @@ def inspect(sha, fixed=None):
 
 if __name__ == "__main__":
     inspect(prior, 49710217251)
+    inspect("ec9c87345eff768ff6db78df4e96f69779058ebc", 49715216379)
     if os.environ.get("CHECK_CURRENT") == "true":
         inspect(head)

@@ -62,6 +62,28 @@ class ObjectReview(unittest.TestCase):
         self.assertEqual(classify(probe, [("x", 0, probe[:-1], 0)])[0], "NO_FULL_SPAN")
         self.assertEqual(classify(probe[:4], [("x", 0, probe, 0)])[0], "LOW_SPECIFICITY")
 
+    def test_nondefault_build_directory(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = root / "build-cache" / "custom"
+            folder.mkdir(parents=True)
+            event = dict(reason="build-script-executed", out_dir=str(folder),
+                         linked_libs=["static=ring_core_0_17_14_", "static=ring_core_0_17_14__test"])
+            (folder / "libring_core_0_17_14__test.a").write_bytes(b"!<arch>\n")
+            with self.assertRaises(ValueError):
+                objects["core_archive"]([event])
+            lib = folder / "libring_core_0_17_14_.a"
+            lib.write_bytes(b"!<arch>\n")
+            self.assertFalse(list(root.glob("release/build/ring-*/out/libring_core_0_17_14*.a")))
+            self.assertEqual(objects["core_archive"]([event]), lib)
+            with self.assertRaises(ValueError):
+                objects["core_archive"]([event, event])
+
+    def test_directory_descriptors_do_not_include_functions(self):
+        sample = "Entry 4 0000000000000000 00000000 Security Directory\n71f5a4 575 GetCurrentDirectoryW"
+        self.assertEqual(audit["pe_directories"](sample), [sample.splitlines()[0]])
+
     def test_truncation_and_wrong_architecture(self):
         with self.assertRaises(ValueError):
             objects["chunk"](b"sample", 1, 6)

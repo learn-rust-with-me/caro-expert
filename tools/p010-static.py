@@ -182,6 +182,11 @@ def font_names(raw):
         return found
     raise ValueError("missing name table")
 
+def pe_directories(report):
+    return [s.strip() for s in report.splitlines()
+            if re.match(r"^\s*Entry\s+[0-9a-fA-F]+\s+[0-9a-fA-F]+\s+[0-9a-fA-F]+\s+", s)]
+
+
 def native(exes):
     data = {}
     for platform, raw in exes.items():
@@ -198,7 +203,7 @@ def native(exes):
                     line.strip() for line in rest.split("\n\n", 1)[0].splitlines() if line.strip())
             check(any(d.lower() == "vcruntime140.dll" for d in imports), "missing CRT")
             data["pe_imports"] = imports
-            data["pe_directories"] = [s.strip() for s in pe.splitlines() if "Directory" in s][:20]
+            data["pe_directories"] = pe_directories(pe)
             print("PE", list(imports), {d:v for d,v in imports.items() if d.lower().startswith("vcruntime")})
         else:
             data["needed"] = re.findall(r"Shared library: \[(.*?)\]", run("readelf", "-Wd"))
