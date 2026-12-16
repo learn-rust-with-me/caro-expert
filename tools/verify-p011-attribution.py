@@ -98,7 +98,7 @@ def main():
         regression()
         print("percentile, field, counter and trace regression PASS");return
     r=json.loads((a.root/"report.json").read_text())
-    require(r["schema"]==2,"diagnostic schema")
+    require(r["schema"]==3,"diagnostic schema")
     require((r["head"],r["run"],r["attempt"])==(a.head,a.run,a.attempt),"wrong exact run")
     require(r["status"]=="DIAGNOSTIC_OBSERVATION_COMPLETE" and r["scope"]=="DIAGNOSTIC_ONLY" and
             r["performance_acceptance"]==r["physical_uat"]=="NOT_RUN","scope/status")
@@ -145,6 +145,17 @@ def main():
                     require(prior.shape==active.shape,"hover dimensions")
                     changed=int(np.any(prior!=active,axis=2).sum())
                     require(changed==s["changed_board"]["changed_pixels"] and (changed==0)==(name=="occupied_hover"),"active hover")
+                    leave=s["leave"]
+                    require(leave==json.loads((d/(name+"-leave.json")).read_text()),"leave journal")
+                    initial=png(d,leave["initial_file"]);final=png(d,s["restoration_files"][1])
+                    require(initial.shape==prior.shape and leave["restoration"]==s["restoration"],"leave record")
+                    require(int(np.any(initial!=prior,axis=2).sum())==leave["at_120ms_delta"]["changed_pixels"],"initial diff")
+                    if leave["reads"]==1:
+                        require(np.array_equal(initial,final),"first changed frame skipped")
+                    else:
+                        require(leave["reads"]>1 and name!="occupied_hover" and np.array_equal(initial,active),
+                                "polled after a changed frame")
+                    if name!="occupied_hover":require(not np.array_equal(active,final),"hover never exited")
                     if strict:restores+=1
                     else:reference_restoration.append({"kind":kind,"block":e["block"],"stage":name,"changed_pixels":diff})
                 if name=="populate_64":require(s["positions"]==r["fixture"][:64] and s["stone_count_after"]==64,"density fixture")

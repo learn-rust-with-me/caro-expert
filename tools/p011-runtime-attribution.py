@@ -227,6 +227,27 @@ class Sampler:
                 "error":self.error,"symbol_count":len(self.symbols),"elf_load_delta":self.load_delta,
                 "raw":self.samples}
 
+def observe_leave(read,active,initial,timeout=5.0):
+    # Wait only while the complete active frame is still on screen. Stop
+    # at the FIRST change, even if it contains a single residual pixel.
+    deadline=time.monotonic()+timeout
+    current=initial;polls=1
+    while np.array_equal(current,active) and time.monotonic()<deadline:
+        time.sleep(.01);current=read();polls+=1
+    return current,polls
+
+def leave_regression():
+    before=np.zeros((4,4,3),dtype=np.uint8)
+    active=before.copy();active[1:3,1:3]=255
+    residue=before.copy();residue[1,1,0]=1
+    for first in (before,residue):
+        frame,reads=observe_leave(iter([active,first,before]).__next__,active,active)
+        require(reads==3 and np.array_equal(frame,first),"first changed frame skipped")
+    frame,reads=observe_leave(lambda:before,active,active,timeout=0)
+    require(reads==1 and not np.array_equal(frame,before),"stuck hover accepted")
+    frame,reads=observe_leave(lambda:before,active,residue)
+    require(reads==1 and pixel_delta(before,frame)["changed_pixels"]==1,"residual hidden")
+
 def field_state(img, name):
     # Same pinned field, extended 12 px left to include the entire digit.
     # In the archived crops the final placeholder "8" spans columns 8..15
@@ -370,13 +391,29 @@ class Session:
             else:time.sleep(.05)
         time.sleep(.12);active=self.pix()
         self.away();time.sleep(.12);after=self.pix()
-        board_after=board_pixels(after,self.grid)
+        initial=board_pixels(after,self.grid).copy()
+        active_roi=board_pixels(active,self.grid)
+        reads=1
+        if stage!="occupied_hover":
+            def read():
+                nonlocal after
+                after=self.pix()
+                return board_pixels(after,self.grid)
+            board_after,reads=observe_leave(read,active_roi,initial)
+        else:board_after=initial
         restore=pixel_delta(roi,board_after)
-        for name,img in (("before",roi),("after",board_after),("active",board_pixels(active,self.grid))):
+        for name,img in (("before",roi),("after",board_after),("active",active_roi),("at-120ms",initial)):
             path=self.out/(stage+"-"+name+".png");Image.fromarray(img).save(path)
         # The frozen original reference is not subject to the candidate-only
         # strict gate in the accepted 120-sample protocol. Preserve its actual
         # differences, including known adjacent-hover AA residue, as diagnostics.
+        leave={"reads":reads,"at_120ms_delta":pixel_delta(roi,initial),
+               "initial_file":{"file":stage+"-at-120ms.png","sha256":digest(self.out/(stage+"-at-120ms.png"))},
+               "restoration":restore}
+        write_json(self.out/(stage+"-leave.json"),leave)
+        if stage!="occupied_hover":
+            require(not np.array_equal(roi,active_roi),stage+" hover missing")
+            require(not np.array_equal(board_after,active_roi),stage+" hover did not exit")
         strict_required=self.name!="original"
         if strict_required:
             require(restore["changed_pixels"]==0,stage+" strict board restoration failed")
@@ -384,7 +421,7 @@ class Session:
         if stage=="occupied_hover":
             require(pixel_delta(roi,board_pixels(active,self.grid))["changed_pixels"]==0,
                     "occupied hover changed board")
-        return {"events":12,"latency_ms":samples,"changed_frame":pixel_delta(before,active),
+        return {"events":12,"leave":leave,"latency_ms":samples,"changed_frame":pixel_delta(before,active),
                 "changed_board":pixel_delta(roi,board_pixels(active,self.grid)),
                 "active_file":{"file":stage+"-active.png","sha256":digest(self.out/(stage+"-active.png"))},
                 "restoration":restore,"strict_required":strict_required,
@@ -476,11 +513,11 @@ def main():
                 {"changed_pixels":0,"bbox":None},"zero pixel diff")
         a=np.zeros((2,3,3),dtype=np.uint8);b=a.copy();b[1,2,0]=1
         require(pixel_delta(a,b)=={"changed_pixels":1,"bbox":[2,1,3,2]},"pixel diff bounds")
-        field_regression()
-        print("fixture, schedule, framebuffer, field transition and partial trace regression PASS");return
+        leave_regression();field_regression()
+        print("fixture, schedule, first changed hover frame, field transition and partial trace regression PASS");return
     require(args.archives is not None and args.out is not None,"archives and out required")
     out=args.out;out.mkdir(parents=True,exist_ok=True)
-    report={"schema":2,"head":os.environ.get("GITHUB_SHA"),"run":os.environ.get("GITHUB_RUN_ID"),
+    report={"schema":3,"head":os.environ.get("GITHUB_SHA"),"run":os.environ.get("GITHUB_RUN_ID"),
             "attempt":os.environ.get("GITHUB_RUN_ATTEMPT"),"scope":"DIAGNOSTIC_ONLY",
             "physical_uat":"NOT_RUN","performance_acceptance":"NOT_RUN","status":"INCOMPLETE",
             "timing_schedule":ORDERS,"dense_schedule":PROFILE_ORDERS,"profile_schedule":PROFILE_ORDERS,
