@@ -2,6 +2,10 @@
 
 **P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_XVFB_TECHNICAL_PASS_AT_93ee5de; physical visual UAT NOT_RUN.** Native Iced refresh based on user reference: navy/blue panel system, cyan X and magenta O, cached neon marks, responsive square 15×15 grid, amber latest move, real match status, opponent/provider controls and coordinate input. [Design and acceptance](docs/P011_NEON_ARENA_UI.md). This branch is separate from frozen P010 audit and does not invalidate or replace previously accepted packages. Engine, provider, Cargo.toml and Cargo.lock unchanged. No merge or release.
 
+## P011.2c.1 — Visual refinement cost
+
+The frozen stable-heading and refinement builds show higher first-X detection latency in both modes after refinement. Timestamped reads at 1 ms polling still separate many paired observation intervals. Private probes measured additional right-panel damage, clip work and text repaint. Moving the count next to its label at `b3147a7` removed its separate damage rectangle and brought the original 60-sample p95 to **10.2380 ms** against **13.4560 ms** baseline, below 18.4560 ms and 50 ms. Linux and Windows passed 403 tests each. The visual artifact validates 24 exact hover restoration pairs and minimum-size scrolling. The separate counter experiment failed its strict pixel comparison and remains open. [Independent review](docs/evidence/P011.2c.1-cost-b3147a7.md) · [Next investigation](docs/evidence/p011-cost/next.md)
+
 ## P011.2c — Visual refinement on Xvfb
 
 [Independent review](docs/evidence/P011.2c-refinement-93ee5de.md) · [measurements, hashes and frame checks](docs/evidence/p011-93ee5de/acceptance.json) · [original evidence ZIP](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49715047883/artifacts/16962785064)
@@ -12,7 +16,7 @@ The direct, separate 20-sample comparison against the stable heading build showe
 
 ### Development plan
 
-1. P011.2c.1 — isolate the observed refinement overhead. Pin artifacts 16959304657 and 16962785064. Compare identical cells, sizes, modes and input schedules. Preserve all paired samples. Inspect timestamps and polling separately from rendering. Collect any intrusive counters on isolated builds with unmodified controls. Change only a measured contributor, then rerun the original gate and all separate controls.
+1. Diagnose the recorded pixel differences in the counter experiment before accepting its renderer attribution. Replay the failed captures and verify the damage and draw sequence on their exact frames. Keep the frozen timing, timestamped reads and intrusive probe results available in the independent review.
 2. Confirm high-DPI layout and native input on Windows and Linux. Cover keyboard coordinates, scroll, all modes, undo, reset, swap and the winning line. Record real active-frame intervals, physical latency and human visual review separately. No desktop sign-off yet.
 3. Keep the frozen P010 audit and original package bytes intact. No merge or release.
 

@@ -1,8 +1,12 @@
 # Neon Arena UI — candidate P011.2c
 
-Status: P011.2b_TECHNICAL_PERFORMANCE_PASS_AT_0c869d6 / P011.2c_XVFB_TECHNICAL_PASS_AT_93ee5de / DESKTOP_VISUAL_UAT_NOT_RUN.
+The original Xvfb gates pass at `b3147a7`. The isolated counter pixel gate failed. Desktop visual UAT remains open.
 
 The user supplied a dark neon CARO / AI ARENA screenshot on 2026-12-15. This candidate implements its visual direction in native Rust/Iced 0.14, not a screenshot or web wrapper. Isolated branch from P010 head `73d8fdfa33e3ebec9ed6e058f76fdd31d790e8c9`; the P010 distribution/security baseline and original packages remain frozen and must not be replaced by this candidate.
+
+## P011.2c.1 — Matched refinement cost
+
+The preregistered comparison of `0c869d6` and `93ee5de` confirmed a first-X detection delay in both modes and measured extra right-panel damage, clip work and text repaint. The counter placement experiment at `b3147a7` removes the extra count rectangle. The original 60-sample p95 is **13.4560 ms baseline and 10.2380 ms candidate**, within 18.4560 ms and 50 ms. CI and the original visual gates pass. The dedicated counter gate failed because first-X pixels changed beyond the count band. Nine Engine control/probe pairs also differ by one pixel each. Keep the experiment on the candidate branch while those differences are investigated. [Evidence and captures](evidence/P011.2c.1-cost-b3147a7.md) · [Next investigation](evidence/p011-cost/next.md)
 
 ## P011.2c — Visual refinement on Xvfb
 
@@ -14,7 +18,7 @@ The direct, separate 20-sample comparison against the stable heading build showe
 
 ### Development plan
 
-1. P011.2c.1 — isolate the observed refinement overhead. Pin artifacts 16959304657 and 16962785064. Compare identical cells, sizes, modes and input schedules. Preserve all paired samples. Inspect timestamps and polling separately from rendering. Collect any intrusive counters on isolated builds with unmodified controls. Change only a measured contributor, then rerun the original gate and all separate controls.
+1. Replay the counter experiment's first-X differences and trace the exact damaged regions, clipping and draw order. Preserve the original pixel assertions and the archived failure. Correlate any new probe with an exact-pixel control.
 2. Confirm high-DPI layout and native input on Windows and Linux. Cover keyboard coordinates, scroll, all modes, undo, reset, swap and the winning line. Record real active-frame intervals, physical latency and human visual review separately. No desktop sign-off yet.
 3. Keep the frozen P010 audit and original package bytes intact. No merge or release.
 
