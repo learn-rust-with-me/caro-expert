@@ -289,8 +289,18 @@ impl Game {
         // The settings should never move sideways when a game grows longer.
         settings=settings.push(container(recent).padding(12).width(Length::Fill).style(a::history))
             .padding(iced::Padding { right:16.0,..Default::default() });
+        // Mark the handoff to the player. Changing the panel border also
+        // repaints the whole panel when variable-width Engine stats appear
+        // or clear, so their damage edge cannot bisect the buttons below.
+        let returned = self.mode == Mode::Engine && self.board.count() > 0 && self.human_turn();
         let panel=container(scrollable(settings).height(Length::Fill).width(Length::Fill))
-            .width(320).height(Length::Fill).padding(16).style(a::panel);
+            .width(320).height(Length::Fill).padding(16).style(move |theme| {
+                let mut style = a::panel(theme);
+                if returned {
+                    style.border.color = a::side_color(self.human);
+                }
+                style
+            });
         let footer=container(row![
             container(text("i").font(a::bold()).size(15).color(a::CYAN)).padding([2,8]).style(a::info),
             text("Chọn ô trống hoặc nhập hàng, cột.").size(14).color(a::TEXT),

@@ -28,7 +28,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse "$REFINED:src")" = 68934137c8befce6fb9794687d08c985ab40c21b
           test "$(git rev-parse "$COMPACT:src")" = c23b2ef9a436860d4416b21e10607e356db382d1
-          test "$(git rev-parse HEAD:src/main.rs)" = 0427d0fddbde639c8d9c37e6a76b76478be8c119
+          test "$(git rev-parse HEAD:src/main.rs)" = 4345893e8d4725c5f67e24823ddc89e7fecb6113
           git diff --exit-code 972771a2a90da97fed93d835e4fa65b0e27ff9a6 HEAD -- src ':!src/main.rs'
           git diff --exit-code "$COMPACT" HEAD -- Cargo.toml Cargo.lock
           git ls-tree HEAD src Cargo.toml Cargo.lock > pixel-trace/repair.tree
@@ -66,8 +66,9 @@ jobs:
           mkdir "$dest"
           git archive HEAD | tar -xf - -C "$dest"
           git diff -U1 "$COMPACT" "$REFINED" -- src/main.rs > pixel-trace/right.patch
-          for name in fixed wrapped right probe; do
+          for name in fixed wrapped previous right probe; do
             cp src/main.rs "$dest/src/main.rs"
+            if [[ "$name" == previous ]]; then git show ba89cb8d598c17235096b2aad513b2eb6d0f3ba1:src/main.rs > "$dest/src/main.rs"; fi
             if [[ "$name" == wrapped ]]; then git show 972771a2a90da97fed93d835e4fa65b0e27ff9a6:src/main.rs > "$dest/src/main.rs"; fi
             if [[ "$name" == right ]]; then
               (cd "$dest" && git apply "$GITHUB_WORKSPACE/pixel-trace/right.patch")

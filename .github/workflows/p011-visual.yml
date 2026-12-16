@@ -278,6 +278,18 @@ jobs:
           unzip -p "$RUNNER_TEMP/wrapped.zip" fixed > "$RUNNER_TEMP/wrapped"
           chmod +x "$RUNNER_TEMP/wrapped"
           xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind wrapped --reference "$RUNNER_TEMP/wrapped" --optimized target/release/caro-iced --out p011-evidence/wrapped-ablation
+      - name: Compare with the single-line Engine result before the handoff cue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16985212270/zip" > "$RUNNER_TEMP/single.zip"
+          echo "88904c2b79cb60b1fc31412bc54548e3801140aa892098a6278cef37d89b54b4  $RUNNER_TEMP/single.zip" | sha256sum -c
+          unzip -tq "$RUNNER_TEMP/single.zip"
+          test "$(unzip -p "$RUNNER_TEMP/single.zip" head.txt)" = ba89cb8d598c17235096b2aad513b2eb6d0f3ba1
+          unzip -p "$RUNNER_TEMP/single.zip" fixed > "$RUNNER_TEMP/single"
+          chmod +x "$RUNNER_TEMP/single"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-ablation.py --reference-kind single --reference "$RUNNER_TEMP/single" --optimized target/release/caro-iced --out p011-evidence/single-ablation
       - name: Check actual Engine thinking layout against the cache control
         run: |
           set -euo pipefail
