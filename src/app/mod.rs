@@ -47,6 +47,10 @@ pub(crate) enum Message {
     Review(usize),
     Save,
     Open,
+    SaveName(String),
+    SelectSave(record::SavedGame),
+    Hint,
+    HintReady(u64, Option<engine::SearchResult>),
     SwapSide,
     Mode(Mode),
     Provider(provider::Provider),
@@ -67,6 +71,11 @@ pub(crate) struct Game {
     board: Board,
     history: Vec<(usize, Side)>,
     review: Option<(usize, Board)>,
+    hint: Option<String>,
+    save_name: String,
+    started_at: std::time::SystemTime,
+    saves: Vec<record::SavedGame>,
+    selected_save: Option<record::SavedGame>,
     turn: Side,
     human: Side,
     mode: Mode,
@@ -89,6 +98,11 @@ impl Default for Game {
             board: Board::default(),
             history: Vec::new(),
             review: None,
+            hint: None,
+            save_name: String::new(),
+            started_at: std::time::SystemTime::now(),
+            saves: Vec::new(),
+            selected_save: None,
             turn: Side::X,
             human: Side::X,
             mode: Mode::Engine,
@@ -112,10 +126,12 @@ fn coordinate(p: usize) -> String {
 }
 impl Game {
     pub(crate) fn load() -> Self {
-        Self {
+        let mut game = Self {
             display: DisplaySettings::load(),
             ..Self::default()
-        }
+        };
+        game.refresh_saves();
+        game
     }
 
     pub(crate) fn theme(&self) -> Theme {
@@ -144,6 +160,7 @@ impl Game {
             && !self.ai_turn()
     }
     fn stop(&mut self) {
+        self.hint = None;
         self.cancel.store(true, Ordering::Relaxed);
         self.cancel = Arc::new(AtomicBool::new(false));
         self.generation = self.generation.wrapping_add(1);
@@ -151,6 +168,8 @@ impl Game {
     }
     fn reset(&mut self) -> Task<Message> {
         self.stop();
+        self.started_at = std::time::SystemTime::now();
+        self.save_name.clear();
         self.board = Board::default();
         self.history.clear();
         self.review = None;
@@ -248,6 +267,31 @@ impl Game {
             Message::Review(ply) => self.review_at(ply),
             Message::Save => self.save_game(),
             Message::Open => self.open_game(),
+            Message::SaveName(name) => {
+                self.save_name = name.chars().take(80).collect();
+                Task::none()
+            }
+            Message::SelectSave(save) => {
+                self.selected_save = Some(save);
+                Task::none()
+            }
+            Message::Hint => self.request_hint(),
+            Message::HintReady(id, result) => {
+                if id == self.generation && self.review.is_some() {
+                    self.hint = Some(result.map_or_else(
+                        || "Chưa tìm được gợi ý".into(),
+                        |r| {
+                            format!(
+                                "Gợi ý · hàng {}, cột {} · sâu {} ply",
+                                r.pos / N + 1,
+                                r.pos % N + 1,
+                                r.depth
+                            )
+                        },
+                    ));
+                }
+                Task::none()
+            }
             Message::Appearance(appearance) => {
                 self.display.appearance = appearance;
                 self.display.save();
@@ -308,6 +352,9 @@ impl Game {
                 Task::none()
             }
             Message::DepthChanged(depth) => {
+                if self.review.is_some() {
+                    self.stop();
+                }
                 self.max_depth = depth.clamp(1, engine::MAX_DEPTH);
                 Task::none()
             }

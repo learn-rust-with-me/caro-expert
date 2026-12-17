@@ -4,6 +4,12 @@
 
 ## Trạng thái chuẩn bị phát hành trên master
 
+### Nhánh phát triển 1.2
+
+- **Thư viện ván.** Nhập tên rồi chọn **Lưu ván**. Mỗi lần lưu tạo một bản riêng trong thư mục `games` cạnh `display.json`. Chọn ván theo tên, thời điểm bắt đầu (UTC) và số nước rồi bấm **Mở ván**. Ván từ 1.1 vẫn xuất hiện trong danh sách, dùng thời điểm sửa tệp làm ngày tham chiếu.
+- **Gợi ý khi xem lại.** Lùi đến một nước rồi bấm **Gợi ý nước đi**. Bot Rust phân tích cho bên đến lượt tại thời điểm đó và hiển thị hàng, cột, độ sâu thực đạt. Kết quả hết hiệu lực khi chuyển nước, đổi độ sâu hoặc trở về hiện tại.
+- **Đánh giá engine.** Chạy `tools/depth-match.ps1` trên Windows để đo sáu khai cuộc, đổi màu với hai đối thủ (24 ván, 1.200 ms/lượt). Chạy `python tools/summarize-depth-match.py target/depth-match-1.2/results.csv` để tổng hợp p50/p95, độ sâu, thắng–hòa–thua và danh sách ván cần phân tích lại.
+
 Nhánh `master` hợp nhất 13 nhánh candidate và `main`. Trên nền P011, bạn có thể chỉnh độ sâu tìm kiếm của bot Rust từ 1 đến 20 ply. Bot mặc định dùng 12 ply, ngân sách 1.200 ms và một worker. [Giấy phép Apache-2.0](LICENSE) áp dụng cho mã của dự án. Các thành phần bên thứ ba có điều khoản riêng.
 
 **Chưa phát hành.** Cần hoàn tất kiểm tra desktop thực tế, rà soát quyền phân phối và bảo mật, rồi xác minh gói mới từ đúng commit dự kiến phát hành. Các gói P008 và báo cáo P010 dưới đây thuộc bản cũ.

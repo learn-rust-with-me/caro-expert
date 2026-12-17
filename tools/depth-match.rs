@@ -18,7 +18,15 @@ fn main() {
         "opponent,opening,candidate_color,ply,player,move,depth,ms,missed_win_or_block,result"
     );
     for opponent in ["12ply", "v1.0"] {
-        for (opening, moves) in [&[112, 113][..], &[112, 96, 113, 111]].iter().enumerate() {
+        let openings: &[&[usize]] = &[
+            &[112, 113],
+            &[112, 96, 113, 111],
+            &[112, 128, 98, 126],
+            &[112, 97, 126, 114],
+            &[96, 128, 80, 144],
+            &[111, 127, 95, 141],
+        ];
+        for (opening, moves) in openings.iter().enumerate() {
             for candidate in [Side::X, Side::O] {
                 current::clear_order_cache();
                 previous::clear_order_cache();

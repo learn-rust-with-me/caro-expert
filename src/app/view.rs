@@ -222,9 +222,20 @@ impl Game {
             row![undo, swap].spacing(8),
             self.move_history(colors),
             self.review_controls(),
+            text_input("Tên ván", &self.save_name)
+                .on_input(Message::SaveName)
+                .padding(7),
+            pick_list(
+                self.saves.as_slice(),
+                self.selected_save.as_ref(),
+                Message::SelectSave
+            )
+            .placeholder("Chưa có ván đã lưu")
+            .width(Length::Fill),
             row![
                 button("Lưu ván").on_press(Message::Save),
-                button("Mở ván").on_press(Message::Open)
+                button("Mở ván")
+                    .on_press_maybe(self.selected_save.is_some().then_some(Message::Open))
             ]
             .spacing(6),
             rule::horizontal(1).style(a::divider),
@@ -439,14 +450,24 @@ impl Game {
     fn review_controls(&self) -> Element<'_, Message> {
         let at = self.visible_history().len();
         let end = self.history.len();
-        row![
+        let navigation = row![
             button("Đầu").on_press_maybe((at > 0).then_some(Message::Review(0))),
             button("Lùi").on_press_maybe((at > 0).then_some(Message::Review(at.saturating_sub(1)))),
             button("Tiến").on_press_maybe((at < end).then_some(Message::Review(at + 1))),
             button("Hiện tại").on_press_maybe((at < end).then_some(Message::Review(end)))
         ]
-        .spacing(4)
-        .into()
+        .spacing(4);
+        let mut controls = column![navigation].spacing(4);
+        if self.review.is_some() {
+            controls = controls.push(
+                button("Gợi ý nước đi")
+                    .on_press_maybe(self.hint.is_none().then_some(Message::Hint)),
+            );
+            if let Some(hint) = &self.hint {
+                controls = controls.push(text(hint.as_str()));
+            }
+        }
+        controls.into()
     }
 
     fn depth_controls(&self, colors: ViewColors) -> Element<'_, Message> {
