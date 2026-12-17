@@ -1,6 +1,7 @@
 //! Match state and event handling for the desktop application.
 mod bot;
 mod display;
+mod record;
 #[cfg(test)]
 mod tests;
 mod view;
@@ -20,7 +21,7 @@ use crate::{arena_theme::Appearance, provider};
 use bot::{BotReply, run_bot};
 use display::DisplaySettings;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Mode {
     Engine,
     AiProvider,
@@ -43,6 +44,9 @@ pub(crate) enum Message {
     Play(usize),
     New,
     Undo,
+    Review(usize),
+    Save,
+    Open,
     SwapSide,
     Mode(Mode),
     Provider(provider::Provider),
@@ -62,6 +66,7 @@ pub(crate) enum Message {
 pub(crate) struct Game {
     board: Board,
     history: Vec<(usize, Side)>,
+    review: Option<(usize, Board)>,
     turn: Side,
     human: Side,
     mode: Mode,
@@ -83,6 +88,7 @@ impl Default for Game {
         Self {
             board: Board::default(),
             history: Vec::new(),
+            review: None,
             turn: Side::X,
             human: Side::X,
             mode: Mode::Engine,
@@ -132,7 +138,10 @@ impl Game {
         self.mode != Mode::TwoPlayers && self.turn != self.human && self.outcome == Outcome::Playing
     }
     fn human_turn(&self) -> bool {
-        self.outcome == Outcome::Playing && !self.thinking && !self.ai_turn()
+        self.review.is_none()
+            && self.outcome == Outcome::Playing
+            && !self.thinking
+            && !self.ai_turn()
     }
     fn stop(&mut self) {
         self.cancel.store(true, Ordering::Relaxed);
@@ -144,6 +153,7 @@ impl Game {
         self.stop();
         self.board = Board::default();
         self.history.clear();
+        self.review = None;
         self.turn = Side::X;
         self.outcome = Outcome::Playing;
         self.win.clear();
@@ -173,6 +183,9 @@ impl Game {
         }
     }
     fn can_undo(&self) -> bool {
+        if self.review.is_some() {
+            return false;
+        }
         if self.mode == Mode::TwoPlayers {
             !self.history.is_empty()
         } else {
@@ -201,7 +214,7 @@ impl Game {
         self.start_ai()
     }
     fn start_ai(&mut self) -> Task<Message> {
-        if !self.ai_turn() || self.thinking {
+        if self.review.is_some() || !self.ai_turn() || self.thinking {
             return Task::none();
         }
         self.thinking = true;
@@ -232,6 +245,9 @@ impl Game {
     }
     pub(crate) fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            Message::Review(ply) => self.review_at(ply),
+            Message::Save => self.save_game(),
+            Message::Open => self.open_game(),
             Message::Appearance(appearance) => {
                 self.display.appearance = appearance;
                 self.display.save();

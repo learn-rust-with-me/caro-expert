@@ -12,6 +12,23 @@ Nhánh `master` hợp nhất 13 nhánh candidate và `main`. Trên nền P011, b
 - [Hồ sơ phân phối P010](docs/P010_4_READINESS_REPORT.md) và [các mục còn mở](docs/evidence/P010.4f-target-audit.md)
 - Kiểm tra mã nguồn bằng `cargo test --locked --all-targets` và `cargo build --locked --release`.
 
+## Kế hoạch phát triển tiếp theo
+
+Mốc bắt đầu phát triển là `master` tại `7ea4862`. Tag `v1.0` trỏ tới `e5f1cd1`. Bản trên `master` đã có hai giao diện với cách đặt quân cố định, chế độ toàn màn hình, chấm đỏ trên quân cuối ở bàn Cổ điển và bộ chọn 1–20 ply. Phiên bản đang phát triển là `1.1.0`.
+
+| Thứ tự | Công việc | Tiêu chí hoàn thành |
+|---|---|---|
+| 1. Ổn định bản hiện tại | Sửa bộ đếm đang hiển thị `n??c` thành `nước`. Kiểm tra trên desktop thao tác đổi giao diện giữa ván, hoàn tác nước có chấm đỏ và tạo ván mới khi bot đang nghĩ. | Bộ đếm đúng ở cả hai bố cục, đổi giao diện giữ đúng bàn và lượt, kết quả tìm kiếm của ván cũ không xuất hiện trong ván mới. Kiểm thử logic đạt và CI Windows/Linux của commit sửa lỗi thành công. |
+| 2. Đo hiệu quả engine 20 ply | So bản hiện tại với `v1.0` trên cùng máy, cùng khai cuộc và cùng ngân sách 1.200 ms. Chạy thêm các cặp đấu 12 ply và 20 ply trên cùng bản, đổi màu sau mỗi ván. | Có bảng thời gian trả nước p50/p95, độ sâu thực đạt, kết quả thắng–hòa–thua và các thế bỏ sót nước thắng hoặc chặn bắt buộc. Dùng kết quả để chọn điểm tối ưu tiếp theo. |
+| 3. Đóng gói bản phát hành | Đồng bộ phiên bản Cargo, tag dự kiến và ghi chú phát hành. Tạo gói Windows/Linux từ cùng commit. Rà soát các mục quyền phân phối và bảo mật còn mở cho gói mới. | Chạy được cả hai gói trên máy đích, thử bot offline và đường dự phòng khi Ollama mất kết nối. Ghi SHA-256 từng gói và đối chiếu với đúng commit trước khi gắn tag. |
+| 4. Xem lại và lưu ván trong 1.1.0 | Xem lại toàn bộ lịch sử bằng các nút đầu, lùi, tiến, cuối và trở về ván đang chơi. Sau đó bổ sung lưu và mở ván cục bộ. | Khi xem lại, bàn cờ và dấu nước cuối khớp với lượt đang xem. Mở lại ván khôi phục đúng chuỗi nước, bên đang đi và kết quả. |
+
+### Triển khai bản 1.1.0
+
+Thanh lịch sử có bốn nút **Đầu**, **Lùi**, **Tiến**, **Hiện tại**. Trong khi xem lại, lượt bot tạm dừng. **Lưu ván** ghi ván hiện tại vào `game.json` cùng thư mục với `display.json`. **Mở ván** kiểm tra toàn bộ chuỗi nước trước khi thay ván đang chơi. Mỗi lần lưu thay thế bản lưu trước.
+
+Trên Windows, chạy `tools/depth-match.ps1` để đối chiếu 20 ply với 12 ply và engine của tag v1.0 ở cùng ngân sách. Kết quả từng nước nằm trong `target/depth-match/results.csv`. Trên Windows hoặc Linux x64, chạy `python tools/package-candidate.py` từ một commit sạch để tạo gói nội bộ và SHA-256. [Ghi chú bản ứng viên](RELEASE-NOTES.md)
+
 ## Lịch sử các nhánh và kết quả kiểm thử
 
 Các trạng thái, chỉ dẫn và giới hạn bên dưới được ghi tại từng commit trước khi hợp nhất. Các kết luận về giấy phép gốc trong hồ sơ P010 chỉ áp dụng cho phiên bản được kiểm toán khi đó.
@@ -209,7 +226,7 @@ P010.3c exact b95285e818919fd01c32984e55fcaecb1fe8a3aa: runs 49599285592 and 495
 
 Original exact 43c83b86b3841b3721e1231bc6ecc10655bc58ff: 6/6 jobs PASS across ordinary, notice/feature and recovery CI. Independent recovery artifact validation: 24/24 text references, 7/7 blobs, 11 exact upstream revision/path hashes, 20 recovery identities, 11 resource identities, 37 resources. hexf-parse source mapping fixed with matching upstream SHA-256 and CC0 declaration, but named text missing; iced_tiny_skia exact commit API 422, OPEN. Exact font byte spans confirmed for Fira Sans and Iced Icons on both platforms and Cantarell on Linux. New recovery checks, binary full-resource search and 274-row matrix plus eight regression cases, fresh exact-head CI required. [Evidence](docs/evidence/P010.4b.1-remediation.md) · [Readiness report](docs/P010_4_READINESS_REPORT.md). Distribution BLOCKED; no root license or alternatives selected.
 
-## CURRENT DEVELOPMENT PLAN — 2026-12-14
+## Kế hoạch lịch sử ngày 2026-12-14
 
 **Historical P000 checkpoint: FINAL_CI_PASS / PHYSICAL_UAT_PENDING. Current active development: P010.4b.1 targeted recovery remediation CI pending; P010.3c technical acceptance PASS; original notice collection technical gate passed, full notice clearance unestablished; P010.1 inventory and P010.2 audit execution PASS, security review required and distribution blocked. P009.2b technical acceptance PASS; P009.3 remaining operator observations explicitly DEFERRED, not PASS. Full runtime UAT remains unestablished.**
 

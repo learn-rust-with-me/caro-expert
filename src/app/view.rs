@@ -27,6 +27,9 @@ pub(super) fn recent_moves(history: &[(usize, Side)]) -> Vec<(usize, usize, Side
 }
 impl Game {
     pub(super) fn heading(&self) -> String {
+        if let Some((ply, _)) = &self.review {
+            return format!("Xem lại · nước {ply}");
+        }
         match self.outcome {
             Outcome::Draw => "Hòa cờ".into(),
             Outcome::Won(s) if self.mode == Mode::TwoPlayers => {
@@ -48,7 +51,11 @@ impl Game {
         let colors = ViewColors::from(self.display.appearance);
         let board = self.board_view();
         if self.fullscreen {
-            return container(column![self.fullscreen_header(colors), board].spacing(8))
+            let mut layout = column![self.fullscreen_header(colors), board].spacing(8);
+            if self.review.is_some() {
+                layout = layout.push(self.review_controls());
+            }
+            return container(layout)
                 .padding(10)
                 .width(Length::Fill)
                 .height(Length::Fill)
@@ -68,14 +75,18 @@ impl Game {
     }
 
     fn move_count(&self) -> String {
-        format!("{} / {} n??c", self.history.len(), N * N)
+        format!("{} / {} nước", self.visible_history().len(), N * N)
     }
 
     fn board_view(&self) -> Element<'_, Message> {
         let board = canvas(ui_board::BoardView {
-            board: &self.board,
-            last: self.history.last().map(|x| x.0),
-            win: &self.win,
+            board: self.review.as_ref().map_or(&self.board, |(_, board)| board),
+            last: self.visible_history().last().map(|x| x.0),
+            win: if self.review.is_some() {
+                &[]
+            } else {
+                &self.win
+            },
             interactive: self.human_turn(),
             appearance: self.display.appearance,
         })
@@ -100,11 +111,11 @@ impl Game {
         ]
         .spacing(14)
         .align_y(iced::Alignment::Center);
-        if let Some(&(pos, side)) = self.history.last() {
+        if let Some(&(pos, side)) = self.visible_history().last() {
             bar = bar.push(
                 text(format!(
                     "Nước {:02} · {} · Hàng {}, cột {}",
-                    self.history.len(),
+                    self.visible_history().len(),
                     side.mark(),
                     pos / N + 1,
                     pos % N + 1
@@ -113,7 +124,7 @@ impl Game {
                 .color(latest),
             );
         }
-        if self.ai_turn() && !self.thinking {
+        if self.review.is_none() && self.ai_turn() && !self.thinking {
             bar = bar.push(retry_button());
         }
         bar = bar.push(space::horizontal()).push(
@@ -210,6 +221,12 @@ impl Game {
                 }),
             row![undo, swap].spacing(8),
             self.move_history(colors),
+            self.review_controls(),
+            row![
+                button("Lưu ván").on_press(Message::Save),
+                button("Mở ván").on_press(Message::Open)
+            ]
+            .spacing(6),
             rule::horizontal(1).style(a::divider),
             row![
                 text("ĐỐI THỦ").size(13).font(a::bold()).color(accent),
@@ -304,7 +321,7 @@ impl Game {
                 )
                 .push(text(self.connection.as_str()).size(13).color(muted));
         }
-        if self.ai_turn() && !self.thinking {
+        if self.review.is_none() && self.ai_turn() && !self.thinking {
             settings = settings.push(retry_button());
         }
 
@@ -347,7 +364,7 @@ impl Game {
         } = colors;
         let mut recent =
             column![text("NƯỚC ĐI").font(a::bold()).size(15).color(accent),].spacing(5);
-        if self.history.is_empty() {
+        if self.visible_history().is_empty() {
             recent = recent.push(text("Chưa có nước đi").size(14).color(muted));
         } else {
             recent = recent.push(
@@ -359,8 +376,8 @@ impl Game {
                 .padding([0, 8]),
             );
         }
-        for (number, pos, side) in recent_moves(&self.history) {
-            let is_latest = number == self.history.len();
+        for (number, pos, side) in recent_moves(self.visible_history()) {
+            let is_latest = number == self.visible_history().len();
             let chip = container(space::horizontal())
                 .width(12)
                 .height(12)
@@ -417,6 +434,19 @@ impl Game {
             .width(Length::Fill)
             .style(a::history)
             .into()
+    }
+
+    fn review_controls(&self) -> Element<'_, Message> {
+        let at = self.visible_history().len();
+        let end = self.history.len();
+        row![
+            button("Đầu").on_press_maybe((at > 0).then_some(Message::Review(0))),
+            button("Lùi").on_press_maybe((at > 0).then_some(Message::Review(at.saturating_sub(1)))),
+            button("Tiến").on_press_maybe((at < end).then_some(Message::Review(at + 1))),
+            button("Hiện tại").on_press_maybe((at < end).then_some(Message::Review(end)))
+        ]
+        .spacing(4)
+        .into()
     }
 
     fn depth_controls(&self, colors: ViewColors) -> Element<'_, Message> {

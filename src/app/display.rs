@@ -9,7 +9,7 @@ pub(super) struct DisplaySettings {
     pub(super) appearance: Appearance,
 }
 impl DisplaySettings {
-    fn path() -> Option<PathBuf> {
+    pub(super) fn path() -> Option<PathBuf> {
         let base = if cfg!(target_os = "windows") {
             std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
         } else if cfg!(target_os = "macos") {
