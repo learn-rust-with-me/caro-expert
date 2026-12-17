@@ -7,20 +7,12 @@ use iced::widget::canvas::{self, Action, Event, Frame, Geometry, Path, Stroke};
 use iced::{Color, Pixels, Point, Rectangle, Renderer, Size, Theme, mouse};
 use std::cell::{Cell, RefCell};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
-pub enum Placement {
-    #[default]
-    Cell,
-    Intersection,
-}
-
 pub struct BoardView<'a> {
     pub board: &'a Board,
     pub last: Option<usize>,
     pub win: &'a [usize],
     pub interactive: bool,
     pub appearance: a::Appearance,
-    pub placement: Placement,
 }
 // Keep the immutable grid/labels cached across moves. A changed full-canvas
 // cached group causes full bounds damage on Tiny-Skia; cache pieces only
@@ -28,6 +20,7 @@ pub struct BoardView<'a> {
 pub struct BoardState {
     grid_geometry: canvas::Cache,
     piece_geometry: canvas::Cache,
+    classic_hover: canvas::Cache,
     snapshot: RefCell<Option<BoardSnapshot>>,
     drawn_hover: Cell<Option<usize>>,
 }
@@ -36,6 +29,7 @@ impl Default for BoardState {
         Self {
             grid_geometry: canvas::Cache::new(),
             piece_geometry: canvas::Cache::new(),
+            classic_hover: canvas::Cache::new(),
             snapshot: RefCell::new(None),
             drawn_hover: Cell::new(None),
         }
@@ -46,14 +40,13 @@ struct BoardSnapshot {
     last: Option<usize>,
     win: Vec<usize>,
     appearance: a::Appearance,
-    placement: Placement,
 }
 impl BoardState {
     fn sync(&self, view: &BoardView<'_>) -> bool {
         let mut snapshot = self.snapshot.borrow_mut();
         if snapshot
             .as_ref()
-            .is_some_and(|old| old.appearance != view.appearance || old.placement != view.placement)
+            .is_some_and(|old| old.appearance != view.appearance)
         {
             self.grid_geometry.clear();
         }
@@ -62,7 +55,6 @@ impl BoardState {
                 && old.last == view.last
                 && old.win.as_slice() == view.win
                 && old.appearance == view.appearance
-                && old.placement == view.placement
         }) {
             return false;
         }
@@ -72,7 +64,6 @@ impl BoardState {
             last: view.last,
             win: view.win.to_vec(),
             appearance: view.appearance,
-            placement: view.placement,
         });
         true
     }
@@ -115,16 +106,16 @@ impl Grid {
         let o = self.origin(p);
         Point::new(o.x + self.cell / 2.0, o.y + self.cell / 2.0)
     }
-    fn lattice(self, placement: Placement) -> (f32, f32, f32, f32, usize) {
-        match placement {
-            Placement::Cell => (
+    fn lattice(self, appearance: a::Appearance) -> (f32, f32, f32, f32, usize) {
+        match appearance {
+            a::Appearance::Neon => (
                 self.x,
                 self.y,
                 self.x + N as f32 * self.cell,
                 self.y + N as f32 * self.cell,
                 N + 1,
             ),
-            Placement::Intersection => {
+            a::Appearance::Classic => {
                 let first = self.center(0);
                 let last = self.center(AREA - 1);
                 (first.x, first.y, last.x, last.y, N)
@@ -255,19 +246,28 @@ fn mark(frame: &mut Frame, center: Point, cell: f32, side: Side, color: Color) {
         }
     }
 }
-fn stone(frame: &mut Frame, center: Point, cell: f32, side: Side) {
-    let (base, sheen) = match side {
-        Side::X => (a::BLACK_STONE, Color::from_rgb8(72, 77, 70)),
-        Side::O => (a::WHITE_STONE, Color::WHITE),
-    };
-    let radius = cell * 0.33;
-    frame.fill(&Path::circle(center, radius), base);
-    frame.stroke(
-        &Path::circle(center, radius),
-        Stroke::default().with_color(a::WOOD_LINE).with_width(1.0),
-    );
-    let light = center - iced::Vector::new(radius * 0.24, radius * 0.26);
-    frame.fill(&Path::circle(light, radius * 0.46), a::alpha(sheen, 0.55));
+fn winning_line(frame: &mut Frame, grid: Grid, win: &[usize], color: Color) {
+    if let (Some(&first), Some(&last)) = (win.first(), win.last()) {
+        let (start, end) = (grid.center(first), grid.center(last));
+        line(frame, start, end, a::alpha(color, 0.38), 5.0);
+        line(frame, start, end, color, 2.0);
+    }
+}
+
+fn classic_pieces(frame: &mut Frame, grid: Grid, snapshot: &BoardSnapshot) {
+    winning_line(frame, grid, &snapshot.win, a::GREEN);
+    for p in 0..AREA {
+        if let Some(side) = snapshot.board.at(p) {
+            let center = grid.center(p);
+            frame.fill(
+                &Path::circle(center, grid.cell * 0.33),
+                a::stone_color(side),
+            );
+            if snapshot.last == Some(p) {
+                frame.fill(&Path::circle(center, grid.cell * 0.08), a::LAST_STONE_DOT);
+            }
+        }
+    }
 }
 
 fn latest_marker(frame: &mut Frame, center: Point, cell: f32, color: Color) {
@@ -333,7 +333,6 @@ impl canvas::Program<Message> for BoardView<'_> {
         let margin_color = if classic { a::WOOD } else { a::PANEL };
         let label_color = if classic { a::WOOD_LINE } else { a::MUTED };
         let latest_color = if classic { a::RED } else { a::AMBER };
-        let win_color = if classic { a::GREEN } else { a::WIN };
         let label_size = (g.cell * 0.36).clamp(10.0, 15.0);
         let col_label = |i| Point::new(g.center(i).x - label_size * 0.54, g.y - label_size - 6.0);
         let row_label = |i| {
@@ -352,7 +351,7 @@ impl canvas::Program<Message> for BoardView<'_> {
             }
             f.fill_rectangle(Point::new(left, top), size, board_color);
             // Use the same cell centers for intersection lines, pieces, and hit targets.
-            let (x0, y0, x1, y1, lines) = g.lattice(self.placement);
+            let (x0, y0, x1, y1, lines) = g.lattice(self.appearance);
             let start = Point::new(x0.round(), y0.round());
             let end = Point::new(x1.round().min(right - 1.0), y1.round().min(bottom - 1.0));
             for i in 0..lines {
@@ -376,7 +375,7 @@ impl canvas::Program<Message> for BoardView<'_> {
                     c,
                 );
             }
-            if self.placement == Placement::Intersection {
+            if classic {
                 for row in [3, 7, 11] {
                     for col in [3, 7, 11] {
                         f.fill(
@@ -417,13 +416,15 @@ impl canvas::Program<Message> for BoardView<'_> {
                 state
                     .piece_geometry
                     .draw_with_bounds(renderer, damage_bounds, |f| {
+                        if classic {
+                            classic_pieces(f, g, snapshot);
+                            return;
+                        }
                         let inset = 1.25_f32.min(g.cell * 0.15);
                         let interior = Size::new(g.cell - 2.0 * inset, g.cell - 2.0 * inset);
                         for p in 0..AREA {
                             let c = if snapshot.win.contains(&p) {
-                                Some(a::alpha(win_color, 0.19))
-                            } else if classic || self.placement == Placement::Intersection {
-                                None
+                                Some(a::alpha(a::WIN, 0.19))
                             } else if Some(p) == snapshot.last {
                                 Some(a::alpha(a::GRID_EDGE, 0.20))
                             } else {
@@ -446,28 +447,13 @@ impl canvas::Program<Message> for BoardView<'_> {
                                 } else {
                                     a::side_color(side)
                                 };
-                                if classic {
-                                    stone(f, g.center(p), g.cell, side);
-                                } else {
-                                    mark(f, g.center(p), g.cell, side, c);
-                                }
+                                mark(f, g.center(p), g.cell, side, c);
                                 if Some(p) == snapshot.last {
                                     latest_marker(f, g.center(p), g.cell, latest_color);
                                 }
                             }
                         }
-                        if let (Some(&first), Some(&last)) =
-                            (snapshot.win.first(), snapshot.win.last())
-                        {
-                            line(
-                                f,
-                                g.center(first),
-                                g.center(last),
-                                a::alpha(win_color, 0.38),
-                                5.0,
-                            );
-                            line(f, g.center(first), g.center(last), win_color, 2.0);
-                        }
+                        winning_line(f, g, &snapshot.win, a::WIN);
                     });
             layers.push(piece_geometry);
         } else {
@@ -496,23 +482,22 @@ impl canvas::Program<Message> for BoardView<'_> {
         let hover = self.hover(bounds, cursor);
         state.drawn_hover.set(hover);
         if let Some((p, r)) = hover.and_then(|p| g.hover_bounds(p).map(|r| (p, r))) {
-            // Filled integer-aligned border with a three-pixel lattice guard.
-            // Merged adjacent damage may cross a grid line; the static opaque
-            // strips above are intended to restore the same coverage.
-            let mut overlay = Frame::with_bounds(renderer, r);
-            if self.placement == Placement::Intersection || classic {
-                let radius = g.cell * 0.29;
-                overlay.fill(
-                    &Path::circle(g.center(p), radius),
-                    a::alpha(label_color, 0.20),
-                );
-                overlay.stroke(
-                    &Path::circle(g.center(p), radius),
-                    Stroke::default()
-                        .with_color(if classic { a::RED } else { a::CYAN })
-                        .with_width(2.0),
-                );
+            if classic {
+                // Tiny-Skia repaints the full bounds of a cached layer when it moves.
+                // This clears the antialiased edge on the previous intersection.
+                layers.push(state.classic_hover.draw_with_bounds(
+                    renderer,
+                    g.cell_bounds(p),
+                    |f| {
+                        f.fill(
+                            &Path::circle(g.center(p), g.cell * 0.29),
+                            a::alpha(Color::BLACK, 0.18),
+                        );
+                    },
+                ));
             } else {
+                // Keep the Neon overlay inside its snapped cell border.
+                let mut overlay = Frame::with_bounds(renderer, r);
                 overlay.fill_rectangle(Point::new(r.x, r.y), r.size(), a::CYAN);
                 overlay.fill_rectangle(
                     Point::new(r.x + 1.0, r.y + 1.0),
@@ -523,8 +508,8 @@ impl canvas::Program<Message> for BoardView<'_> {
                     &Path::circle(g.center(p), (g.cell * 0.08).clamp(1.5, 3.0)),
                     a::CYAN,
                 );
+                layers.push(overlay.into_geometry());
             }
-            layers.push(overlay.into_geometry());
         } else {
             layers.push(empty_layer());
         }
@@ -548,7 +533,6 @@ mod tests {
                 win,
                 interactive,
                 appearance: a::Appearance::Neon,
-                placement: Placement::Cell,
             }
         }
         let state = BoardState::default();
@@ -578,7 +562,6 @@ mod tests {
             last: None,
             win: vec![],
             appearance: a::Appearance::Neon,
-            placement: Placement::Cell,
         };
         assert!(g.piece_bounds(&s).is_none());
         s.board.put(112, Side::X);
@@ -600,7 +583,6 @@ mod tests {
             last: None,
             win: vec![],
             appearance: a::Appearance::Neon,
-            placement: Placement::Cell,
         };
         assert!(g.piece_bounds(&s).is_none());
     }
@@ -701,7 +683,7 @@ mod tests {
     fn intersection_lattice_matches_hit_targets_including_corners() {
         for (width, height) in [(502.0, 439.0), (802.0, 659.0), (1010.0, 875.0)] {
             let g = Grid::new(Rectangle::new(Point::ORIGIN, Size::new(width, height)));
-            let (x0, y0, x1, y1, lines) = g.lattice(Placement::Intersection);
+            let (x0, y0, x1, y1, lines) = g.lattice(a::Appearance::Classic);
             assert_eq!(lines, N);
             assert_eq!(Point::new(x0, y0), g.center(0));
             assert_eq!(Point::new(x1, y1), g.center(AREA - 1));
@@ -735,7 +717,6 @@ mod tests {
             win: &[],
             interactive: true,
             appearance: a::Appearance::Neon,
-            placement: Placement::Cell,
         };
         assert_eq!(view.hover(bounds, cursor(111)), Some(111));
         assert_eq!(view.hover(bounds, cursor(112)), None);

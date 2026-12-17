@@ -4,7 +4,7 @@
 #[path = "../src/board.rs"]
 mod board;
 mod traced {
-    include!("../src/engine.rs");
+    include!("support/engine_p0064.rs");
     include!("support/fixed_depth.inc.rs");
 }
 use board::{Board, Side, Outcome, AREA, N, DIRS, index};

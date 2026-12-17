@@ -19,18 +19,21 @@ fn fullscreen_keeps_the_position_and_turn() {
 }
 
 #[test]
-fn display_preferences_round_trip_and_missing_fields_use_defaults() {
-    let settings = DisplaySettings {
-        appearance: Appearance::Classic,
-        placement: Placement::Intersection,
-    };
-    let restored: DisplaySettings =
-        serde_json::from_slice(&serde_json::to_vec(&settings).unwrap()).unwrap();
-    assert_eq!(restored.appearance, Appearance::Classic);
-    assert_eq!(restored.placement, Placement::Intersection);
+fn saved_settings_use_the_theme_and_ignore_legacy_placement() {
     let defaults: DisplaySettings = serde_json::from_str("{}").unwrap();
     assert_eq!(defaults.appearance, Appearance::Neon);
-    assert_eq!(defaults.placement, Placement::Cell);
+    for (theme, legacy) in [
+        (Appearance::Classic, "Cell"),
+        (Appearance::Neon, "Intersection"),
+    ] {
+        let old = serde_json::json!({ "appearance": theme, "placement": legacy });
+        let restored: DisplaySettings = serde_json::from_value(old).unwrap();
+        assert_eq!(restored.appearance, theme);
+        assert_eq!(
+            serde_json::to_value(restored).unwrap(),
+            serde_json::json!({ "appearance": theme })
+        );
+    }
 }
 #[tokio::test(flavor = "current_thread")]
 async fn cancelled_cpu_work_is_skipped() {
@@ -124,9 +127,9 @@ fn depth_changes_preserve_the_active_turn_and_survive_new_games() {
     assert_eq!(game.max_depth, 12);
     drop(game.update(Message::Play(112)));
     let id = game.generation;
-    for depth in 0..=13 {
+    for depth in 0..=21 {
         drop(game.update(Message::DepthChanged(depth)));
-        assert_eq!(game.max_depth, depth.clamp(1, 12));
+        assert_eq!(game.max_depth, depth.clamp(1, 20));
     }
     drop(game.update(Message::DepthChanged(5)));
     assert_eq!(game.board.count(), 1);

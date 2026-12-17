@@ -43,8 +43,13 @@ pub const INK: Color = rgb(26, 43, 33);
 pub const OLIVE: Color = rgb(67, 83, 72);
 pub const WOOD: Color = rgb(222, 179, 113);
 pub const WOOD_LINE: Color = rgb(108, 69, 35);
-pub const BLACK_STONE: Color = rgb(33, 36, 33);
-pub const WHITE_STONE: Color = rgb(252, 242, 215);
+pub fn stone_color(side: caro_iced::board::Side) -> Color {
+    match side {
+        caro_iced::board::Side::X => Color::BLACK,
+        caro_iced::board::Side::O => Color::WHITE,
+    }
+}
+pub const LAST_STONE_DOT: Color = rgb(224, 36, 36);
 pub const RED: Color = rgb(145, 35, 22);
 pub const GOLD: Color = rgb(253, 222, 153);
 pub const GREEN: Color = rgb(31, 106, 68);

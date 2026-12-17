@@ -12,8 +12,7 @@ use iced::{Color, Element, Length};
 use super::{Game, Message, Mode};
 use crate::{
     arena_theme::{self as a, Appearance},
-    provider,
-    ui_board::{self, Placement},
+    provider, ui_board,
 };
 
 // Only real moves from this game are shown, newest first.
@@ -79,7 +78,6 @@ impl Game {
             win: &self.win,
             interactive: self.human_turn(),
             appearance: self.display.appearance,
-            placement: self.display.placement,
         })
         .width(Length::Fill)
         .height(Length::Fill);
@@ -212,7 +210,6 @@ impl Game {
                 }),
             row![undo, swap].spacing(8),
             self.move_history(colors),
-            self.placement_controls(colors.accent),
             rule::horizontal(1).style(a::divider),
             row![
                 text("ĐỐI THỦ").size(13).font(a::bold()).color(accent),
@@ -368,15 +365,15 @@ impl Game {
                 .width(12)
                 .height(12)
                 .style(move |_| {
-                    let color = match (classic, side) {
-                        (true, Side::X) => a::BLACK_STONE,
-                        (true, Side::O) => a::WHITE_STONE,
-                        (false, _) => colors.side(side),
+                    let color = if classic {
+                        a::stone_color(side)
+                    } else {
+                        colors.side(side)
                     };
                     container::Style {
                         background: Some(color.into()),
                         border: iced::Border {
-                            color: colors.side(side),
+                            color: if classic { Color::BLACK } else { color },
                             width: 1.0,
                             radius: 6.0.into(),
                         },
@@ -422,27 +419,6 @@ impl Game {
             .into()
     }
 
-    fn placement_controls(&self, accent: Color) -> Element<'_, Message> {
-        let place_button = |label, placement| {
-            let selected = self.display.placement == placement;
-            button(container(text(label).size(14)).center_x(Length::Fill))
-                .padding([7, 4])
-                .width(Length::Fill)
-                .style(if selected { a::primary } else { a::secondary })
-                .on_press(Message::Placement(placement))
-        };
-        column![
-            text("CÁCH ĐẶT QUÂN").size(13).font(a::bold()).color(accent),
-            row![
-                place_button("Giữa ô", Placement::Cell),
-                place_button("Giao điểm", Placement::Intersection)
-            ]
-            .spacing(4),
-        ]
-        .spacing(6)
-        .into()
-    }
-
     fn depth_controls(&self, colors: ViewColors) -> Element<'_, Message> {
         let ViewColors {
             ink, muted, accent, ..
@@ -474,7 +450,7 @@ impl Game {
                     ),
                 slider(1..=engine::MAX_DEPTH, self.max_depth, Message::DepthChanged)
                     .step(1u8)
-                    .default(engine::MAX_DEPTH)
+                    .default(engine::DEFAULT_DEPTH)
                     .height(24)
                     .style(a::depth_slider),
                 button(container(text("+").size(20)).center_x(Length::Fill))

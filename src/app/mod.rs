@@ -16,7 +16,7 @@ use caro_iced::{
 };
 use iced::{Subscription, Task, Theme, window};
 
-use crate::{arena_theme::Appearance, provider, ui_board::Placement};
+use crate::{arena_theme::Appearance, provider};
 use bot::{BotReply, run_bot};
 use display::DisplaySettings;
 
@@ -55,7 +55,6 @@ pub(crate) enum Message {
     Retry,
     DepthChanged(u8),
     Appearance(Appearance),
-    Placement(Placement),
     Fullscreen(bool),
     FullscreenWindow(Option<window::Id>),
 }
@@ -96,7 +95,7 @@ impl Default for Game {
             status: "Sẵn sàng. Bạn đi trước.".into(),
             connection: "Chưa kiểm tra".into(),
             test_revision: 0,
-            max_depth: engine::MAX_DEPTH,
+            max_depth: engine::DEFAULT_DEPTH,
             display: DisplaySettings::default(),
             fullscreen: false,
         }
@@ -235,11 +234,6 @@ impl Game {
         match message {
             Message::Appearance(appearance) => {
                 self.display.appearance = appearance;
-                self.display.save();
-                Task::none()
-            }
-            Message::Placement(placement) => {
-                self.display.placement = placement;
                 self.display.save();
                 Task::none()
             }

@@ -6,7 +6,7 @@ mod board;
 #[path="support/engine_v02.rs"]
 mod baseline;
 #[allow(dead_code)]
-#[path="../src/engine.rs"]
+#[path="support/engine_p0061.rs"]
 mod engine;
 use board::{Board,Side,Outcome,AREA};
 use std::{io::{self,Write},sync::atomic::AtomicBool,time::{Duration,Instant}};

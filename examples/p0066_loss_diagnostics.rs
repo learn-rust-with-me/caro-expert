@@ -5,7 +5,7 @@
 mod board;
 #[allow(dead_code)]
 mod traced {
-    include!("../src/engine.rs");
+    include!("support/engine_p0064.rs");
 
     // Original generate-then-retain implementation as a deterministic oracle.
     pub(super) fn audit_qscan(b:&Board,side:Side)->u8 {

@@ -46,7 +46,8 @@ fn config()->Config{
         }
     }
     assert!((1..=100).contains(&c.pairs));
-    assert!((1..=engine::BUDGET_MS).contains(&c.budget_ms));
+    // Allow replaying the original full-budget comparison as well as the live preset.
+    assert!((1..=baseline::BUDGET_MS.max(engine::BUDGET_MS)).contains(&c.budget_ms));
     assert!((8..=AREA).contains(&c.max_plies));
     c
 }

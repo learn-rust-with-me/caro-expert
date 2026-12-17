@@ -1,13 +1,12 @@
 //! Persistent display preferences.
 use std::path::PathBuf;
 
-use crate::{arena_theme::Appearance, ui_board::Placement};
+use crate::arena_theme::Appearance;
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
 pub(super) struct DisplaySettings {
     pub(super) appearance: Appearance,
-    pub(super) placement: Placement,
 }
 impl DisplaySettings {
     fn path() -> Option<PathBuf> {

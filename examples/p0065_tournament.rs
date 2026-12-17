@@ -3,7 +3,7 @@
 #[path = "../src/board.rs"]
 mod board;
 #[allow(dead_code)]
-#[path = "../src/engine.rs"]
+#[path = "support/engine_p0064.rs"]
 mod candidate;
 #[allow(dead_code)]
 #[path = "support/engine_p0063.rs"]
