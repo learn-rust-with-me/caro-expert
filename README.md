@@ -4,7 +4,7 @@
 
 ## Trạng thái chuẩn bị phát hành trên master
 
-Nhánh `master` hợp nhất 13 nhánh candidate và `main`. Mã ứng dụng giữ nguyên cây `src` của P011 tại `d5f01b2`, với Expert 12 ply, ngân sách 1.700 ms và một worker mặc định. [Giấy phép Apache-2.0](LICENSE) áp dụng cho mã của dự án. Các thành phần bên thứ ba có điều khoản riêng.
+Nhánh `master` hợp nhất 13 nhánh candidate và `main`. Trên nền P011, bạn có thể chỉnh độ sâu tìm kiếm của bot Rust từ 1 đến 12 ply. Bot mặc định dùng 12 ply, ngân sách 1.700 ms và một worker. [Giấy phép Apache-2.0](LICENSE) áp dụng cho mã của dự án. Các thành phần bên thứ ba có điều khoản riêng.
 
 **Chưa phát hành.** Cần hoàn tất kiểm tra desktop thực tế, rà soát quyền phân phối và bảo mật, rồi xác minh gói mới từ đúng commit dự kiến phát hành. Các gói P008 và báo cáo P010 dưới đây thuộc bản cũ.
 
@@ -337,7 +337,7 @@ Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp chỉ d
 
 | Cấp | Độ sâu tìm kiếm tối đa (ply) | Ngân sách mỗi lượt | Số ứng viên root tối đa thông thường |
 |---|---:|---:|---:|
-| **Expert** | **12** | **1700 ms** | **16** |
+| **Expert** | **1–12** (mặc định 12) | **1700 ms** | **16** |
 
 Bỏ toàn bộ tùy chọn Dễ/Trung bình/Khó. Ngân sách engine Rust giảm từ 4000 xuống 1700 ms (57,5%); đây là thay đổi cấu hình, không phải tốc độ đo thực tế. Độ sâu thực tế phụ thuộc CPU và thế cờ. Tối đa 3 ply extension; không đảm bảo luôn hoàn thành 12 ply. Nước thắng/chặn duy nhất và khai cuộc có thể trả về gần như ngay lập tức. Khi hết hạn, dùng nước từ iteration đã hoàn tất gần nhất (hoặc ứng viên hợp lệ xếp hạng cao nhất nếu chưa hoàn thành iteration). Kiểm tra deadline tại từng node; đây là ngân sách mềm, không bảo đảm thời gian wall-clock tuyệt đối dưới 2 giây trên mọi CPU hoặc khi hệ thống quá tải. Chế độ AI Provider giữ riêng timeout HTTP 5/10/25 giây; mặc định 25 giây; không áp dụng cam kết 1–2 giây cho model ngoại vi.
 
@@ -361,11 +361,12 @@ Benchmark gồm 4 thế cờ, mỗi thế chạy 2 lần, in độ sâu thực t
 
 ## Điều khiển
 
-- Nhấn ô trống hoặc nhập `hàng,cột` (ví dụ 8,8), nhấn Enter/Đánh.
+- Nhấn vào ô trống trên bàn cờ để đánh. Tọa độ từng nước được hiển thị trong **Nước gần đây**.
 - Ô gần nhất có chấm sáng; các quân thắng được tô xanh.
 - Hoàn tác một nước khi chơi hai người, hoặc về lượt người chơi gần nhất khi đấu AI (kể cả khi AI đang suy nghĩ).
 - Ván mới, đổi bên hoặc đổi chế độ sẽ reset bàn. Mỗi yêu cầu AI có ID riêng; bỏ kết quả cũ khi reset/undo, hủy tìm kiếm bằng atomic flag. Mô hình AI nhận bản sao bàn cờ; không thay đổi trực tiếp state.
-- Expert luôn cố định. Thay URL/model có hiệu lực ở yêu cầu kế tiếp.
+- Kéo **Độ sâu tìm kiếm** từ 1 đến 12 ply, mỗi nấc 1 ply (một nước của một bên). Mức mới áp dụng từ lượt bot tiếp theo và được giữ khi tạo ván mới trong cùng phiên. Đây là giới hạn tìm kiếm chiến lược. Bot có thể dừng sớm hoặc phân tích sâu hơn ở các nhánh chiến thuật.
+- Trong chế độ AI Provider, thanh kéo chỉ điều chỉnh bot Rust dự phòng. Thay URL/model có hiệu lực ở yêu cầu kế tiếp. Chế độ hai người ẩn thanh kéo.
 - Mọi phân tích CPU của Rust/Ollama chạy qua worker Tokio `spawn_blocking` có gate một tác vụ CPU nặng; HTTP vẫn async. Canvas cache tách khỏi hover. Chưa có đo độ trễ GUI thực tế.
 
 ## Cấu trúc
@@ -390,7 +391,7 @@ Run.ps1         Chạy Windows
 
 **Chưa nghiệm thu runtime P000:** CI ứng viên đã PASS; chưa có số đo Desktop UAT/Ollama thật. Cargo.lock đã lưu trong repo; patch không đổi dependency. Dùng `cargo test --locked --all-targets` và `cargo build --release --locked` để tái lập dependency graph.
 
-UAT đề xuất: chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, reset lúc AI đang nghĩ, đổi bên, nhập tọa độ, ngắt Ollama để kiểm tra fallback, thử model có và không có trên server, ghi lại độ sâu/thời gian Expert trong thế trung cuộc. Chỉ đánh dấu PASS sau khi chạy trên máy thật.
+UAT đề xuất gồm chơi đủ ba chế độ, kiểm tra thắng/hòa/undo, reset lúc AI đang nghĩ, đổi bên, kéo thanh độ sâu qua từng nấc từ 1 đến 12 ply, ngắt Ollama để kiểm tra fallback, thử model có và không có trên server, ghi lại độ sâu/thời gian Expert trong thế trung cuộc. Chỉ đánh dấu PASS sau khi chạy trên máy thật.
 
 ## Tài liệu API tham chiếu
 

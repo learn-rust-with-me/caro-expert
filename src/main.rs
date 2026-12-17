@@ -6,7 +6,7 @@ mod arena_theme;
 
 use board::{Board, N, Outcome, Side};
 use iced::{Element, Length, Task, Size, Font};
-use iced::widget::{button, column, container, pick_list, row, scrollable, text, text_input, canvas};
+use iced::widget::{button, column, container, pick_list, row, scrollable, slider, text, text_input, canvas};
 use std::{sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}, time::Duration};
 
 fn main() -> iced::Result {
@@ -35,18 +35,18 @@ enum Message {
     Play(usize), New, Undo, SwapSide, Mode(Mode),
     Provider(provider::Provider), ProviderTimeout(provider::RequestTimeout),
     Base(String), Model(String), Test, TestDone(u64,Result<String,String>),
-    Done(u64, Option<BotReply>), Retry, Coordinate(String), PlayCoordinate,
+    Done(u64, Option<BotReply>), Retry, DepthChanged(u8),
 }
 struct Game {
     board:Board, history:Vec<(usize,Side)>, turn:Side, human:Side, mode:Mode,
     outcome:Outcome, win:Vec<usize>, thinking:bool, generation:u64, cancel:Arc<AtomicBool>,
-    config:provider::Config, status:String, connection:String, test_revision:u64, coordinate:String,
+    config:provider::Config, status:String, connection:String, test_revision:u64, max_depth:u8,
 }
 impl Default for Game {
     fn default()->Self { Self {
         board:Board::default(),history:Vec::new(),turn:Side::X,human:Side::X,mode:Mode::Engine,
         outcome:Outcome::Playing,win:Vec::new(),thinking:false,generation:0,cancel:Arc::new(AtomicBool::new(false)),
-        config:provider::Config::default(),status:"Sẵn sàng. Bạn đi trước.".into(),connection:"Chưa kiểm tra".into(),test_revision:0,coordinate:String::new(),
+        config:provider::Config::default(),status:"Sẵn sàng. Bạn đi trước.".into(),connection:"Chưa kiểm tra".into(),test_revision:0,max_depth:engine::MAX_DEPTH,
     }}
 }
 fn coordinate(p:usize)->String { format!("{:02}, {:02}",p/N+1,p%N+1) }
@@ -54,11 +54,6 @@ fn coordinate(p:usize)->String { format!("{:02}, {:02}",p/N+1,p%N+1) }
 fn recent_moves(history:&[(usize,Side)]) -> Vec<(usize,usize,Side)> {
     history.iter().enumerate().rev().take(6)
         .map(|(i,&(p,side))|(i+1,p,side)).collect()
-}
-fn parse_coord(s:&str)->Option<usize> {
-    let (r,c)=s.split_once(',')?;
-    let r=r.trim().parse::<usize>().ok()?; let c=c.trim().parse::<usize>().ok()?;
-    if (1..=N).contains(&r) && (1..=N).contains(&c) { Some((r-1)*N+c-1) } else {None}
 }
 impl Game {
     fn ai_turn(&self)->bool { self.mode!=Mode::TwoPlayers && self.turn!=self.human && self.outcome==Outcome::Playing }
@@ -69,7 +64,7 @@ impl Game {
     }
     fn reset(&mut self)->Task<Message> {
         self.stop(); self.board=Board::default(); self.history.clear(); self.turn=Side::X;
-        self.outcome=Outcome::Playing; self.win.clear(); self.coordinate.clear(); self.status="Ván mới".into();
+        self.outcome=Outcome::Playing; self.win.clear(); self.status="Ván mới".into();
         self.start_ai()
     }
     fn place(&mut self,p:usize)->bool {
@@ -79,7 +74,7 @@ impl Game {
     }
     fn play(&mut self,p:usize)->Task<Message> {
         if !self.human_turn() { return Task::none(); }
-        if self.place(p) { self.status=format!("Đã đánh tại {}",coordinate(p)); self.coordinate.clear(); self.start_ai() }
+        if self.place(p) { self.status=format!("Đã đánh tại {}",coordinate(p)); self.start_ai() }
         else { self.status="Ô này không hợp lệ hoặc đã có quân.".into(); Task::none() }
     }
     fn can_undo(&self)->bool {
@@ -103,7 +98,8 @@ impl Game {
         self.cancel=Arc::new(AtomicBool::new(false));
         let (board,side,mode,config,cancel,id)=(self.board.clone(),self.turn,self.mode,self.config.clone(),self.cancel.clone(),self.generation);
         self.status=if mode==Mode::AiProvider {format!("{} đang xử lý…", config.provider)} else {"Bot Rust đang suy nghĩ…".into()};
-        Task::perform(async move { run_bot(board,side,mode,config,cancel).await },move |reply|Message::Done(id,reply))
+        let max_depth=self.max_depth;
+        Task::perform(async move { run_bot(board,side,mode,config,max_depth,cancel).await },move |reply|Message::Done(id,reply))
     }
     fn invalidate_connection(&mut self) { self.test_revision=self.test_revision.wrapping_add(1); self.connection="Chưa kiểm tra".into(); }
     fn update(&mut self,message:Message)->Task<Message> {
@@ -122,10 +118,7 @@ impl Game {
             Message::ProviderTimeout(t)=>{self.config.timeout=t;self.invalidate_connection();Task::none()},
             Message::Base(s)=>{self.config.base=s;self.invalidate_connection();Task::none()},
             Message::Model(s)=>{self.config.model=s;self.invalidate_connection();Task::none()},
-            Message::Coordinate(s)=>{self.coordinate=s;Task::none()},
-            Message::PlayCoordinate=>{
-                if let Some(p)=parse_coord(&self.coordinate){self.play(p)}else{self.status="Nhập hàng,cột từ 1–15, ví dụ 8,8".into();Task::none()}
-            },
+            Message::DepthChanged(depth)=>{self.max_depth=depth.clamp(1,engine::MAX_DEPTH);Task::none()},
             Message::Test=>{
                 self.test_revision=self.test_revision.wrapping_add(1);let id=self.test_revision;let config=self.config.clone();
                 self.connection="Đang kiểm tra…".into();
@@ -238,10 +231,27 @@ impl Game {
             ].spacing(8).align_y(iced::Alignment::Center);
             let badge=container(text("EXPERT").font(a::bold()).size(13).color(a::PINK))
                 .padding([5,11]).style(a::badge);
+            let label=if self.mode==Mode::AiProvider {"ĐỘ SÂU BOT DỰ PHÒNG"} else {"ĐỘ SÂU TÌM KIẾM"};
+            let budget=format!("{:.1} giây / lượt",engine::BUDGET_MS as f32/1000.0).replace('.',",");
+            let depth=column![
+                row![
+                    text(label).size(13).font(a::bold()).color(a::CYAN),
+                    space::horizontal(),
+                    text(format!("{} ply",self.max_depth)).size(16).font(a::bold()).color(a::TEXT),
+                ].align_y(iced::Alignment::Center),
+                slider(1..=engine::MAX_DEPTH,self.max_depth,Message::DepthChanged)
+                    .step(1u8).default(engine::MAX_DEPTH).height(24).style(a::depth_slider),
+                row![
+                    text("1 ply").size(13).color(a::MUTED),
+                    space::horizontal(),
+                    text(budget).size(13).color(a::MUTED),
+                    space::horizontal(),
+                    text(format!("{} ply",engine::MAX_DEPTH)).size(13).color(a::MUTED),
+                ],
+            ].spacing(4);
             settings=settings.push(row![sides,space::horizontal(),badge].align_y(iced::Alignment::Center))
-                .push(text(format!("{}  ·  {} ply  ·  {:.1} giây",
-                    if self.mode==Mode::AiProvider {"Bot dự phòng"} else {"Rất khó"},
-                    engine::MAX_DEPTH,engine::BUDGET_MS as f32/1000.0)).size(13).color(a::MUTED));
+                .push(rule::horizontal(1).style(a::divider))
+                .push(depth);
         }
         if self.mode==Mode::AiProvider {
             settings=settings.push(rule::horizontal(1).style(a::divider))
@@ -260,15 +270,6 @@ impl Game {
         if self.ai_turn() && !self.thinking {
             settings=settings.push(button("Thử lại AI").on_press(Message::Retry).padding(9).style(a::primary));
         }
-        settings=settings.push(rule::horizontal(1).style(a::divider))
-            .push(text("ĐÁNH BẰNG TỌA ĐỘ").size(13).font(a::bold()).color(a::CYAN))
-            .push(row![
-                text_input("8,8",&self.coordinate).on_input(Message::Coordinate)
-                    .on_submit(Message::PlayCoordinate).padding(10).style(a::input).width(Length::Fill),
-                button(text("Đánh").font(a::bold()).size(15)).padding([10,17]).style(a::primary)
-                    .on_press_maybe(self.human_turn().then_some(Message::PlayCoordinate))
-            ].spacing(8).align_y(iced::Alignment::Center))
-            .push(text("Hàng, cột từ 1 đến 15   ·   X đi trước").size(13).color(a::MUTED));
 
         let mut recent=column![text("NƯỚC GẦN ĐÂY").size(13).font(a::bold()).color(a::AMBER)].spacing(8);
         if self.history.is_empty() {
@@ -303,7 +304,7 @@ impl Game {
             });
         let footer=container(row![
             container(text("i").font(a::bold()).size(15).color(a::CYAN)).padding([2,8]).style(a::info),
-            text("Chọn ô trống hoặc nhập hàng, cột.").size(14).color(a::TEXT),
+            text("Chọn ô trống trên bàn cờ để đánh.").size(14).color(a::TEXT),
             space::horizontal(),
             text("Nước cuối").font(a::bold()).size(13).color(a::AMBER),
             text("·").size(13).color(a::MUTED),
@@ -328,7 +329,7 @@ async fn run_cpu<T:Send+'static>(cancel:Arc<AtomicBool>,work:impl FnOnce(&Atomic
     }).await.ok().flatten()
 }
 
-async fn run_bot(board:Board,side:Side,mode:Mode,config:provider::Config,cancel:Arc<AtomicBool>)->Option<BotReply> {
+async fn run_bot(board:Board,side:Side,mode:Mode,config:provider::Config,max_depth:u8,cancel:Arc<AtomicBool>)->Option<BotReply> {
     if cancel.load(Ordering::Relaxed){return None;}
     let mut fallback=String::new();
     if mode==Mode::AiProvider {
@@ -350,7 +351,7 @@ async fn run_bot(board:Board,side:Side,mode:Mode,config:provider::Config,cancel:
             Err(e)=>fallback=format!("{}: {e} → ",config.provider),
         }
     }
-    let result=run_cpu(cancel,move|flag|engine::best_move(&board,side,flag)).await.flatten()?;
+    let result=run_cpu(cancel,move|flag|engine::best_move_with_depth(&board,side,flag,max_depth)).await.flatten()?;
     Some(BotReply{pos:result.pos,source:format!("{fallback}Rust Expert · sâu {} · {} nút · {} ms",result.depth,result.nodes,result.elapsed_ms)})
 }
 
@@ -426,7 +427,43 @@ mod tests {
             }
         }
     }
-    #[test] fn coordinate_is_one_based(){assert_eq!(parse_coord(" 8,8 "),Some(112));assert_eq!(parse_coord("15,15"),Some(224));for s in ["0,1","16,1","a,1","1,2,3"]{assert!(parse_coord(s).is_none());}}
+    #[test]
+    fn history_coordinates_are_one_based() {
+        assert_eq!(coordinate(0),"01, 01");
+        assert_eq!(coordinate(112),"08, 08");
+        assert_eq!(coordinate(224),"15, 15");
+    }
+    #[test]
+    fn depth_changes_preserve_the_active_turn_and_survive_new_games() {
+        let mut game=Game::default();
+        assert_eq!(game.max_depth,12);
+        drop(game.update(Message::Play(112)));
+        let id=game.generation;
+        for depth in 0..=13 {
+            drop(game.update(Message::DepthChanged(depth)));
+            assert_eq!(game.max_depth,depth.clamp(1,12));
+        }
+        drop(game.update(Message::DepthChanged(5)));
+        assert_eq!(game.board.count(),1);
+        assert_eq!(game.generation,id);
+        assert!(game.thinking && !game.cancel.load(Ordering::Relaxed));
+        drop(game.update(Message::New));
+        assert_eq!(game.max_depth,5);
+        drop(game.update(Message::Mode(Mode::TwoPlayers)));
+        drop(game.update(Message::Mode(Mode::Engine)));
+        assert_eq!(game.max_depth,5);
+    }
+    #[tokio::test(flavor="current_thread")]
+    async fn offline_bot_uses_selected_depth() {
+        let mut board=Board::default();
+        assert!(board.put(112,Side::X));
+        for depth in [1,2] {
+            let reply=run_bot(board.clone(),Side::O,Mode::Engine,provider::Config::default(),
+                depth,Arc::new(AtomicBool::new(false))).await.unwrap();
+            assert!(board.empty(reply.pos));
+            assert!(reply.source.contains(&format!("sâu {depth} ·")),"{}",reply.source);
+        }
+    }
     #[test] fn stale_result_does_not_change_board(){let mut g=Game::default();let id=g.generation;drop(g.reset());drop(g.update(Message::Done(id,Some(BotReply{pos:0,source:"old".into()}))));assert_eq!(g.board.count(),0);}
     #[test] fn undo_pair_and_turn(){let mut g=Game::default();g.place(112);g.place(113);drop(g.undo());assert_eq!(g.board.count(),0);assert_eq!(g.turn,Side::X);}
 
@@ -449,7 +486,7 @@ mod tests {
             let mut b=Board::default();
             for pos in 0..4 {assert!(b.put(pos,opponent));}
             let config=provider::Config{base:"invalid".into(),..provider::Config::default()};
-            let reply=run_bot(b,Side::X,Mode::AiProvider,config,Arc::new(AtomicBool::new(false))).await.unwrap();
+            let reply=run_bot(b,Side::X,Mode::AiProvider,config,engine::MAX_DEPTH,Arc::new(AtomicBool::new(false))).await.unwrap();
             assert_eq!(reply.pos,4);
             assert!(reply.source.contains("bắt buộc"));
         }
@@ -458,11 +495,12 @@ mod tests {
     async fn provider_http_failure_falls_back_to_real_rust_engine() {
         for p in provider::Provider::ALL {
             let server=provider::mock::serve("503 Service Unavailable","","{}".into(),Duration::ZERO);
-            let b=Board::default();
-            let reply=run_bot(b.clone(),Side::X,Mode::AiProvider,server.config(p),Arc::new(AtomicBool::new(false))).await.unwrap();
+            let mut b=Board::default();
+            assert!(b.put(112,Side::X));
+            let reply=run_bot(b.clone(),Side::O,Mode::AiProvider,server.config(p),1,Arc::new(AtomicBool::new(false))).await.unwrap();
             assert!(b.empty(reply.pos));
             assert!(reply.source.contains("HTTP 503"));
-            assert!(reply.source.contains("Rust Expert"));
+            assert!(reply.source.contains("Rust Expert · sâu 1 ·"));
             assert!(server.join().line.starts_with("POST "));
         }
     }
@@ -477,7 +515,7 @@ mod tests {
             }).await.expect("provider request did not reach fixture");
             cancel.store(true,Ordering::Relaxed);
         };
-        let (reply,())=tokio::join!(run_bot(Board::default(),Side::X,Mode::AiProvider,server.config(p),cancel.clone()),stop);
+        let (reply,())=tokio::join!(run_bot(Board::default(),Side::X,Mode::AiProvider,server.config(p),engine::MAX_DEPTH,cancel.clone()),stop);
         assert!(reply.is_none());
         server.join();
     }

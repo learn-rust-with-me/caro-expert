@@ -1,6 +1,6 @@
 //! Neon Arena visual tokens and widget styles. No engine or I/O code.
 use iced::{gradient, theme, Background, Border, Color, Font, Theme};
-use iced::widget::{button, container, pick_list, rule, text_input};
+use iced::widget::{button, container, pick_list, rule, slider, text_input};
 
 const fn rgb(r:u8,g:u8,b:u8)->Color {
     Color { r:r as f32/255.0, g:g as f32/255.0, b:b as f32/255.0, a:1.0 }
@@ -44,6 +44,18 @@ pub fn side_color(side:caro_iced::board::Side)->Color {
 }
 fn border(color:Color,r:f32)->Border {
     Border { color,width:1.0,radius:r.into() }
+}
+pub fn depth_slider(theme:&Theme,status:slider::Status)->slider::Style {
+    let mut style=slider::default(theme,status);
+    style.rail.backgrounds=(CYAN.into(),EDGE.into());
+    style.handle.background=match status {
+        slider::Status::Active=>CYAN,
+        slider::Status::Hovered=>BUTTON_HOVER,
+        slider::Status::Dragged=>TEXT,
+    }.into();
+    style.handle.border_color=FIELD;
+    style.handle.border_width=1.0;
+    style.with_circular_handle(8.0)
 }
 fn fade(a:Color,b:Color)->Background {
     gradient::Linear::new(iced::Radians(0.0)).add_stop(0.0,a).add_stop(1.0,b).into()

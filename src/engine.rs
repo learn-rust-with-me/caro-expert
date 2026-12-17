@@ -658,8 +658,25 @@ impl Search<'_>{
 pub fn best_move(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchResult>{
     best_move_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
 }
+/// Limit strategic deepening while retaining the usual tactical checks and time budget.
+pub fn best_move_with_depth(b:&Board,side:Side,cancel:&AtomicBool,max_depth:u8)->Option<SearchResult>{
+    let mut limits=SearchLimits::new(Duration::from_millis(BUDGET_MS));
+    limits.max_depth=max_depth.clamp(1,MAX_DEPTH);
+    search_turn(b,side,cancel,limits,0,true,None)
+}
+#[derive(Clone, Copy)]
+struct SearchLimits {
+    start:Instant,
+    budget:Duration,
+    max_depth:u8,
+}
+impl SearchLimits {
+    fn new(budget:Duration)->Self {
+        Self {start:Instant::now(),budget,max_depth:MAX_DEPTH}
+    }
+}
 pub(crate) fn best_move_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
-    search_turn(b,side,cancel,Instant::now(),budget,0,true,None)
+    search_turn(b,side,cancel,SearchLimits::new(budget),0,true,None)
 }
 // P005 prototype: two lanes with distinct root ordering and private TTs.
 // It is opt-in for evaluation, not enabled in the UI. One shared start/deadline,
@@ -668,20 +685,20 @@ pub fn best_move_parallel(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchR
     best_move_parallel_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
 }
 pub(crate) fn best_move_parallel_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
-    let start=Instant::now();
+    let limits=SearchLimits::new(budget);
     if cancel.load(Ordering::Relaxed){return None;}
     if std::thread::available_parallelism().map(|n|n.get()).unwrap_or(1)<2{
-        return search_turn(b,side,cancel,start,budget,0,true,None);
+        return search_turn(b,side,cancel,limits,0,true,None);
     }
     std::thread::scope(|scope|{
         let secondary=std::thread::Builder::new().spawn_scoped(scope,||
-            search_turn(b,side,cancel,start,budget,1,false,None)).ok();
-        let primary=search_turn(b,side,cancel,start,budget,0,true,None);
+            search_turn(b,side,cancel,limits,1,false,None)).ok();
+        let primary=search_turn(b,side,cancel,limits,0,true,None);
         let other=secondary.and_then(|h|h.join().ok()).flatten();
         if cancel.load(Ordering::Relaxed){return None;}
         let mut selected=select_parallel(primary,other)?;
         // Counts are from the selected lane, elapsed time covers both lanes.
-        selected.elapsed_ms=start.elapsed().as_millis() as u64;
+        selected.elapsed_ms=limits.start.elapsed().as_millis() as u64;
         Some(selected)
     })
 }
@@ -723,9 +740,10 @@ pub(crate) struct TurnTelemetry {
 #[allow(dead_code)]
 pub(crate) fn best_move_traced(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration,trace:&mut TurnTelemetry)->Option<SearchResult>{
     *trace=TurnTelemetry::default();
-    search_turn(b,side,cancel,Instant::now(),budget,0,true,Some(trace))
+    search_turn(b,side,cancel,SearchLimits::new(budget),0,true,Some(trace))
 }
-fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,start:Instant,budget:Duration,lane:u8,reuse:bool,mut trace:Option<&mut TurnTelemetry>)->Option<SearchResult>{
+fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8,reuse:bool,mut trace:Option<&mut TurnTelemetry>)->Option<SearchResult>{
+    let SearchLimits {start,budget,max_depth}=limits;
     let deadline=start+budget;let soft=start+budget.min(Duration::from_millis(SOFT_MS));
     if b.full()||cancel.load(Ordering::Relaxed){return None;}
     let shortcut=if b.count()==0{Some(AREA/2)}else{forced(b,side)};
@@ -777,7 +795,7 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,start:Instant,budget:Durati
     let mut search=Search{deadline,cancel,nodes:0,qnodes:0,tt:take_table(reuse),
         killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2],countermoves:[[None;AREA];2]};
     if root.len()>1{
-        for depth in 1..=MAX_DEPTH{
+        for depth in 1..=max_depth{
             if search.stopped()||Instant::now()>=soft{break;}
             if lane!=0&&depth==1{root.swap(0,1);}
             else if let Some(i)=root.iter().position(|m|m.p==best){root.swap(0,i);}
