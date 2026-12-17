@@ -1,0 +1,282 @@
+use super::*;
+use super::{bot::run_cpu, view::recent_moves};
+use std::time::Duration;
+
+#[test]
+fn fullscreen_keeps_the_position_and_turn() {
+    let mut game = Game {
+        mode: Mode::TwoPlayers,
+        ..Game::default()
+    };
+    drop(game.update(Message::Play(112)));
+    drop(game.update(Message::Fullscreen(true)));
+    assert!(game.fullscreen);
+    drop(game.update(Message::Play(113)));
+    drop(game.update(Message::Fullscreen(false)));
+    assert!(!game.fullscreen);
+    assert_eq!(game.turn, Side::X);
+    assert_eq!(game.history, vec![(112, Side::X), (113, Side::O)]);
+}
+
+#[test]
+fn display_preferences_round_trip_and_missing_fields_use_defaults() {
+    let settings = DisplaySettings {
+        appearance: Appearance::Classic,
+        placement: Placement::Intersection,
+    };
+    let restored: DisplaySettings =
+        serde_json::from_slice(&serde_json::to_vec(&settings).unwrap()).unwrap();
+    assert_eq!(restored.appearance, Appearance::Classic);
+    assert_eq!(restored.placement, Placement::Intersection);
+    let defaults: DisplaySettings = serde_json::from_str("{}").unwrap();
+    assert_eq!(defaults.appearance, Appearance::Neon);
+    assert_eq!(defaults.placement, Placement::Cell);
+}
+#[tokio::test(flavor = "current_thread")]
+async fn cancelled_cpu_work_is_skipped() {
+    let cancel = Arc::new(AtomicBool::new(true));
+    assert_eq!(run_cpu(cancel, |_| 42).await, None);
+}
+#[tokio::test(flavor = "current_thread")]
+async fn heavy_cpu_work_is_serialized() {
+    use std::sync::atomic::AtomicUsize;
+    let active = Arc::new(AtomicUsize::new(0));
+    let worker = |active: Arc<AtomicUsize>| async move {
+        run_cpu(Arc::new(AtomicBool::new(false)), move |_| {
+            assert_eq!(active.fetch_add(1, Ordering::SeqCst), 0);
+            std::thread::sleep(Duration::from_millis(10));
+            assert_eq!(active.fetch_sub(1, Ordering::SeqCst), 1);
+        })
+        .await
+    };
+    let (a, b) = tokio::join!(worker(active.clone()), worker(active.clone()));
+    assert_eq!((a, b), (Some(()), Some(())));
+    assert_eq!(active.load(Ordering::SeqCst), 0);
+}
+#[tokio::test(flavor = "current_thread")]
+async fn cancellation_during_cpu_work_discards_result() {
+    let cancel = Arc::new(AtomicBool::new(false));
+    assert_eq!(
+        run_cpu(cancel, |flag| {
+            flag.store(true, Ordering::Relaxed);
+            42
+        })
+        .await,
+        None
+    );
+}
+#[test]
+fn engine_thinking_keeps_turn_heading_and_explicit_status() {
+    let mut g = Game::default();
+    assert_eq!(g.heading(), "Lượt X");
+    drop(g.play(112));
+    assert!(g.thinking);
+    assert_eq!(g.heading(), "Lượt O");
+    assert_eq!(g.status, "Bot Rust đang suy nghĩ…");
+    drop(g.reset());
+    g.human = Side::O;
+    drop(g.start_ai());
+    assert!(g.thinking);
+    assert_eq!(g.heading(), "Lượt X");
+    assert_eq!(g.status, "Bot Rust đang suy nghĩ…");
+    g.mode = Mode::AiProvider;
+    assert_eq!(g.heading(), "X đang suy nghĩ");
+}
+
+#[test]
+fn engine_result_keeps_stats_and_coordinate_without_repeating_the_badge() {
+    let mut game = Game::default();
+    drop(game.play(112));
+    let reply = BotReply {
+        pos: 113,
+        source: "Rust Expert · sâu 6 · 123456 nút · 1700 ms".into(),
+    };
+    drop(game.update(Message::Done(game.generation, Some(reply))));
+    assert_eq!(
+        game.status,
+        format!("Sâu 6 · 123456 nút · 1700 ms · {}", coordinate(113))
+    );
+}
+
+#[test]
+fn recent_moves_use_real_numbers_in_newest_first_pairs() {
+    let mut history = Vec::new();
+    assert!(recent_moves(&history).is_empty());
+    for n in 1..=N * N {
+        history.push((n - 1, if n % 2 == 1 { Side::X } else { Side::O }));
+        let moves = recent_moves(&history);
+        assert_eq!(moves.len(), n.min(6));
+        for (i, &(number, p, s)) in moves.iter().enumerate() {
+            assert_eq!(number, n - i);
+            assert_eq!((p, s), history[number - 1]);
+        }
+    }
+}
+#[test]
+fn history_coordinates_are_one_based() {
+    assert_eq!(coordinate(0), "01, 01");
+    assert_eq!(coordinate(112), "08, 08");
+    assert_eq!(coordinate(224), "15, 15");
+}
+#[test]
+fn depth_changes_preserve_the_active_turn_and_survive_new_games() {
+    let mut game = Game::default();
+    assert_eq!(game.max_depth, 12);
+    drop(game.update(Message::Play(112)));
+    let id = game.generation;
+    for depth in 0..=13 {
+        drop(game.update(Message::DepthChanged(depth)));
+        assert_eq!(game.max_depth, depth.clamp(1, 12));
+    }
+    drop(game.update(Message::DepthChanged(5)));
+    assert_eq!(game.board.count(), 1);
+    assert_eq!(game.generation, id);
+    assert!(game.thinking && !game.cancel.load(Ordering::Relaxed));
+    drop(game.update(Message::New));
+    assert_eq!(game.max_depth, 5);
+    drop(game.update(Message::Mode(Mode::TwoPlayers)));
+    drop(game.update(Message::Mode(Mode::Engine)));
+    assert_eq!(game.max_depth, 5);
+}
+#[tokio::test(flavor = "current_thread")]
+async fn offline_bot_uses_selected_depth() {
+    let mut board = Board::default();
+    assert!(board.put(112, Side::X));
+    for depth in [1, 2] {
+        let reply = run_bot(
+            board.clone(),
+            Side::O,
+            Mode::Engine,
+            provider::Config::default(),
+            depth,
+            Arc::new(AtomicBool::new(false)),
+        )
+        .await
+        .unwrap();
+        assert!(board.empty(reply.pos));
+        assert!(
+            reply.source.contains(&format!("sâu {depth} ·")),
+            "{}",
+            reply.source
+        );
+    }
+}
+#[test]
+fn stale_result_does_not_change_board() {
+    let mut g = Game::default();
+    let id = g.generation;
+    drop(g.reset());
+    drop(g.update(Message::Done(
+        id,
+        Some(BotReply {
+            pos: 0,
+            source: "old".into(),
+        }),
+    )));
+    assert_eq!(g.board.count(), 0);
+}
+#[test]
+fn undo_pair_and_turn() {
+    let mut g = Game::default();
+    g.place(112);
+    g.place(113);
+    drop(g.undo());
+    assert_eq!(g.board.count(), 0);
+    assert_eq!(g.turn, Side::X);
+}
+
+#[test]
+fn provider_change_resets_endpoint_and_rejects_stale_connection_test() {
+    let mut g = Game::default();
+    g.config.base = "http://localhost:9999".into();
+    g.config.model = "old".into();
+    let previous = g.test_revision;
+    drop(g.update(Message::Provider(provider::Provider::OpenAiCompatible)));
+    assert_eq!(g.config.base, "http://127.0.0.1:8080");
+    assert!(g.config.model.is_empty());
+    assert_ne!(g.test_revision, previous);
+    drop(g.update(Message::TestDone(previous, Ok("stale".into()))));
+    assert_eq!(g.connection, "Chưa kiểm tra");
+}
+#[tokio::test(flavor = "current_thread")]
+async fn provider_forced_move_bypasses_invalid_endpoint() {
+    for opponent in [Side::X, Side::O] {
+        let mut b = Board::default();
+        for pos in 0..4 {
+            assert!(b.put(pos, opponent));
+        }
+        let config = provider::Config {
+            base: "invalid".into(),
+            ..provider::Config::default()
+        };
+        let reply = run_bot(
+            b,
+            Side::X,
+            Mode::AiProvider,
+            config,
+            engine::MAX_DEPTH,
+            Arc::new(AtomicBool::new(false)),
+        )
+        .await
+        .unwrap();
+        assert_eq!(reply.pos, 4);
+        assert!(reply.source.contains("bắt buộc"));
+    }
+}
+#[tokio::test(flavor = "current_thread")]
+async fn provider_http_failure_falls_back_to_real_rust_engine() {
+    for p in provider::Provider::ALL {
+        let server =
+            provider::mock::serve("503 Service Unavailable", "", "{}".into(), Duration::ZERO);
+        let mut b = Board::default();
+        assert!(b.put(112, Side::X));
+        let reply = run_bot(
+            b.clone(),
+            Side::O,
+            Mode::AiProvider,
+            server.config(p),
+            1,
+            Arc::new(AtomicBool::new(false)),
+        )
+        .await
+        .unwrap();
+        assert!(b.empty(reply.pos));
+        assert!(reply.source.contains("HTTP 503"));
+        assert!(reply.source.contains("Rust Expert · sâu 1 ·"));
+        assert!(server.join().line.starts_with("POST "));
+    }
+}
+#[tokio::test(flavor = "current_thread")]
+async fn provider_cancel_in_flight_discards_reply_without_fallback() {
+    let p = provider::Provider::OpenAiCompatible;
+    let server = provider::mock::serve(
+        "200 OK",
+        "",
+        provider::mock::reply(p, r#"{"row":8,"col":8}"#),
+        Duration::from_secs(2),
+    );
+    let cancel = Arc::new(AtomicBool::new(false));
+    let stop = async {
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while !server.arrived.load(Ordering::Acquire) {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("provider request did not reach fixture");
+        cancel.store(true, Ordering::Relaxed);
+    };
+    let (reply, ()) = tokio::join!(
+        run_bot(
+            Board::default(),
+            Side::X,
+            Mode::AiProvider,
+            server.config(p),
+            engine::MAX_DEPTH,
+            cancel.clone()
+        ),
+        stop
+    );
+    assert!(reply.is_none());
+    server.join();
+}

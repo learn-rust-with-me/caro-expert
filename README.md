@@ -361,11 +361,13 @@ Benchmark gồm 4 thế cờ, mỗi thế chạy 2 lần, in độ sâu thực t
 
 ## Điều khiển
 
-- Nhấn vào ô trống trên bàn cờ để đánh. Tọa độ từng nước được hiển thị trong **Nước gần đây**.
+- Chọn **Neon Arena** hoặc **Cổ điển** trong menu **Giao diện**. Chọn **Giữa ô** hoặc **Giao điểm** rồi nhấn vị trí trống trên bàn cờ để đánh. Hai lựa chọn hiển thị được lưu cho lần mở sau.
+- Bấm **Toàn màn hình** để mở rộng bàn cờ. Bấm **Thoát toàn màn hình** hoặc nhấn Esc để trở về bố cục thường mà vẫn giữ ván đang chơi.
+- Bảng **Nước đi** hiển thị sáu nước gần nhất, từ mới đến cũ, với số nước, quân và hàng/cột. Dấu trên quân và nhãn hàng/cột giúp tìm nước mới nhất trên bàn cờ.
 - Ô gần nhất có chấm sáng; các quân thắng được tô xanh.
 - Hoàn tác một nước khi chơi hai người, hoặc về lượt người chơi gần nhất khi đấu AI (kể cả khi AI đang suy nghĩ).
 - Ván mới, đổi bên hoặc đổi chế độ sẽ reset bàn. Mỗi yêu cầu AI có ID riêng; bỏ kết quả cũ khi reset/undo, hủy tìm kiếm bằng atomic flag. Mô hình AI nhận bản sao bàn cờ; không thay đổi trực tiếp state.
-- Kéo **Độ sâu tìm kiếm** từ 1 đến 12 ply, mỗi nấc 1 ply (một nước của một bên). Mức mới áp dụng từ lượt bot tiếp theo và được giữ khi tạo ván mới trong cùng phiên. Đây là giới hạn tìm kiếm chiến lược. Bot có thể dừng sớm hoặc phân tích sâu hơn ở các nhánh chiến thuật.
+- Kéo **Độ sâu tìm kiếm** từ 1 đến 12 ply hoặc dùng **−** và **+** để chỉnh từng 1 ply. Mức mới áp dụng từ lượt bot tiếp theo và được giữ khi tạo ván mới trong cùng phiên. Đây là giới hạn tìm kiếm chiến lược. Bot có thể dừng sớm hoặc phân tích sâu hơn ở các nhánh chiến thuật.
 - Trong chế độ AI Provider, thanh kéo chỉ điều chỉnh bot Rust dự phòng. Thay URL/model có hiệu lực ở yêu cầu kế tiếp. Chế độ hai người ẩn thanh kéo.
 - Mọi phân tích CPU của Rust/Ollama chạy qua worker Tokio `spawn_blocking` có gate một tác vụ CPU nặng; HTTP vẫn async. Canvas cache tách khỏi hover. Chưa có đo độ trễ GUI thực tế.
 
@@ -373,10 +375,17 @@ Benchmark gồm 4 thế cờ, mỗi thế chạy 2 lần, in độ sâu thực t
 
 ```text
 src/
-  main.rs       State, Message, update, view, job lifecycle
+  main.rs       Khởi động Iced và cấu hình cửa sổ
+  app/
+    mod.rs      Trạng thái ván và xử lý sự kiện
+    view.rs     Bố cục cửa sổ, bảng nước đi và các điều khiển
+    bot.rs      Tác vụ bot chạy nền, hủy lượt và chuyển sang bot dự phòng
+    display.rs  Đọc và lưu tùy chọn hiển thị
+    tests.rs    Kiểm thử hành vi ứng dụng
   board.rs      Luật và board 15x15, Zobrist hash
   engine.rs     Expert-only, packed threat lookup và PVS
   lib.rs        API dùng chung cho app và benchmark
+  arena_theme.rs  Bảng màu và kiểu widget
   provider.rs   Ollama/OpenAI-compatible HTTP, timeout, JSON validation
   ui_board.rs   Iced Canvas và hit-testing
 examples/expert_bench.rs  Benchmark release
