@@ -2,9 +2,9 @@
 
 Ứng dụng desktop Rust + Iced 0.14 cho cờ Caro Freestyle 15×15. Chơi với Engine Rust, AI Provider hoặc người chơi thứ hai. Giao diện Neon Arena dùng Tiny-Skia. Chạy từ mã nguồn bằng `cargo run --locked --release`.
 
-## CARO 1.2.1
+## CARO 1.2.2
 
-[Tải gói DEB cho Ubuntu 24.04 amd64](https://github.com/learn-rust-with-me/caro-expert/releases/tag/v1.2.1) · [CARO trên Snap Store](https://snapcraft.io/caro-expert)
+[Tải DEB cho Ubuntu 24.04 amd64 hoặc EXE cho Windows x64](https://github.com/learn-rust-with-me/caro-expert/releases/tag/v1.2.2) · [CARO trên Snap Store](https://snapcraft.io/caro-expert)
 
 Tab **Nước đi** có lịch sử đầy đủ, cuộn để xem các nước cũ và bốn nút **Trước**, **Dừng**, **Chạy**, **Sau** để phát lại ván. [Ghi chú phát hành](RELEASE-NOTES.md)
 

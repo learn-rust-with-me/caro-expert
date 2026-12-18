@@ -1,12 +1,20 @@
 name: caro-expert
 title: CARO
 base: core24
-version: '1.2.1'
-summary: Play freestyle Caro against a Rust bot or a friend
+version: '1.2.2'
+summary: Play 15 × 15 Caro against an offline bot or a friend
 description: |
-  Play freestyle Caro (Gomoku) on a 15 × 15 board. Choose between an offline
-  Rust engine, two players on the same computer, and a compatible local AI
-  provider. Save games, review every move, and replay the game automatically.
+  Play freestyle Caro (Gomoku) on a 15 × 15 board. Make a line of five or
+  more to win.
+
+  * Play offline against the built-in Rust bot with adjustable search depth,
+    share the board with a friend, or connect to a compatible local AI provider.
+  * Switch between Neon Arena's X and O marks and a Classic wooden board
+    with black and white stones.
+  * Save named games locally. Pick any move in the history to review the
+    position, ask the Rust bot for a hint, or play back the game automatically.
+
+  The desktop interface is in Vietnamese.
 license: Apache-2.0
 icon: snap/gui/caro-expert.svg
 source-code: https://github.com/learn-rust-with-me/caro-expert

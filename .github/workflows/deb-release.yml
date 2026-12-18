@@ -1,17 +1,17 @@
-name: Ubuntu DEB release
+name: Ubuntu and Windows release
 
 on:
   push:
     tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: deb-release-${{ github.ref }}
+  group: desktop-release-${{ github.ref }}
 
 jobs:
-  release:
+  ubuntu:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -34,12 +34,74 @@ jobs:
           desktop-file-validate "$RUNNER_TEMP/caro-deb/usr/share/applications/caro-expert.desktop"
           test "$(cat "$RUNNER_TEMP/caro-deb/usr/share/doc/caro-expert/revision.txt")" = "$(git rev-parse HEAD)"
           (cd target/deb && sha256sum --check "${asset##*/}.sha256")
-      - name: Publish tagged release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ubuntu-release
+          path: target/deb/caro-expert_*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          toolchain: '1.94.0'
+      - run: cargo test --locked --all-targets
+      - name: Build and package Windows x64
+        shell: pwsh
+        run: |
+          cargo build --locked --release --bin caro-iced
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $stage = Join-Path $env:RUNNER_TEMP 'caro-windows'
+          python tools/stage_release_notices.py "$stage" x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundle = Join-Path $stage 'usr/share/doc/caro-expert'
+          $revision = git rev-parse HEAD
+          Set-Content -Path (Join-Path $bundle 'revision.txt') -Value $revision -Encoding ascii
+          New-Item -ItemType Directory -Force target/windows-release | Out-Null
+          Copy-Item target/release/caro-iced.exe (Join-Path $bundle 'caro-iced.exe')
+          $exe = "target/windows-release/caro-expert-${version}-windows-x64.exe"
+          $zip = "target/windows-release/caro-expert-${version}-windows-x64.zip"
+          Copy-Item target/release/caro-iced.exe $exe
+          Compress-Archive -Path "$bundle/*" -DestinationPath $zip
+          foreach ($asset in $exe, $zip) {
+            $hash = (Get-FileHash -Algorithm SHA256 $asset).Hash.ToLowerInvariant()
+            Set-Content -Path "$asset.sha256" -Value "$hash  $(Split-Path -Leaf $asset)" -Encoding ascii
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-release
+          path: target/windows-release/*
+          if-no-files-found: error
+
+  release:
+    needs: [ubuntu, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: '*-release'
+          path: release-assets
+          merge-multiple: true
+      - name: Verify and publish tagged release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          asset="target/deb/caro-expert_${GITHUB_REF_NAME#v}-1_amd64.deb"
-          awk -v heading="# CARO ${GITHUB_REF_NAME#v}" '$0 == heading {show=1; next} /^# / && show {exit} show' RELEASE-NOTES.md > "$RUNNER_TEMP/caro-release.md"
+          version="${GITHUB_REF_NAME#v}"
+          deb="caro-expert_${version}-1_amd64.deb"
+          windows="caro-expert-${version}-windows-x64"
+          (cd release-assets && sha256sum --check "$deb.sha256" "$windows.exe.sha256" "$windows.zip.sha256")
+          unzip -p "release-assets/$windows.zip" caro-iced.exe | cmp - "release-assets/$windows.exe"
+          awk -v heading="# CARO $version" '$0 == heading {show=1; next} /^# / && show {exit} show' RELEASE-NOTES.md > "$RUNNER_TEMP/caro-release.md"
           test -s "$RUNNER_TEMP/caro-release.md"
-          gh release create "$GITHUB_REF_NAME" "$asset" "$asset.sha256" \
-            --verify-tag --title "CARO ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/caro-release.md"
+          gh release create "$GITHUB_REF_NAME" release-assets/* \
+            --verify-tag --title "CARO $version" --notes-file "$RUNNER_TEMP/caro-release.md"

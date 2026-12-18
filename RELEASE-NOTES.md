@@ -1,3 +1,9 @@
+# CARO 1.2.2
+
+- Icon CARO mới dùng quân X xanh ngọc và O tím hồng của Neon Arena.
+- Trang Snap Store có mô tả mới và ảnh chụp chế độ đấu với bot Rust, xem lại nước đi và đấu hai người trên bàn Cổ điển.
+- Bản phát hành có gói DEB cho Ubuntu 24.04 LTS amd64 và EXE cho Windows x64. Gói ZIP Windows đi kèm giấy phép và thông báo của các thành phần bên thứ ba.
+
 # CARO 1.2.1
 
 - Neon Arena có giao diện mới với ba tab **Nước đi**, **Thư viện** và **Thiết lập**.
