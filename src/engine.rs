@@ -12,7 +12,9 @@ const ROOT_WIDTH: usize = 16;
 // Shared turn clock: tactical stages never restart the full budget.
 pub const TACTICAL_MAX_PLY: u8 = 24;
 const Q_DEPTH: u8 = 6;
-const SOFT_MS: u64 = 1050;
+// Aim to finish deepening around 750 ms. A depth already in progress can
+// still use the rest of the turn if its cost was underestimated.
+const SOFT_MS: u64 = 750;
 const VCF_MS: u64 = 140;
 const VCT_MS: u64 = 240;
 const DEFENSE_MS: u64 = 160;
@@ -36,6 +38,19 @@ pub struct SearchResult {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Candidate { p: usize, rank: i32, forcing: bool, critical: bool }
+
+impl Candidate {
+    fn compare(a: &Self, b: &Self) -> std::cmp::Ordering {
+        b.rank.cmp(&a.rank).then(a.p.cmp(&b.p))
+    }
+
+    fn sort(moves: &mut [Self], preferred: Option<usize>) {
+        moves.sort_unstable_by(Self::compare);
+        if let Some(q) = preferred {
+            if let Some(i) = moves.iter().position(|m| m.p == q) { moves.swap(0, i); }
+        }
+    }
+}
 
 // The eight neighbours of a virtual move are encoded as eight 2-bit cells.
 // 0 = empty, 1 = X, 2 = O, 3 = board boundary. Cache both players' patterns.
@@ -122,8 +137,35 @@ impl Threat {
 }
 #[derive(Clone, Copy, Default)]
 struct LineRef { id: usize, offset: usize }
-// Geometry and lookup tables are constructed once and reused between turns.
-type CellMask = [u64; AREA.div_ceil(64)];
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct CellMask([u64; AREA.div_ceil(64)]);
+
+impl CellMask {
+    fn insert(&mut self, q: usize) {
+        self.0[q / 64] |= 1 << (q % 64);
+    }
+
+    fn contains(&self, q: usize) -> bool {
+        self.0[q / 64] & (1 << (q % 64)) != 0
+    }
+
+    fn merge(&mut self, other: Self) {
+        for (word, mask) in self.0.iter_mut().zip(other.0) { *word |= mask; }
+    }
+
+    fn indices(self) -> impl Iterator<Item = usize> {
+        self.0.into_iter().enumerate().flat_map(|(word, mut bits)| {
+            std::iter::from_fn(move || {
+                if bits == 0 { return None; }
+                let cell = word * 64 + bits.trailing_zeros() as usize;
+                bits &= bits - 1;
+                Some(cell)
+            })
+        })
+    }
+}
+
 // Rows, columns and both sets of diagonals fit in a single line mask.
 const _: () = assert!(6 * N - 2 <= u128::BITS as usize);
 
@@ -136,21 +178,29 @@ fn line_ids(mut mask: u128) -> impl Iterator<Item = usize> {
     })
 }
 
-fn marked_cells(mask: CellMask) -> impl Iterator<Item = usize> {
-    mask.into_iter().enumerate().flat_map(|(word, mut bits)| {
-        std::iter::from_fn(move || {
-            if bits == 0 { return None; }
-            let cell = word * 64 + bits.trailing_zeros() as usize;
-            bits &= bits - 1;
-            Some(cell)
-        })
+// Packed line masks use one bit at the low end of each two-bit cell.
+fn line_cells(line: &[usize], mut mask: u32) -> impl Iterator<Item = usize> {
+    std::iter::from_fn(move || {
+        if mask == 0 { return None; }
+        let offset = (mask.trailing_zeros() / 2) as usize;
+        mask &= mask - 1;
+        Some(line[offset])
     })
 }
 
-struct Lines { cells: Vec<Vec<usize>>, masks: Vec<CellMask>, by_cell: [[LineRef; 4]; AREA], neighbors: Vec<Vec<usize>> }
+// Geometry and lookup tables are constructed once and reused between turns.
+struct Lines {
+    cells: Vec<Vec<usize>>,
+    by_cell: [[LineRef; 4]; AREA],
+    neighbors: [CellMask; AREA],
+}
 impl Lines {
     fn new() -> Self {
-        let mut out = Self { cells: Vec::new(), masks: Vec::new(), by_cell: [[LineRef::default(); 4]; AREA], neighbors: Vec::with_capacity(AREA) };
+        let mut out = Self {
+            cells: Vec::new(),
+            by_cell: [[LineRef::default(); 4]; AREA],
+            neighbors: [CellMask::default(); AREA],
+        };
         for (dir, (dr, dc)) in DIRS.into_iter().enumerate() {
             for p in 0..AREA {
                 let (r, c) = ((p/N) as isize, (p%N) as isize);
@@ -161,20 +211,15 @@ impl Lines {
                     out.by_cell[q][dir] = LineRef { id: out.cells.len(), offset: line.len() };
                     line.push(q); rr += dr; cc += dc;
                 }
-                let mut mask = CellMask::default();
-                for &q in &line { mask[q / 64] |= 1 << (q % 64); }
-                out.masks.push(mask);
                 out.cells.push(line);
             }
         }
         for p in 0..AREA {
             let (r,c) = ((p/N) as isize, (p%N) as isize);
-            let mut neighbors = Vec::with_capacity(24);
             for dr in -2..=2 { for dc in -2..=2 {
                 if dr == 0 && dc == 0 { continue; }
-                if let Some(q) = index(r+dr,c+dc) { neighbors.push(q); }
+                if let Some(q) = index(r+dr,c+dc) { out.neighbors[p].insert(q); }
             }}
-            out.neighbors.push(neighbors);
         }
         out
     }
@@ -192,26 +237,25 @@ fn pack_line(b: &Board, cells: &[usize]) -> u64 {
     bits
 }
 const EVEN: u64 = 0x5555_5555_5555_5555;
-// Exact hole mask and conservative four seed for each side, computed on one
-// packed line. Hole bits are aligned to the empty cell, not the window start.
-// Both masks are incremental: search nodes never scan every packed line just
-// to ask whether a three-stone seed exists.
-#[derive(Clone,Copy,Debug,Default,PartialEq,Eq)]
-struct LineTactics{holes:[u64;2],seeds:[bool;2]}
-fn side_tactics(own:u64,blocked:u64,empty:u64)->(u64,bool){
+// Two bits per cell after stripping the four boundary cells. Holes identify
+// winning cells. Seeds identify starts of unblocked windows with >= 3 stones.
+const _: () = assert!(2 * N <= u32::BITS as usize);
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct LineTactics {
+    holes: [u32; 2],
+    seeds: [u32; 2],
+}
+fn side_tactics(own:u64,blocked:u64,empty:u64)->(u32,u32){
     let (a,b,c,d,e)=(own,own>>2,own>>4,own>>6,own>>8);
     let holes=(empty & b & c & d & e)
         | ((a & (empty>>2) & c & d & e)<<2)
         | ((a & b & (empty>>4) & d & e)<<4)
         | ((a & b & c & (empty>>6) & e)<<6)
         | ((a & b & c & d & (empty>>8))<<8);
-    let seed=if holes!=0{true}else{
-        let good=!(blocked | (blocked>>2) | (blocked>>4) | (blocked>>6) | (blocked>>8)) & EVEN;
-        let triple=(a & b & (c|d|e)) | (a & c & (d|e)) | (a & d & e)
-            | (b & c & (d|e)) | (b & d & e) | (c & d & e);
-        good & triple != 0
-    };
-    (holes>>8,seed)
+    let good=!(blocked | (blocked>>2) | (blocked>>4) | (blocked>>6) | (blocked>>8));
+    let triple=(a & b & (c|d|e)) | (a & c & (d|e)) | (a & d & e)
+        | (b & c & (d|e)) | (b & d & e) | (c & d & e);
+    ((holes >> 8) as u32, ((good & triple) >> 8) as u32)
 }
 fn line_tactics(bits:u64)->LineTactics{
     let x=bits & EVEN;let o=(bits>>1)&EVEN;
@@ -223,12 +267,19 @@ fn line_tactics(bits:u64)->LineTactics{
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 struct TacticalLines { wins: [u128; 2], seeds: [u128; 2] }
 
+#[derive(Debug, PartialEq, Eq)]
+enum WinningHoles {
+    None,
+    One(usize),
+    Multiple,
+}
+
 impl TacticalLines {
     fn update(&mut self, id: usize, old: LineTactics, new: LineTactics) {
         let bit = 1u128 << id;
         for side in 0..2 {
             if (new.holes[side] != 0) != (old.holes[side] != 0) { self.wins[side] ^= bit; }
-            if new.seeds[side] != old.seeds[side] { self.seeds[side] ^= bit; }
+            if (new.seeds[side] != 0) != (old.seeds[side] != 0) { self.seeds[side] ^= bit; }
         }
     }
 }
@@ -274,7 +325,7 @@ fn line_score(b: &Board, cells: &[usize]) -> i32 {
 // Undo restores the previous four line scores without rescanning them.
 struct Undo {
     pos: usize, scores: [i32; 4], tactics: [LineTactics;4],
-    total: i32, active: TacticalLines,
+    total: i32, active: TacticalLines, nearby: CellMask,
 }
 #[derive(Clone, Copy, Default)]
 struct CachedLine {
@@ -285,7 +336,7 @@ struct CachedLine {
 struct Position<'a> {
     b: Board, lines: &'a Lines, patterns: &'static [u64],
     scores: Vec<i32>, total: i32, packed: Vec<u64>, tactics: Vec<LineTactics>,
-    active: TacticalLines, nearby: [u8; AREA], history: Vec<Undo>,
+    active: TacticalLines, nearby: CellMask, history: Vec<Undo>,
     // Packed cells include both boundaries and determine both the score and the tactics.
     // Entries survive undo and can be reused in sibling variations of this turn.
     line_cache: Vec<CachedLine>,
@@ -302,9 +353,9 @@ impl<'a> Position<'a> {
         for (id, &line) in tactics.iter().enumerate() {
             active.update(id, LineTactics::default(), line);
         }
-        let mut nearby = [0u8; AREA];
+        let mut nearby = CellMask::default();
         for p in 0..AREA {
-            if b.cells[p] != 0 { for &q in &lines.neighbors[p] { nearby[q] += 1; } }
+            if b.cells[p] != 0 { nearby.merge(lines.neighbors[p]); }
         }
         Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, tactics, active, nearby, history: Vec::with_capacity(MAX_SEARCH_PLY.max(TACTICAL_MAX_PLY as usize + 2)),
             line_cache: vec![CachedLine::default(); 1 << LINE_CACHE_BITS] }
@@ -335,16 +386,17 @@ impl<'a> Position<'a> {
         self.history.push(Undo {
             pos: p, scores: refs.map(|r| self.scores[r.id]),
             tactics:refs.map(|r|self.tactics[r.id]),total:self.total,
-            active: self.active,
+            active: self.active, nearby: self.nearby,
         });
-        for &q in &self.lines.neighbors[p] { self.nearby[q] += 1; }
+        // Restore the union on undo, including overlapping neighborhoods.
+        self.nearby.merge(self.lines.neighbors[p]);
         self.rescore(p);
     }
     fn undo(&mut self, p: usize) {
         let old = self.history.pop().expect("search undo must follow play");
         assert_eq!(old.pos,p);
         self.b.remove(p);
-        for &q in &self.lines.neighbors[p] { self.nearby[q] -= 1; }
+        self.nearby = old.nearby;
         for (i,r) in self.lines.by_cell[p].into_iter().enumerate() {
             self.packed[r.id] &= !(3u64 << (2*(r.offset+4)));
             self.scores[r.id] = old.scores[i];
@@ -352,6 +404,9 @@ impl<'a> Position<'a> {
         }
         self.total = old.total;
         self.active = old.active;
+    }
+    fn nearby_moves(&self) -> impl Iterator<Item = usize> {
+        self.nearby.indices().filter(|&q| self.b.empty(q))
     }
     fn eval(&self, side: Side) -> i32 {
         (if side == Side::X { self.total } else { -self.total }).clamp(-WIN/2, WIN/2)
@@ -367,32 +422,39 @@ impl<'a> Position<'a> {
         }
         [Threat::unpack(sum as u32), Threat::unpack((sum >> 32) as u32)]
     }
-    // Enumerate exact holes from affected lines, deduplicate intersections,
-    // then emit in ascending board-index order as before. No threat lookups
-    // for every empty square when a winning line already identifies the holes.
-    fn winning_moves(&self,side:Side)->Vec<usize>{
-        if !self.has_win(side){return Vec::new();}
-        let i=side_idx(side);let mut cells=CellMask::default();
-        for id in line_ids(self.active.wins[i]){
-            let mut mask=self.tactics[id].holes[i];
-            while mask!=0{
-                let offset=(mask.trailing_zeros()/2) as usize;
-                mask&=mask-1;
-                let q=self.lines.cells[id][offset];
-                debug_assert!(self.b.empty(q));
-                cells[q/64]|=1u64<<(q%64);
-            }
-        }
-        marked_cells(cells).collect()
+    // Crossings may supply the same winning cell from multiple directions.
+    fn line_holes(&self, side: Side) -> impl Iterator<Item = usize> {
+        let i = side_idx(side);
+        line_ids(self.active.wins[i]).flat_map(move |id| {
+            line_cells(&self.lines.cells[id], self.tactics[id].holes[i])
+        })
     }
-    // Making a four requires three stones already on one unblocked line of five.
-    // Only those lines can supply forcing moves or double-hole builders.
-    fn seed_cells(&self, lines: u128) -> impl Iterator<Item = usize> {
+    // A forced response needs only the first two distinct cells, in any order.
+    fn winning_holes(&self, side: Side) -> WinningHoles {
+        let mut holes = self.line_holes(side);
+        let Some(first) = holes.next() else { return WinningHoles::None; };
+        if holes.any(|q| q != first) { WinningHoles::Multiple } else { WinningHoles::One(first) }
+    }
+    fn winning_moves(&self, side: Side) -> Vec<usize> {
+        let mut cells = CellMask::default();
+        for q in self.line_holes(side) { cells.insert(q); }
+        cells.indices().collect()
+    }
+    // Expand only the five-cell windows that can make a four. With at least
+    // three stones in five, each remaining empty is within two of a stone.
+    fn seed_cells<const S: usize>(&self, sides: [Side; S]) -> impl Iterator<Item = usize> {
+        let indices = sides.map(side_idx);
+        let lines = indices.iter().fold(0, |mask, &i| mask | self.active.seeds[i]);
         let mut cells = CellMask::default();
         for id in line_ids(lines) {
-            for (word, line) in cells.iter_mut().zip(self.lines.masks[id]) { *word |= line; }
+            let starts = indices.iter().fold(0, |mask, &i| mask | self.tactics[id].seeds[i]);
+            let pairs = starts | (starts << 2);
+            let span = pairs | (pairs << 4) | (starts << 8);
+            let packed = (self.packed[id] >> 8) as u32;
+            let empty = span & !(packed | (packed >> 1));
+            for q in line_cells(&self.lines.cells[id], empty) { cells.insert(q); }
         }
-        marked_cells(cells)
+        cells.indices()
     }
     fn can_make_four(&self,side:Side)->bool{self.active.seeds[side_idx(side)] != 0}
     fn rank(&self,p:usize,a:Threat,d:Threat)->Candidate{
@@ -403,6 +465,15 @@ impl<'a> Position<'a> {
             forcing:a.forcing(),critical:a.critical()||d.critical()}
     }
     fn ordered(&self,side:Side,limit:usize,preferred:Option<usize>)->Vec<Candidate>{
+        let mut moves=self.selected(side,limit);
+        // Immediate moves retain board order and ignore the ordering hint.
+        if self.has_win(side)||self.has_win(side.other()){return moves;}
+        Candidate::sort(&mut moves, preferred);
+        moves
+    }
+    // Select the same width-limited set without sorting it: search applies its
+    // own history/killer ordering immediately afterward.
+    fn selected(&self,side:Side,limit:usize)->Vec<Candidate>{
         if self.b.count()==0{return vec![Candidate{p:AREA/2,rank:0,forcing:false,critical:false}];}
         // Immediate moves supersede the width limit and ordering hints. The
         // line masks already identify every such square in board-index order.
@@ -417,21 +488,22 @@ impl<'a> Position<'a> {
                 }).collect();
             }
         }
-        let mut critical=Vec::new();let mut quiet=Vec::with_capacity(AREA);
-        for p in 0..AREA{
-            if !self.b.empty(p)||self.nearby[p]==0{continue;}
-            let t=self.threats(p);let a=t[side_idx(side)];let d=t[side_idx(side.other())];
-            let m=self.rank(p,a,d);
+        let mut critical = Vec::new();
+        let mut quiet = Vec::with_capacity(AREA);
+        for p in self.nearby_moves() {
+            let t = self.threats(p);
+            let m = self.rank(p, t[side_idx(side)], t[side_idx(side.other())]);
             if m.critical { critical.push(m); } else { quiet.push(m); }
         }
-        let cmp=|a:&Candidate,b:&Candidate|b.rank.cmp(&a.rank).then(a.p.cmp(&b.p));
         // Width is soft: retain all immediate four/double-three attacks and defenses.
-        let keep=limit.saturating_sub(critical.len());
-        if keep==0{quiet.clear();}
-        else if quiet.len()>keep{quiet.select_nth_unstable_by(keep,cmp);quiet.truncate(keep);}
-        critical.extend(quiet);critical.sort_unstable_by(cmp);
-        if let Some(q)=preferred{if let Some(i)=critical.iter().position(|m|m.p==q){critical.swap(0,i);}}
-        critical
+        let keep = limit.saturating_sub(critical.len());
+        if keep == 0 { return critical; }
+        if quiet.len() > keep {
+            quiet.select_nth_unstable_by(keep, Candidate::compare);
+            quiet.truncate(keep);
+        }
+        quiet.extend(critical);
+        quiet
     }
     // Qsearch only consumes forcing moves, plus quiet moves on the four
     // radius-four lines of the first opposing double-hole builder (if any).
@@ -440,8 +512,7 @@ impl<'a> Position<'a> {
     fn q_candidates(&self,side:Side)->Option<(Vec<Candidate>,Vec<usize>)>{
         let mut moves=Vec::new();let mut builders=Vec::new();
         let own=side_idx(side);let opp=side_idx(side.other());
-        for q in self.seed_cells(self.active.seeds[own] | self.active.seeds[opp]){
-            if !self.b.empty(q)||self.nearby[q]==0{continue;}
+        for q in self.seed_cells([side, side.other()]) {
             let t=self.threats(q);let a=t[own];let d=t[opp];
             if a.fours>=2{return None;}
             if d.fours>=2{builders.push(q);}
@@ -455,7 +526,7 @@ impl<'a> Position<'a> {
                 let lo=r.offset.saturating_sub(4);
                 let hi=(r.offset+4).min(line.len()-1);
                 for &q in &line[lo..=hi]{
-                    if (dir!=0&&q==first)||!self.b.empty(q)||self.nearby[q]==0{continue;}
+                    if (dir!=0&&q==first)||!self.b.empty(q)||!self.nearby.contains(q){continue;}
                     debug_assert!(affects_builder(q,first));
                     let t=self.threats(q);let a=t[own];
                     if !a.forcing(){moves.push(self.rank(q,a,t[opp]));}
@@ -468,8 +539,8 @@ impl<'a> Position<'a> {
     }
     fn builders(&self,side:Side)->Vec<usize>{
         if !self.can_make_four(side){return Vec::new();}
-        self.seed_cells(self.active.seeds[side_idx(side)])
-            .filter(|&q|self.b.empty(q)&&self.nearby[q]>0&&self.threats(q)[side_idx(side)].fours>=2).collect()
+        self.seed_cells([side])
+            .filter(|&q|self.threats(q)[side_idx(side)].fours>=2).collect()
     }
     fn builder_survives(&self,side:Side,builders:&[usize])->bool{
         builders.iter().any(|&q|self.b.empty(q)&&self.threats(q)[side_idx(side)].fours>=2)
@@ -513,28 +584,26 @@ impl ProofSearch<'_>{
     fn tick(&mut self)->bool{if self.stopped(){return false;}self.nodes+=1;true}
     fn attack(&mut self,p:&mut Position<'_>,side:Side,remaining:u8)->Option<Proof>{
         if remaining==0||!self.tick()||p.b.full(){return None;}
-        if let Some(pos)=p.winning_moves(side).first().copied(){return Some(Proof{pos,plies:1});}
+        if let Some(pos)=p.line_holes(side).min(){return Some(Proof{pos,plies:1});}
         if remaining<3{return None;}
-        let blocks=p.winning_moves(side.other());
-        if blocks.len()>=2{return None;}
+        let blocks=p.winning_holes(side.other());
+        if blocks == WinningHoles::Multiple { return None; }
         if !self.allow_three&&!p.can_make_four(side){return None;}
         let attack_threes = self.allow_three && remaining >= 5;
         let own = side_idx(side);
         let mut moves = Vec::new();
         let mut consider = |q| {
-            if p.b.empty(q) && p.nearby[q] > 0 {
-                let threat = p.threats(q)[own];
-                if threat.fours > 0 || (attack_threes && threat.threes > 0) {
-                    moves.push((q, threat));
-                }
+            let threat = p.threats(q)[own];
+            if threat.fours > 0 || (attack_threes && threat.threes > 0) {
+                moves.push((q, threat));
             }
         };
-        if let Some(&block) = blocks.first() {
+        if let WinningHoles::One(block) = blocks {
             consider(block);
         } else if attack_threes {
-            (0..AREA).for_each(consider);
+            p.nearby_moves().for_each(consider);
         } else {
-            p.seed_cells(p.active.seeds[own]).for_each(consider);
+            p.seed_cells([side]).for_each(consider);
         }
         moves.sort_unstable_by(|(a,t),(b,u)|u.score().cmp(&t.score()).then(a.cmp(b)));
         for (q,t) in moves{
@@ -556,9 +625,9 @@ impl ProofSearch<'_>{
         if self.stopped(){return None;}
         let defender=side.other();
         if p.has_win(defender)||p.b.full(){return None;}
-        let holes=p.winning_moves(side);
-        if holes.len()>=2{return Some(3);}
-        if let Some(&block)=holes.first(){
+        let holes=p.winning_holes(side);
+        if holes == WinningHoles::Multiple { return Some(3); }
+        if let WinningHoles::One(block) = holes {
             p.play(block,defender);
             let child=self.attack(p,side,remaining-2);
             p.undo(block);
@@ -570,7 +639,7 @@ impl ProofSearch<'_>{
         // This is a real AND node; enumerate every empty cell including remote
         // counter-fours. No local-defense assumption for three threats.
         let mut replies:Vec<_>=p.ordered(defender,AREA,None).into_iter().map(|m|m.p).collect();
-        replies.extend((0..AREA).filter(|&r|p.b.empty(r)&&p.nearby[r]==0));
+        replies.extend((0..AREA).filter(|&r|p.b.empty(r)&&!p.nearby.contains(r)));
         if replies.len()!=AREA-p.b.count(){return None;}
         let mut worst=0u8;
         for reply in replies{
@@ -622,13 +691,18 @@ struct Search<'a>{
 impl Search<'_>{
     fn stopped(&self)->bool{self.cancel.load(Ordering::Relaxed)||Instant::now()>=self.deadline}
     fn order(&self,list:&mut [Candidate],side:Side,ply:i32,preferred:Option<usize>,previous:Option<usize>){
+        if list.len() < 2 { return; }
         let killers=self.killers.get(ply as usize).copied().unwrap_or([None;2]);
         let counter=previous.and_then(|q|self.countermoves[side_idx(side)][q]);
-        let priority=|m:&Candidate|m.rank+self.history[side_idx(side)][m.p]
-            +if !m.critical&&killers.contains(&Some(m.p)){9000}else{0}
-            +if !m.critical&&counter==Some(m.p){4000}else{0};
-        list.sort_unstable_by(|a,b|priority(b).cmp(&priority(a)).then(a.p.cmp(&b.p)));
-        if let Some(q)=preferred{if let Some(i)=list.iter().position(|m|m.p==q){list.swap(0,i);}}
+        // Each node owns its candidates. Calculate the priority once per move.
+        for m in list.iter_mut() {
+            m.rank += self.history[side_idx(side)][m.p];
+            if !m.critical {
+                if killers.contains(&Some(m.p)) { m.rank += 9000; }
+                if counter == Some(m.p) { m.rank += 4000; }
+            }
+        }
+        Candidate::sort(list, preferred);
     }
     fn remember(&mut self,side:Side,m:Candidate,ply:i32,depth:u8,previous:Option<usize>){
         if m.critical{return;}
@@ -642,10 +716,10 @@ impl Search<'_>{
         if self.stopped(){return None;}
         if p.b.full(){return Some(0);}
         if p.has_win(side){return Some(WIN-ply-1);}
-        let blocks=p.winning_moves(side.other());
-        if blocks.len()>=2{return Some(-WIN+ply+2);}
+        let blocks=p.winning_holes(side.other());
+        if blocks == WinningHoles::Multiple { return Some(-WIN+ply+2); }
         if left==0{return Some(p.eval(side));}
-        if let Some(&q)=blocks.first(){
+        if let WinningHoles::One(q) = blocks {
             p.play(q,side);
             let v=self.quiescence(p,side.other(),left-1,ply+1,-beta,-alpha);
             p.undo(q);return v.map(|x|-x);
@@ -681,7 +755,7 @@ impl Search<'_>{
         if self.stopped(){return None;}
         if p.b.full(){return Some(0);}
         if p.has_win(side){return Some(WIN-ply-1);}
-        if p.winning_moves(side.other()).len()>=2{return Some(-WIN+ply+2);}
+        if p.winning_holes(side.other()) == WinningHoles::Multiple { return Some(-WIN+ply+2); }
         let original_alpha=alpha;let hash=p.b.hash;
         let width_class:u8=if ply<=1{0}else if ply<=3{1}else{2};
         let width=[ROOT_WIDTH,10,7][width_class as usize];
@@ -694,7 +768,7 @@ impl Search<'_>{
                 Bound::Upper if score<=alpha=>return Some(score),_=>{}}
         }}
         let previous=p.history.last().map(|u|u.pos);
-        let mut list=p.ordered(side,width,None);
+        let mut list=p.selected(side,width);
         self.order(&mut list,side,ply,entry.map(|e|e.best),previous);
         if self.stopped(){return None;}
         if list.is_empty(){return Some(0);}
@@ -1085,8 +1159,7 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
             assert_eq!(p.total,rebuild.total);
             assert_eq!(p.active,rebuild.active);
             assert_eq!(p.tactics,rebuild.tactics);
-            let near: Vec<_> = (0..AREA).filter(|&q| p.b.empty(q) && p.nearby[q]>0).collect();
-            if p.b.count()>0 { assert_eq!(near,p.b.legal_nearby()); }
+            if p.b.count()>0 { assert_eq!(p.nearby_moves().collect::<Vec<_>>(),p.b.legal_nearby()); }
         };
         for (i,q) in moves.into_iter().enumerate() {
             p.play(q,if i%2==0 {Side::X} else {Side::O}); check(&p);
@@ -1166,7 +1239,7 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         p.play(h7,Side::X);assert_eq!(p.winning_moves(Side::X),vec![i8]);assert!(!p.has_win(Side::O));
         p.play(i8,Side::O);p.play(g3,Side::X);for q in [g3,i8,h7]{p.undo(q);}assert_eq!(p.b,b);
     }
-    #[test] fn seed_filter_never_drops_a_forcing_move(){
+    #[test] fn seed_cells_match_all_forcing_moves(){
         let mut seed=0x81ab_77d3u32;
         for count in [0,2,6,12,24,48,96,160]{for _ in 0..8{
             let mut b=Board::default();while b.count()<count{
@@ -1174,13 +1247,10 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
                 let side=if b.count()%2==0{Side::X}else{Side::O};b.put(q,side);
             }
             let p=Position::new(&b,geometry());for side in [Side::X,Side::O]{
-                let mut covered = [false; AREA];
-                for q in p.seed_cells(p.active.seeds[side_idx(side)]) { covered[q] = true; }
-                for q in 0..AREA {
-                    if b.empty(q) && p.threats(q)[side_idx(side)].forcing() {
-                        assert!(covered[q], "missing forcing cell {q} for {side:?}");
-                    }
-                }
+                let expected: Vec<_> = (0..AREA)
+                    .filter(|&q| b.empty(q) && p.threats(q)[side_idx(side)].forcing())
+                    .collect();
+                assert_eq!(p.seed_cells([side]).collect::<Vec<_>>(), expected, "{side:?}");
             }
         }}
     }
@@ -1241,16 +1311,16 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
     }
     // Independent direct five-cell scan (no packed shifts or cache logic).
     fn direct_line_tactics(b:&Board,line:&[usize])->LineTactics{
-        let mut result=LineTactics{holes:[0;2],seeds:[false;2]};
+        let mut result=LineTactics::default();
         for (start,window) in line.windows(5).enumerate(){
             for side in [Side::X,Side::O]{
                 let i=side_idx(side);
                 if window.iter().any(|&q|b.at(q)==Some(side.other())){continue;}
                 let own=window.iter().filter(|&&q|b.at(q)==Some(side)).count();
-                if own>=3{result.seeds[i]=true;}
+                if own>=3{result.seeds[i] |= 1 << (2 * start);}
                 if own==4{
                     let hole=window.iter().position(|&q|b.empty(q)).unwrap();
-                    result.holes[i]|=1u64<<(2*(start+hole));
+                    result.holes[i]|=1<<(2*(start+hole));
                 }
             }
         }
@@ -1277,6 +1347,9 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
     #[test] fn incremental_tactics_differential_random_play_and_undo(){
         let mut seed=0x4b76_1cabu32;
         let check=|p:&Position<'_>|{
+            if p.b.count() > 0 {
+                assert_eq!(p.nearby_moves().collect::<Vec<_>>(), p.b.legal_nearby());
+            }
             for (id, cells) in p.lines.cells.iter().enumerate() {
                 assert_eq!(p.scores[id], line_score(&p.b, cells));
             }
@@ -1285,10 +1358,15 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
             for side in [Side::X,Side::O]{
                 let i = side_idx(side);
                 let seeds: Vec<_> = expected.iter().enumerate()
-                    .filter_map(|(id, line)| line.seeds[i].then_some(id)).collect();
+                    .filter_map(|(id, line)| (line.seeds[i] != 0).then_some(id)).collect();
                 assert_eq!(line_ids(p.active.seeds[i]).collect::<Vec<_>>(), seeds);
                 let expected_moves:Vec<_>=(0..AREA).filter(|&q|p.b.would_win(q,side)).collect();
                 assert_eq!(p.winning_moves(side),expected_moves);
+                assert_eq!(p.winning_holes(side), match expected_moves.as_slice() {
+                    [] => WinningHoles::None,
+                    [q] => WinningHoles::One(*q),
+                    _ => WinningHoles::Multiple,
+                });
                 assert_eq!(p.can_make_four(side), !seeds.is_empty());
             }
         };
@@ -1310,6 +1388,7 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         let p=Position::new(&b,geometry());
         let moves=p.winning_moves(Side::X);
         assert_eq!(moves,vec![at(7,7)]);
+        assert_eq!(p.winning_holes(Side::X), WinningHoles::One(at(7, 7)));
         assert!(p.can_make_four(Side::X));
         assert!(p.winning_moves(Side::O).is_empty());
     }

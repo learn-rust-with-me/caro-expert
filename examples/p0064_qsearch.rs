@@ -13,8 +13,7 @@ mod traced {
     pub(super) fn audit_qscan(b:&Board,side:Side)->u8 {
         let p=Position::new(b,geometry());
         let mut moves=Vec::new();let mut builders=Vec::new();let mut own_fork=false;
-        for q in 0..AREA{
-            if !p.b.empty(q)||p.nearby[q]==0{continue;}
+        for q in b.legal_nearby() {
             let t=p.threats(q);let a=t[side_idx(side)];let d=t[side_idx(side.other())];
             if a.fours>=2{own_fork=true;break;}
             if d.fours>=2{builders.push(q);}

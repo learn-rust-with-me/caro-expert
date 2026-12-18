@@ -2,9 +2,9 @@
 
 Ứng dụng desktop Rust + Iced 0.14 cho cờ Caro Freestyle 15×15. Chơi với Engine Rust, AI Provider hoặc người chơi thứ hai. Giao diện Neon Arena dùng Tiny-Skia. Chạy từ mã nguồn bằng `cargo run --locked --release`.
 
-## Trạng thái chuẩn bị phát hành trên master
+## CARO 1.2.0
 
-### Nhánh phát triển 1.2
+[Tải bản Windows và Linux x64](https://github.com/learn-rust-with-me/caro-expert/releases/tag/v1.2.0) · [Hướng dẫn chạy và thay đổi trong phiên bản này](RELEASE-NOTES.md)
 
 - **Thư viện ván.** Nhập tên rồi chọn **Lưu ván**. Mỗi lần lưu tạo một bản riêng trong thư mục `games` cạnh `display.json`. Chọn ván theo tên, thời điểm bắt đầu (UTC) và số nước rồi bấm **Mở ván**. Ván từ 1.1 vẫn xuất hiện trong danh sách, dùng thời điểm sửa tệp làm ngày tham chiếu.
 - **Gợi ý khi xem lại.** Lùi đến một nước rồi bấm **Gợi ý nước đi**. Bot Rust phân tích cho bên đến lượt tại thời điểm đó và hiển thị hàng, cột, độ sâu thực đạt. Kết quả hết hiệu lực khi chuyển nước, đổi độ sâu hoặc trở về hiện tại.
@@ -12,7 +12,7 @@
 
 Nhánh `master` hợp nhất 13 nhánh candidate và `main`. Trên nền P011, bạn có thể chỉnh độ sâu tìm kiếm của bot Rust từ 1 đến 20 ply. Bot mặc định dùng 12 ply, ngân sách 1.200 ms và một worker. [Giấy phép Apache-2.0](LICENSE) áp dụng cho mã của dự án. Các thành phần bên thứ ba có điều khoản riêng.
 
-**Chưa phát hành.** Cần hoàn tất kiểm tra desktop thực tế, rà soát quyền phân phối và bảo mật, rồi xác minh gói mới từ đúng commit dự kiến phát hành. Các gói P008 và báo cáo P010 dưới đây thuộc bản cũ.
+Các gói P008 và báo cáo P010 dưới đây thuộc bản cũ. Việc kiểm tra trên desktop thực tế và rà soát quyền phân phối, bảo mật cho bản 1.2.0 vẫn chưa hoàn tất.
 
 - [Kết quả kiểm tra giao diện P011](docs/evidence/P011.2c.1-pixels-e9853c1.md) và [kiểm thử desktop](docs/P000_DESKTOP_UAT.md)
 - [Hồ sơ phân phối P010](docs/P010_4_READINESS_REPORT.md) và [các mục còn mở](docs/evidence/P010.4f-target-audit.md)
@@ -362,7 +362,9 @@ Không dùng ChatGPT Desktop subscription làm API endpoint; tích hợp chỉ d
 |---|---:|---:|---:|
 | **Expert** | **1–20** (mặc định 12) | **1200 ms** | **16** |
 
-Bot Rust có ngân sách 1.200 ms mỗi lượt. Sau mỗi độ sâu hoàn tất, bot dựa vào thời gian của hai lần tìm kiếm gần nhất để ước lượng chi phí của lần tiếp theo. Nếu thời gian còn lại quá ngắn, bot trả về nước tốt nhất ở độ sâu vừa hoàn tất. Độ sâu thực tế phụ thuộc CPU và thế cờ. Nước khai cuộc, thắng ngay hoặc chặn bắt buộc có thể trả về gần như tức thì. Nếu hết giờ trước khi hoàn tất độ sâu đầu tiên, bot dùng ứng viên hợp lệ được xếp hạng cao nhất. Ngân sách này áp dụng cho engine Rust. AI Provider có timeout HTTP riêng 5, 10 hoặc 25 giây, mặc định 25 giây.
+Bot Rust có ngân sách 1.200 ms mỗi lượt. Sau mỗi vòng tìm kiếm, bot dùng thời gian của hai vòng gần nhất để ước lượng chi phí tìm sâu thêm một ply. Nếu dự kiến vòng tiếp theo sẽ kết thúc sau mốc 750 ms tính từ đầu lượt, bot trả về nước tốt nhất ở độ sâu vừa hoàn tất. Vòng đã bắt đầu vẫn có thể chạy đến giới hạn 1.200 ms.
+
+Độ sâu thực tế phụ thuộc CPU và thế cờ. Nước khai cuộc, thắng ngay hoặc chặn bắt buộc có thể trả về gần như tức thì. Nếu hết giờ trước khi hoàn tất độ sâu đầu tiên, bot dùng ứng viên hợp lệ được xếp hạng cao nhất. Ngân sách này áp dụng cho engine Rust. AI Provider có timeout HTTP riêng 5, 10 hoặc 25 giây, mặc định 25 giây.
 
 ### Tối ưu v0.2.0
 
@@ -386,8 +388,8 @@ Benchmark gồm 4 thế cờ, mỗi thế chạy 2 lần, in độ sâu thực t
 
 - Trong menu **Giao diện**, chọn **Neon Arena** để đặt quân giữa ô vuông hoặc **Cổ điển** để đặt quân tại giao điểm. Bạn có thể đổi giao diện ngay trong ván. Ứng dụng ghi nhớ giao diện cho lần mở sau.
 - Bấm **Toàn màn hình** để mở rộng bàn cờ. Bấm **Thoát toàn màn hình** hoặc nhấn Esc để trở về bố cục thường mà vẫn giữ ván đang chơi.
-- Bảng **Nước đi** hiển thị sáu nước gần nhất, từ mới đến cũ, với số nước, quân và hàng/cột. Dấu trên quân và nhãn hàng/cột giúp tìm nước mới nhất trên bàn cờ.
-- Ở giao diện **Cổ điển**, X là quân đen và O là quân trắng. Một chấm đỏ ở tâm đánh dấu quân vừa đặt, kể cả nước thắng. Ở giao diện **Neon Arena**, nước gần nhất có vòng sáng và các quân thắng được tô xanh.
+- Bảng **Nước đi** hiển thị sáu nước gần nhất, từ mới đến cũ, với số nước, quân và hàng/cột. Nhãn hàng và cột của nước mới nhất được gạch dưới trên bàn cờ.
+- Ở giao diện **Cổ điển**, X là quân đen và O là quân trắng. Một chấm đỏ ở tâm đánh dấu quân vừa đặt, kể cả nước thắng. Ở giao diện **Neon Arena**, quân X hoặc O vừa đánh có nét sáng và dày hơn các quân trước. Các quân thắng được tô xanh.
 - Hoàn tác một nước khi chơi hai người, hoặc về lượt người chơi gần nhất khi đấu AI (kể cả khi AI đang suy nghĩ).
 - Ván mới, đổi bên hoặc đổi chế độ sẽ reset bàn. Mỗi yêu cầu AI có ID riêng; bỏ kết quả cũ khi reset/undo, hủy tìm kiếm bằng atomic flag. Mô hình AI nhận bản sao bàn cờ; không thay đổi trực tiếp state.
 - Kéo **Độ sâu tìm kiếm** từ 1 đến 20 ply hoặc dùng **−** và **+** để chỉnh từng 1 ply. Mức mới áp dụng từ lượt bot tiếp theo và được giữ khi tạo ván mới trong cùng phiên. Đây là giới hạn tìm kiếm chiến lược. Bot có thể dừng sớm hoặc phân tích sâu hơn ở các nhánh chiến thuật.

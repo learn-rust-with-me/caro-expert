@@ -215,35 +215,35 @@ fn line(frame: &mut Frame, a: Point, b: Point, color: Color, width: f32) {
         Stroke::default().with_color(color).with_width(width),
     );
 }
-fn mark(frame: &mut Frame, center: Point, cell: f32, side: Side, color: Color) {
-    let r = cell * 0.245;
+fn mark(frame: &mut Frame, center: Point, cell: f32, side: Side, color: Color, latest: bool) {
+    let r = cell * if latest { 0.27 } else { 0.245 };
     let w = (cell * 0.083).clamp(1.4, 4.6);
-    // Bounded, cached neon halos rather than per-frame blur or animation.
-    let paths = match side {
-        Side::X => vec![
-            Path::line(
-                Point::new(center.x - r, center.y - r),
-                Point::new(center.x + r, center.y + r),
-            ),
-            Path::line(
-                Point::new(center.x - r, center.y + r),
-                Point::new(center.x + r, center.y - r),
-            ),
-        ],
-        Side::O => vec![Path::circle(center, r)],
+    let path = match side {
+        Side::X => Path::new(|p| {
+            p.move_to(Point::new(center.x - r, center.y - r));
+            p.line_to(Point::new(center.x + r, center.y + r));
+            p.move_to(Point::new(center.x - r, center.y + r));
+            p.line_to(Point::new(center.x + r, center.y - r));
+        }),
+        Side::O => Path::circle(center, r),
     };
-    for (width, ink) in [
-        (w + cell * 0.16, a::alpha(color, 0.07)),
-        (w + cell * 0.075, a::alpha(color, 0.24)),
-        (w, color),
-    ] {
+    let mut stroke = |width, ink| {
         let stroke = Stroke::default()
             .with_color(ink)
             .with_width(width)
             .with_line_cap(canvas::LineCap::Round);
-        for path in &paths {
-            frame.stroke(path, stroke.clone());
-        }
+        frame.stroke(&path, stroke);
+    };
+    if latest {
+        // Keep the bright core and the colored glow on the glyph itself.
+        stroke(w + cell * 0.23, a::alpha(color, 0.14));
+        stroke(w + cell * 0.125, a::alpha(color, 0.40));
+        stroke(w * 1.40, color);
+        stroke(w, a::alpha(Color::WHITE, 0.88));
+    } else {
+        stroke(w + cell * 0.16, a::alpha(color, 0.07));
+        stroke(w + cell * 0.075, a::alpha(color, 0.24));
+        stroke(w, a::alpha(color, 0.80));
     }
 }
 fn winning_line(frame: &mut Frame, grid: Grid, win: &[usize], color: Color) {
@@ -270,15 +270,6 @@ fn classic_pieces(frame: &mut Frame, grid: Grid, snapshot: &BoardSnapshot) {
     }
 }
 
-fn latest_marker(frame: &mut Frame, center: Point, cell: f32, color: Color) {
-    frame.stroke(
-        &Path::circle(center, cell * 0.40),
-        Stroke::default()
-            .with_color(color)
-            .with_width((cell * 0.062).clamp(1.0, 3.0)),
-    );
-    frame.fill(&Path::circle(center, (cell * 0.055).clamp(1.1, 2.7)), color);
-}
 impl canvas::Program<Message> for BoardView<'_> {
     type State = BoardState;
     fn update(
@@ -447,10 +438,7 @@ impl canvas::Program<Message> for BoardView<'_> {
                                 } else {
                                     a::side_color(side)
                                 };
-                                mark(f, g.center(p), g.cell, side, c);
-                                if Some(p) == snapshot.last {
-                                    latest_marker(f, g.center(p), g.cell, latest_color);
-                                }
+                                mark(f, g.center(p), g.cell, side, c, snapshot.last == Some(p));
                             }
                         }
                         winning_line(f, g, &snapshot.win, a::WIN);
