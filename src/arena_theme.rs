@@ -1,5 +1,5 @@
 //! CARO palettes and widget styles.
-use iced::widget::{button, container, pick_list, rule, slider, text_input};
+use iced::widget::{button, container, pick_list, rule, scrollable, slider, text_input};
 use iced::{Background, Border, Color, Font, Theme, gradient, theme};
 
 const fn rgb(r: u8, g: u8, b: u8) -> Color {
@@ -13,28 +13,28 @@ const fn rgb(r: u8, g: u8, b: u8) -> Color {
 pub fn alpha(c: Color, a: f32) -> Color {
     Color { a, ..c }
 }
-pub const BG: Color = rgb(8, 15, 36);
-pub const PANEL: Color = rgb(16, 32, 61);
-pub const PANEL_BOTTOM: Color = rgb(11, 23, 44);
-pub const EDGE: Color = rgb(53, 108, 164);
-pub const GRID: Color = rgb(14, 27, 49);
-pub const GRID_LINE: Color = rgb(51, 80, 116);
-pub const GRID_EDGE: Color = rgb(102, 147, 192);
-pub const FIELD: Color = rgb(12, 25, 48);
-pub const HOVER: Color = rgb(18, 68, 91);
-pub const TEXT: Color = rgb(232, 246, 255);
-pub const MUTED: Color = rgb(173, 199, 229);
-pub const CYAN: Color = rgb(65, 233, 255);
-pub const PINK: Color = rgb(255, 126, 236);
-pub const VIOLET: Color = rgb(218, 145, 255);
+pub const BG: Color = rgb(13, 18, 27);
+pub const PANEL: Color = rgb(22, 30, 43);
+pub const PANEL_BOTTOM: Color = rgb(17, 24, 36);
+pub const EDGE: Color = rgb(53, 68, 89);
+pub const GRID: Color = rgb(16, 23, 35);
+pub const GRID_LINE: Color = rgb(41, 54, 73);
+pub const GRID_EDGE: Color = rgb(73, 93, 120);
+pub const FIELD: Color = rgb(16, 23, 34);
+pub const HOVER: Color = rgb(29, 59, 68);
+pub const TEXT: Color = rgb(237, 243, 251);
+pub const MUTED: Color = rgb(161, 179, 202);
+pub const CYAN: Color = rgb(102, 234, 220);
+pub const PINK: Color = rgb(230, 164, 249);
+pub const VIOLET: Color = rgb(187, 160, 251);
 pub const WIN: Color = rgb(121, 255, 198);
 pub const AMBER: Color = rgb(255, 202, 104);
-pub const BUTTON_TOP: Color = rgb(43, 202, 243);
-pub const BUTTON_BOTTOM: Color = rgb(77, 175, 250);
-pub const BUTTON_INK: Color = rgb(5, 24, 46);
-pub const BUTTON_HOVER: Color = rgb(117, 238, 255);
-pub const BUTTON_PRESSED: Color = rgb(61, 175, 235);
-pub const DISABLED: Color = rgb(116, 139, 170);
+pub const BUTTON_TOP: Color = rgb(111, 234, 222);
+pub const BUTTON_BOTTOM: Color = rgb(98, 211, 215);
+pub const BUTTON_INK: Color = rgb(10, 32, 40);
+pub const BUTTON_HOVER: Color = rgb(152, 246, 233);
+pub const BUTTON_PRESSED: Color = rgb(86, 201, 199);
+pub const DISABLED: Color = rgb(111, 132, 158);
 pub const RADIUS: f32 = 12.0;
 
 pub const PAPER: Color = rgb(238, 240, 230);
@@ -177,12 +177,7 @@ pub fn panel(t: &Theme) -> container::Style {
     container::Style {
         background: Some(PANEL.into()),
         text_color: Some(TEXT),
-        // CPU Tiny-Skia quad shadows can paint beyond the dirty-region clip.
-        // Use an opaque luminous edge; the board's cached stroke halos remain.
-        border: Border {
-            width: 1.5,
-            ..border(GRID_EDGE, RADIUS)
-        },
+        border: border(EDGE, RADIUS),
         ..Default::default()
     }
 }
@@ -205,18 +200,50 @@ pub fn history(t: &Theme) -> container::Style {
         ..Default::default()
     }
 }
-pub fn move_row(t: &Theme, latest: bool) -> container::Style {
-    let (background, edge) = match (classic(t), latest) {
-        (true, true) => (GOLD, RED),
-        (true, false) => (CARD, rgb(208, 213, 199)),
-        (false, true) => (rgb(59, 46, 32), AMBER),
-        (false, false) => (PANEL_BOTTOM, GRID_LINE),
+pub fn history_entry(t: &Theme, status: button::Status, selected: bool) -> button::Style {
+    if !selected {
+        let mut style = secondary(t, status);
+        if status == button::Status::Active {
+            style.background = None;
+            style.border.width = 0.0;
+        }
+        return style;
+    }
+    let (background, edge, text_color) = if classic(t) {
+        (GOLD, RED, INK)
+    } else {
+        (rgb(50, 41, 32), rgb(143, 114, 67), TEXT)
     };
-    container::Style {
+    button::Style {
         background: Some(background.into()),
-        border: border(edge, if classic(t) { 0.0 } else { 5.0 }),
+        text_color,
+        border: border(edge, if classic(t) { 0.0 } else { 7.0 }),
         ..Default::default()
     }
+}
+
+pub fn tab(t: &Theme, status: button::Status, selected: bool) -> button::Style {
+    if !selected {
+        return secondary(t, status);
+    }
+    let (background, text_color, edge, radius) = if classic(t) {
+        (INK, CARD, INK, 0.0)
+    } else {
+        (rgb(30, 57, 64), CYAN, rgb(62, 109, 112), 7.0)
+    };
+    button::Style {
+        background: Some(background.into()),
+        text_color,
+        border: border(edge, radius),
+        ..Default::default()
+    }
+}
+
+pub fn scrollbar(t: &Theme, status: scrollable::Status) -> scrollable::Style {
+    let mut style = scrollable::default(t, status);
+    style.vertical_rail.background = None;
+    style.vertical_rail.scroller.background = if classic(t) { OLIVE } else { GRID_EDGE }.into();
+    style
 }
 pub fn accent(t: &Theme) -> container::Style {
     if classic(t) {
@@ -288,8 +315,8 @@ pub fn secondary(t: &Theme, status: button::Status) -> button::Style {
     }
     let (background, text_color, edge) = match status {
         button::Status::Active => (PANEL_BOTTOM, TEXT, EDGE),
-        button::Status::Hovered => (rgb(28, 57, 93), CYAN, CYAN),
-        button::Status::Pressed => (rgb(20, 45, 75), CYAN, CYAN),
+        button::Status::Hovered => (rgb(36, 54, 72), CYAN, CYAN),
+        button::Status::Pressed => (rgb(30, 46, 63), CYAN, CYAN),
         button::Status::Disabled => (FIELD, DISABLED, GRID_LINE),
     };
     button::Style {
@@ -409,7 +436,6 @@ mod tests {
             board_panel(&t),
             history(&t),
             accent(&t),
-            move_row(&t, true),
         ] {
             assert_eq!(style.shadow.color.a, 0.0);
         }
@@ -421,6 +447,8 @@ mod tests {
         ] {
             assert_eq!(primary(&t, state).shadow.color.a, 0.0);
             assert_eq!(secondary(&t, state).shadow.color.a, 0.0);
+            assert_eq!(tab(&t, state, true).shadow.color.a, 0.0);
+            assert_eq!(history_entry(&t, state, true).shadow.color.a, 0.0);
         }
     }
     #[test]

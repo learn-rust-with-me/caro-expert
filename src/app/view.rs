@@ -5,26 +5,32 @@ use caro_iced::{
 };
 use iced::widget::{
     button, canvas, column, container, pick_list, row, rule, scrollable, slider, space, text,
-    text_input,
+    text_input, tooltip,
 };
-use iced::{Color, Element, Length};
+use iced::{Color, Element, Length, Point, Rectangle, Renderer, Size, Theme, mouse};
 
-use super::{Game, Message, Mode};
+use super::{Game, Message, Mode, history_list::HistoryList};
 use crate::{
     arena_theme::{self as a, Appearance},
     provider, ui_board,
 };
 
-// Only real moves from this game are shown, newest first.
-pub(super) fn recent_moves(history: &[(usize, Side)]) -> Vec<(usize, usize, Side)> {
-    history
-        .iter()
-        .enumerate()
-        .rev()
-        .take(6)
-        .map(|(i, &(p, side))| (i + 1, p, side))
-        .collect()
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum SidebarTab {
+    #[default]
+    Moves,
+    Library,
+    Settings,
 }
+
+impl SidebarTab {
+    const ALL: [(Self, &'static str); 3] = [
+        (Self::Moves, "Nước đi"),
+        (Self::Library, "Thư viện"),
+        (Self::Settings, "Thiết lập"),
+    ];
+}
+
 impl Game {
     pub(super) fn heading(&self) -> String {
         if let Some((ply, _)) = &self.review {
@@ -52,8 +58,17 @@ impl Game {
         let board = self.board_view();
         if self.fullscreen {
             let mut layout = column![self.fullscreen_header(colors), board].spacing(8);
-            if self.review.is_some() {
-                layout = layout.push(self.review_controls());
+            if !self.history.is_empty() {
+                let mut footer = row![self.review_controls()]
+                    .spacing(12)
+                    .align_y(iced::Alignment::Center);
+                if self.review.is_some() {
+                    footer = footer.push(self.hint_button(Length::Shrink));
+                    if let Some(hint) = &self.hint {
+                        footer = footer.push(text(hint.as_str()).size(13).color(colors.muted));
+                    }
+                }
+                layout = layout.push(footer);
             }
             return container(layout)
                 .padding(10)
@@ -64,9 +79,9 @@ impl Game {
         }
 
         let match_area = row![board, self.sidebar(colors)]
-            .spacing(14)
+            .spacing(16)
             .height(Length::Fill);
-        container(column![self.header(colors), match_area].spacing(12))
+        container(column![self.header(colors), match_area].spacing(14))
             .padding(16)
             .width(Length::Fill)
             .height(Length::Fill)
@@ -137,118 +152,191 @@ impl Game {
     }
 
     fn header(&self, colors: ViewColors) -> Element<'_, Message> {
-        let ViewColors { ink, muted, .. } = colors;
-        let top = row![
-            brand(colors.accent),
-            text("15 × 15 · Gomoku tự do").size(14).color(muted),
+        row![
+            row![
+                container(space::horizontal())
+                    .width(4)
+                    .height(34)
+                    .style(a::accent),
+                column![
+                    brand(colors.ink),
+                    text("Caro tự do · 15 × 15").size(13).color(colors.muted),
+                ]
+                .spacing(2),
+            ]
+            .spacing(10)
+            .align_y(iced::Alignment::Center),
             space::horizontal(),
-            text("Giao diện").size(14).font(a::bold()).color(ink),
             pick_list(
                 Appearance::ALL,
                 Some(self.display.appearance),
                 Message::Appearance
             )
-            .padding(9)
+            .padding([9, 11])
             .style(a::select),
             button("Toàn màn hình")
-                .padding(9)
+                .padding([9, 12])
                 .style(a::secondary)
                 .on_press(Message::Fullscreen(true)),
             button(text("Ván mới").font(a::bold()).size(15))
-                .padding([9, 14])
+                .padding([10, 17])
                 .style(a::primary)
-                .on_press(Message::New)
+                .on_press(Message::New),
         ]
-        .spacing(12)
+        .spacing(10)
         .align_y(iced::Alignment::Center)
-        .width(Length::Fill);
-        column![
-            top,
-            container(space::horizontal())
-                .width(Length::Fill)
-                .height(2)
-                .style(a::accent)
-        ]
-        .spacing(9)
+        .width(Length::Fill)
         .into()
     }
 
     fn sidebar(&self, colors: ViewColors) -> Element<'_, Message> {
-        let ViewColors {
-            classic,
-            ink: _,
-            muted,
-            accent,
-            latest,
-        } = colors;
-        let undo = button(container(text("Hoàn tác").size(14)).center_x(Length::Fill))
-            .padding([10, 6])
-            .width(Length::FillPortion(4))
-            .style(a::secondary)
-            .on_press_maybe(self.can_undo().then_some(Message::Undo));
-        let swap = button(container(text("Đổi bên · ván mới").size(14)).center_x(Length::Fill))
-            .padding([10, 6])
-            .width(Length::FillPortion(5))
-            .style(a::secondary)
-            .on_press_maybe((self.mode != Mode::TwoPlayers).then_some(Message::SwapSide));
-        let heading_color = match self.outcome {
-            Outcome::Won(_) => {
-                if classic {
-                    a::GREEN
-                } else {
-                    a::WIN
-                }
-            }
-            Outcome::Draw => latest,
-            Outcome::Playing => colors.side(self.turn),
+        let tabs = row(SidebarTab::ALL.map(|(tab, label)| {
+            button(container(text(label).size(14)).center_x(Length::Fill))
+                .width(Length::FillPortion(1))
+                .padding([9, 3])
+                .style(move |theme, status| a::tab(theme, status, self.sidebar_tab == tab))
+                .on_press(Message::SidebarTab(tab))
+                .into()
+        }))
+        .spacing(4);
+
+        let body = match self.sidebar_tab {
+            SidebarTab::Moves => column![self.review_controls(), self.move_history(colors)]
+                .spacing(14)
+                .into(),
+            SidebarTab::Library => sidebar_scroll(self.library(colors)),
+            SidebarTab::Settings => sidebar_scroll(self.match_settings(colors)),
         };
-        let mut settings = column![
-            row![
-                text(self.heading())
-                    .size(23)
+
+        container(column![self.match_status(colors), tabs, body].spacing(12))
+            .width(324)
+            .height(Length::Fill)
+            .padding(12)
+            .style(a::panel)
+            .into()
+    }
+
+    fn match_status(&self, colors: ViewColors) -> Element<'_, Message> {
+        let heading_color = if self.review.is_some() {
+            colors.accent
+        } else {
+            match self.outcome {
+                Outcome::Won(_) if colors.classic => a::GREEN,
+                Outcome::Won(_) => a::WIN,
+                Outcome::Draw => colors.latest,
+                Outcome::Playing => colors.side(self.turn),
+            }
+        };
+        let mut title = row![
+            text(self.heading())
+                .size(23)
+                .font(a::bold())
+                .color(heading_color)
+        ]
+        .align_y(iced::Alignment::Center)
+        .spacing(8);
+        if self.mode != Mode::TwoPlayers {
+            title = title.push(space::horizontal()).push(
+                text(format!("Bạn {}", self.human.mark()))
+                    .size(13)
                     .font(a::bold())
-                    .color(heading_color),
+                    .color(colors.side(self.human)),
+            );
+        }
+        let action = if self.review.is_some() {
+            self.hint_button(Length::Fill)
+        } else {
+            button(container(text("Hoàn tác").size(14)).center_x(Length::Fill))
+                .padding([7, 8])
+                .style(a::secondary)
+                .on_press_maybe(self.can_undo().then_some(Message::Undo))
+        };
+        let status_text = self.hint.as_deref().unwrap_or(&self.status);
+        let mut status = column![
+            row![
+                text(self.mode.to_string()).size(13).color(colors.muted),
                 space::horizontal(),
-                text(self.move_count()).size(14).color(muted),
+                text(self.move_count()).size(13).color(colors.muted),
             ]
-            .spacing(8)
-            .align_y(iced::Alignment::Center),
-            container(text(self.status.as_str()).size(14).color(muted))
+            .spacing(8),
+            title,
+            text(status_text)
+                .size(13)
+                .color(colors.muted)
                 .width(Length::Fill)
-                .style(move |_| container::Style {
-                    background: Some(if classic { a::CARD } else { a::PANEL }.into()),
-                    ..Default::default()
-                }),
-            row![undo, swap].spacing(8),
-            self.move_history(colors),
-            self.review_controls(),
-            text_input("Tên ván", &self.save_name)
-                .on_input(Message::SaveName)
-                .padding(7),
-            pick_list(
-                self.saves.as_slice(),
-                self.selected_save.as_ref(),
-                Message::SelectSave
-            )
-            .placeholder("Chưa có ván đã lưu")
-            .width(Length::Fill),
-            row![
-                button("Lưu ván").on_press(Message::Save),
-                button("Mở ván")
-                    .on_press_maybe(self.selected_save.is_some().then_some(Message::Open))
+                .height(36),
+            action.width(Length::Fill),
+        ]
+        .spacing(4);
+        if self.review.is_none() && self.ai_turn() && !self.thinking {
+            status = status.push(retry_button());
+        }
+        container(status)
+            .width(Length::Fill)
+            .padding(12)
+            .style(a::history)
+            .into()
+    }
+
+    fn library(&self, colors: ViewColors) -> Element<'_, Message> {
+        column![
+            column![
+                text("Lưu ván đang chơi")
+                    .size(16)
+                    .font(a::bold())
+                    .color(colors.ink),
+                text_input("Tên ván", &self.save_name)
+                    .on_input(Message::SaveName)
+                    .padding(9)
+                    .style(a::input),
+                button("Lưu ván")
+                    .padding([8, 12])
+                    .style(a::primary)
+                    .on_press(Message::Save),
             ]
-            .spacing(6),
+            .spacing(8),
             rule::horizontal(1).style(a::divider),
-            row![
-                text("ĐỐI THỦ").size(13).font(a::bold()).color(accent),
-                space::horizontal(),
-                text("Đổi để tạo ván mới").size(12).color(muted),
+            column![
+                text("Ván đã lưu")
+                    .size(16)
+                    .font(a::bold())
+                    .color(colors.ink),
+                pick_list(
+                    self.saves.as_slice(),
+                    self.selected_save.as_ref(),
+                    Message::SelectSave,
+                )
+                .placeholder(if self.saves.is_empty() {
+                    "Chưa có ván đã lưu"
+                } else {
+                    "Chọn ván"
+                })
+                .width(Length::Fill)
+                .padding(9)
+                .style(a::select),
+                button("Mở ván")
+                    .padding([8, 12])
+                    .style(a::secondary)
+                    .on_press_maybe(self.selected_save.is_some().then_some(Message::Open)),
             ]
-            .align_y(iced::Alignment::Center),
+            .spacing(8),
+        ]
+        .spacing(14)
+        .width(Length::Fill)
+        .into()
+    }
+
+    fn match_settings(&self, colors: ViewColors) -> Element<'_, Message> {
+        let ViewColors { muted, accent, .. } = colors;
+        let mut settings = column![
+            text("Đối thủ").size(16).font(a::bold()).color(colors.ink),
             pick_list(Mode::ALL, Some(self.mode), Message::Mode)
                 .width(Length::Fill)
-                .padding(10)
+                .padding(9)
                 .style(a::select),
+            text("Đổi đối thủ sẽ bắt đầu ván mới.")
+                .size(12)
+                .color(muted),
         ]
         .spacing(9)
         .width(Length::Fill);
@@ -270,6 +358,12 @@ impl Game {
             .align_y(iced::Alignment::Center);
             settings = settings
                 .push(sides)
+                .push(
+                    button("Đổi bên · ván mới")
+                        .padding([8, 12])
+                        .style(a::secondary)
+                        .on_press(Message::SwapSide),
+                )
                 .push(rule::horizontal(1).style(a::divider))
                 .push(self.depth_controls(colors));
         }
@@ -332,142 +426,80 @@ impl Game {
                 )
                 .push(text(self.connection.as_str()).size(13).color(muted));
         }
-        if self.review.is_none() && self.ai_turn() && !self.thinking {
-            settings = settings.push(retry_button());
-        }
-
-        // Leave a dedicated gutter even when the scroll thumb is hidden.
-        // The settings should never move sideways when a game grows longer.
-        settings = settings.padding(iced::Padding {
-            right: 12.0,
-            ..Default::default()
-        });
-        // Mark the handoff to the player. Changing the panel border also
-        // repaints the whole panel when variable-width Engine stats appear
-        // or clear, so their damage edge cannot bisect the buttons below.
-        let returned =
-            !classic && self.mode == Mode::Engine && self.board.count() > 0 && self.human_turn();
-        container(
-            scrollable(settings)
-                .height(Length::Fill)
-                .width(Length::Fill),
-        )
-        .width(340)
-        .height(Length::Fill)
-        .padding(12)
-        .style(move |theme| {
-            let mut style = a::panel(theme);
-            if returned {
-                style.border.color = a::side_color(self.human);
-            }
-            style
-        })
-        .into()
+        settings.into()
     }
 
     fn move_history(&self, colors: ViewColors) -> Element<'_, Message> {
-        let ViewColors {
-            classic,
-            ink,
-            muted,
-            accent,
-            latest,
-        } = colors;
-        let mut recent =
-            column![text("NƯỚC ĐI").font(a::bold()).size(15).color(accent),].spacing(5);
-        if self.visible_history().is_empty() {
-            recent = recent.push(text("Chưa có nước đi").size(14).color(muted));
-        } else {
-            recent = recent.push(
-                row![
-                    text("Nước").size(13).color(muted).width(54),
-                    text("Quân").size(13).color(muted).width(54),
-                    text("Hàng · Cột").size(13).color(muted).width(Length::Fill),
-                ]
-                .padding([0, 8]),
-            );
+        let title = text("Lịch sử nước đi")
+            .font(a::bold())
+            .size(16)
+            .color(colors.ink);
+        if self.history.is_empty() {
+            return column![title, text("Chưa có nước đi").size(14).color(colors.muted)]
+                .spacing(4)
+                .into();
         }
-        for (number, pos, side) in recent_moves(self.visible_history()) {
-            let is_latest = number == self.visible_history().len();
-            let chip = container(space::horizontal())
-                .width(12)
-                .height(12)
-                .style(move |_| {
-                    let color = if classic {
-                        a::stone_color(side)
-                    } else {
-                        colors.side(side)
-                    };
-                    container::Style {
-                        background: Some(color.into()),
-                        border: iced::Border {
-                            color: if classic { Color::BLACK } else { color },
-                            width: 1.0,
-                            radius: 6.0.into(),
-                        },
-                        ..Default::default()
-                    }
-                });
-            let entry = row![
-                text(format!("#{number:02}"))
-                    .size(14)
-                    .font(a::bold())
-                    .width(54)
-                    .color(ink),
-                row![
-                    chip,
-                    text(side.mark())
-                        .size(16)
-                        .font(a::bold())
-                        .color(colors.side(side))
-                ]
-                .width(54)
-                .spacing(5)
-                .align_y(iced::Alignment::Center),
-                text(format!("{:02} · {:02}", pos / N + 1, pos % N + 1))
-                    .size(15)
-                    .width(Length::Fill)
-                    .color(ink),
-                text(if is_latest { "Mới nhất" } else { "" })
-                    .size(12)
-                    .color(latest),
-            ]
-            .align_y(iced::Alignment::Center);
-            recent = recent.push(
-                container(entry)
-                    .padding([3, 8])
-                    .width(Length::Fill)
-                    .style(move |theme| a::move_row(theme, is_latest)),
-            );
-        }
-        container(recent)
-            .padding(9)
-            .width(Length::Fill)
-            .style(a::history)
+
+        let headings = row![
+            text("Nước").size(12).color(colors.muted).width(48),
+            text("Quân").size(12).color(colors.muted).width(52),
+            text("Hàng · Cột").size(12).color(colors.muted),
+        ]
+        .padding([4, 9]);
+        let entries = HistoryList {
+            moves: &self.history,
+            selected: self.visible_history().len(),
+            side_colors: [colors.side(Side::X), colors.side(Side::O)],
+            selected_color: colors.latest,
+        };
+        column![title, headings, sidebar_scroll(Element::new(entries))]
+            .spacing(4)
+            .height(Length::Fill)
             .into()
     }
 
     fn review_controls(&self) -> Element<'_, Message> {
         let at = self.visible_history().len();
         let end = self.history.len();
-        let navigation = row![
-            button("Đầu").on_press_maybe((at > 0).then_some(Message::Review(0))),
-            button("Lùi").on_press_maybe((at > 0).then_some(Message::Review(at.saturating_sub(1)))),
-            button("Tiến").on_press_maybe((at < end).then_some(Message::Review(at + 1))),
-            button("Hiện tại").on_press_maybe((at < end).then_some(Message::Review(end)))
+        let playing = self.replay_started.is_some();
+        let navigation = row([
+            (
+                ReplayIcon::Previous,
+                "Trước · lùi một nước",
+                (at > 0).then_some(Message::Review(at.saturating_sub(1))),
+            ),
+            (
+                ReplayIcon::Stop,
+                "Dừng phát lại",
+                playing.then_some(Message::ReplayStop),
+            ),
+            (
+                ReplayIcon::Play,
+                if self.review.is_some() {
+                    "Chạy tiếp"
+                } else {
+                    "Chạy lại từ đầu"
+                },
+                (!playing && end > 0).then_some(Message::ReplayStart),
+            ),
+            (
+                ReplayIcon::Next,
+                "Sau · tiến một nước",
+                (at < end).then_some(Message::Review(at + 1)),
+            ),
         ]
-        .spacing(4);
-        let mut controls = column![navigation].spacing(4);
-        if self.review.is_some() {
-            controls = controls.push(
-                button("Gợi ý nước đi")
-                    .on_press_maybe(self.hint.is_none().then_some(Message::Hint)),
-            );
-            if let Some(hint) = &self.hint {
-                controls = controls.push(text(hint.as_str()));
-            }
-        }
-        controls.into()
+        .map(|(icon, label, action)| icon.control(label, action)))
+        .spacing(6);
+        container(navigation).max_width(320).into()
+    }
+
+    fn hint_button(&self, width: Length) -> iced::widget::Button<'_, Message> {
+        button(container(text("Gợi ý nước đi").size(14)).center_x(width))
+            .padding([7, 8])
+            .style(a::secondary)
+            .on_press_maybe(
+                (self.hint.is_none() && self.replay_started.is_none()).then_some(Message::Hint),
+            )
     }
 
     fn depth_controls(&self, colors: ViewColors) -> Element<'_, Message> {
@@ -531,12 +563,119 @@ impl Game {
     }
 }
 
+fn sidebar_scroll(content: Element<'_, Message>) -> Element<'_, Message> {
+    scrollable(content)
+        .direction(scrollable::Direction::Vertical(
+            scrollable::Scrollbar::new()
+                .width(4)
+                .scroller_width(4)
+                .spacing(6),
+        ))
+        .style(a::scrollbar)
+        .height(Length::Fill)
+        .width(Length::Fill)
+        .into()
+}
+
+#[derive(Clone, Copy)]
+enum ReplayIcon {
+    Previous,
+    Stop,
+    Play,
+    Next,
+}
+
+impl ReplayIcon {
+    fn control(self, label: &'static str, action: Option<Message>) -> Element<'static, Message> {
+        let icon = canvas(ReplayGlyph {
+            icon: self,
+            enabled: action.is_some(),
+        })
+        .width(18)
+        .height(16);
+        let control = button(container(icon).center_x(Length::Fill))
+            .width(Length::FillPortion(1))
+            .padding([10, 4])
+            .style(move |theme, status| self.style(theme, status))
+            .on_press_maybe(action);
+        tooltip(control, text(label).size(13), tooltip::Position::Top)
+            .delay(iced::time::Duration::from_millis(450))
+            .gap(5)
+            .padding(7)
+            .style(a::history)
+            .into()
+    }
+
+    fn style(self, theme: &Theme, status: button::Status) -> button::Style {
+        if matches!(self, Self::Play) {
+            return a::primary(theme, status);
+        }
+        // Keep the canvas foreground readable on the Classic pressed surface.
+        let status = if theme.palette().background == a::PAPER && status == button::Status::Pressed
+        {
+            button::Status::Hovered
+        } else {
+            status
+        };
+        a::secondary(theme, status)
+    }
+}
+
+struct ReplayGlyph {
+    icon: ReplayIcon,
+    enabled: bool,
+}
+
+impl canvas::Program<Message> for ReplayGlyph {
+    type State = ();
+
+    fn draw(
+        &self,
+        _state: &(),
+        renderer: &Renderer,
+        theme: &Theme,
+        bounds: Rectangle,
+        _cursor: mouse::Cursor,
+    ) -> Vec<canvas::Geometry> {
+        let state = if self.enabled {
+            button::Status::Active
+        } else {
+            button::Status::Disabled
+        };
+        let ink = self.icon.style(theme, state).text_color;
+        let mut frame = canvas::Frame::new(renderer, bounds.size());
+        let triangle = |base, tip| {
+            canvas::Path::new(|path| {
+                path.move_to(Point::new(base, 2.0));
+                path.line_to(Point::new(tip, 8.0));
+                path.line_to(Point::new(base, 14.0));
+                path.close();
+            })
+        };
+        match self.icon {
+            ReplayIcon::Previous => {
+                frame.fill_rectangle(Point::new(3.0, 2.0), Size::new(2.0, 12.0), ink);
+                frame.fill(&triangle(15.0, 5.0), ink);
+            }
+            ReplayIcon::Stop => {
+                frame.fill_rectangle(Point::new(4.0, 3.0), Size::new(10.0, 10.0), ink);
+            }
+            ReplayIcon::Play => frame.fill(&triangle(4.0, 15.0), ink),
+            ReplayIcon::Next => {
+                frame.fill(&triangle(3.0, 13.0), ink);
+                frame.fill_rectangle(Point::new(13.0, 2.0), Size::new(2.0, 12.0), ink);
+            }
+        }
+        vec![frame.into_geometry()]
+    }
+}
+
 fn brand(color: Color) -> iced::widget::Text<'static> {
-    text("CARO").size(36).font(a::bold()).color(color)
+    text("CARO").size(29).font(a::bold()).color(color)
 }
 
 fn retry_button<'a>() -> iced::widget::Button<'a, Message> {
-    button("Th? l?i AI")
+    button("Thử lại AI")
         .on_press(Message::Retry)
         .padding(8)
         .style(a::primary)

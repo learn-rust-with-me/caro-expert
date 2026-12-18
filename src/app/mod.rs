@@ -1,6 +1,7 @@
 //! Match state and event handling for the desktop application.
 mod bot;
 mod display;
+mod history_list;
 mod record;
 #[cfg(test)]
 mod tests;
@@ -15,11 +16,18 @@ use caro_iced::{
     board::{Board, N, Outcome, Side},
     engine,
 };
-use iced::{Subscription, Task, Theme, window};
+use iced::{
+    Subscription, Task, Theme,
+    time::{self, Duration, Instant},
+    window,
+};
 
 use crate::{arena_theme::Appearance, provider};
 use bot::{BotReply, run_bot};
 use display::DisplaySettings;
+use view::SidebarTab;
+
+const REPLAY_INTERVAL: Duration = Duration::from_millis(600);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Mode {
@@ -45,6 +53,9 @@ pub(crate) enum Message {
     New,
     Undo,
     Review(usize),
+    ReplayStart,
+    ReplayStop,
+    ReplayTick(Instant),
     Save,
     Open,
     SaveName(String),
@@ -65,12 +76,14 @@ pub(crate) enum Message {
     Appearance(Appearance),
     Fullscreen(bool),
     FullscreenWindow(Option<window::Id>),
+    SidebarTab(SidebarTab),
 }
 
 pub(crate) struct Game {
     board: Board,
     history: Vec<(usize, Side)>,
     review: Option<(usize, Board)>,
+    replay_started: Option<Instant>,
     hint: Option<String>,
     save_name: String,
     started_at: std::time::SystemTime,
@@ -91,6 +104,7 @@ pub(crate) struct Game {
     max_depth: u8,
     display: DisplaySettings,
     fullscreen: bool,
+    sidebar_tab: SidebarTab,
 }
 impl Default for Game {
     fn default() -> Self {
@@ -98,6 +112,7 @@ impl Default for Game {
             board: Board::default(),
             history: Vec::new(),
             review: None,
+            replay_started: None,
             hint: None,
             save_name: String::new(),
             started_at: std::time::SystemTime::now(),
@@ -118,6 +133,7 @@ impl Default for Game {
             max_depth: engine::DEFAULT_DEPTH,
             display: DisplaySettings::default(),
             fullscreen: false,
+            sidebar_tab: SidebarTab::default(),
         }
     }
 }
@@ -139,16 +155,25 @@ impl Game {
     }
 
     pub(crate) fn subscription(&self) -> Subscription<Message> {
-        if !self.fullscreen {
-            return Subscription::none();
-        }
-        iced::event::listen_with(|event, _, _| match event {
-            iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
-                key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
-                ..
-            }) => Some(Message::Fullscreen(false)),
-            _ => None,
-        })
+        let fullscreen = if self.fullscreen {
+            iced::event::listen_with(|event, _, _| match event {
+                iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
+                    key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
+                    ..
+                }) => Some(Message::Fullscreen(false)),
+                _ => None,
+            })
+        } else {
+            Subscription::none()
+        };
+        let replay = self
+            .replay_started
+            .map_or_else(Subscription::none, |started| {
+                time::every(REPLAY_INTERVAL)
+                    .with(started)
+                    .map(|(started, _)| Message::ReplayTick(started))
+            });
+        Subscription::batch([fullscreen, replay])
     }
     fn ai_turn(&self) -> bool {
         self.mode != Mode::TwoPlayers && self.turn != self.human && self.outcome == Outcome::Playing
@@ -173,6 +198,7 @@ impl Game {
         self.board = Board::default();
         self.history.clear();
         self.review = None;
+        self.replay_started = None;
         self.turn = Side::X;
         self.outcome = Outcome::Playing;
         self.win.clear();
@@ -264,7 +290,27 @@ impl Game {
     }
     pub(crate) fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Review(ply) => self.review_at(ply),
+            Message::SidebarTab(tab) => {
+                self.sidebar_tab = tab;
+                Task::none()
+            }
+            Message::Review(ply) => {
+                self.replay_started = None;
+                self.review_at(ply)
+            }
+            Message::ReplayStart if self.replay_started.is_none() && !self.history.is_empty() => {
+                let ply = self.review.as_ref().map_or(0, |(ply, _)| *ply);
+                self.replay_started = Some(Instant::now());
+                self.review_at(ply)
+            }
+            Message::ReplayTick(started) if self.replay_started == Some(started) => {
+                self.review_at(self.visible_history().len() + 1)
+            }
+            Message::ReplayStop => {
+                self.replay_started = None;
+                Task::none()
+            }
+            Message::ReplayStart | Message::ReplayTick(_) => Task::none(),
             Message::Save => self.save_game(),
             Message::Open => self.open_game(),
             Message::SaveName(name) => {
@@ -314,7 +360,10 @@ impl Game {
             ),
             Message::FullscreenWindow(None) => Task::none(),
             Message::Play(p) => self.play(p),
-            Message::New => self.reset(),
+            Message::New => {
+                self.sidebar_tab = SidebarTab::Moves;
+                self.reset()
+            }
             Message::Undo => self.undo(),
             Message::SwapSide => {
                 self.human = self.human.other();

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CARO
+Comment=Play freestyle Caro on a 15 by 15 board
+Comment[vi]=Chơi cờ Caro tự do trên bàn 15 × 15
+Exec=caro-expert
+Icon=${SNAP}/meta/gui/caro-expert.svg
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=Caro;Gomoku;Board game;

@@ -1,0 +1,51 @@
+name: caro-expert
+title: CARO
+base: core24
+version: '1.2.1'
+summary: Play freestyle Caro against a Rust bot or a friend
+description: |
+  Play freestyle Caro (Gomoku) on a 15 × 15 board. Choose between an offline
+  Rust engine, two players on the same computer, and a compatible local AI
+  provider. Save games, review every move, and replay the game automatically.
+license: Apache-2.0
+icon: snap/gui/caro-expert.svg
+source-code: https://github.com/learn-rust-with-me/caro-expert
+issues: https://github.com/learn-rust-with-me/caro-expert/issues
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+
+apps:
+  caro-expert:
+    command: bin/caro-iced
+    environment:
+      LD_LIBRARY_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR
+      XDG_CONFIG_HOME: $SNAP_USER_COMMON/.config
+      XKB_CONFIG_ROOT: $SNAP/usr/share/X11/xkb
+      XLOCALEDIR: $SNAP/usr/share/X11/locale
+    plugs: [desktop, desktop-legacy, wayland, x11, network]
+
+parts:
+  caro:
+    plugin: rust
+    source: .
+    rust-channel: '1.94.0'
+    rust-cargo-parameters: [--locked]
+    build-packages: [pkg-config, libfontconfig1-dev, libwayland-dev]
+    stage-packages:
+      - libwayland-client0
+      - libwayland-cursor0
+      - libx11-6
+      - libx11-xcb1
+      - libxcb1
+      - libxcursor1
+      - libxi6
+      - libxrandr2
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+      - xkb-data
+    override-build: |
+      craftctl default
+      python3 tools/stage_release_notices.py "$CRAFT_PART_INSTALL" "${CRAFT_ARCH_TRIPLET_BUILD_FOR}"

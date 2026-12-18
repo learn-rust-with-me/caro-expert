@@ -1,3 +1,14 @@
+# CARO 1.2.1
+
+- Neon Arena có giao diện mới với ba tab **Nước đi**, **Thư viện** và **Thiết lập**.
+- Lịch sử hiển thị toàn bộ nước đi. Bấm một dòng để xem lại nước tương ứng hoặc dùng bốn nút **Trước**, **Dừng**, **Chạy**, **Sau**. Khi cuộn, ứng dụng chỉ vẽ các dòng đang hiện.
+- Gói `.deb` dành cho Ubuntu 24.04 LTS amd64 cài lệnh `caro-expert` và mục **CARO** trong menu ứng dụng.
+
+```sh
+sudo apt install ./caro-expert_1.2.1-1_amd64.deb
+caro-expert
+```
+
 # CARO 1.2.0
 
 - Bot Rust xét ít ô hơn khi tìm đòn ép. Sau mỗi vòng, bot ước lượng xem có thể tìm sâu thêm trước mốc 750 ms hay không. Giới hạn mỗi lượt vẫn là 1.200 ms.

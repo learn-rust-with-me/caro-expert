@@ -241,9 +241,8 @@ fn mark(frame: &mut Frame, center: Point, cell: f32, side: Side, color: Color, l
         stroke(w * 1.40, color);
         stroke(w, a::alpha(Color::WHITE, 0.88));
     } else {
-        stroke(w + cell * 0.16, a::alpha(color, 0.07));
-        stroke(w + cell * 0.075, a::alpha(color, 0.24));
-        stroke(w, a::alpha(color, 0.80));
+        stroke(w + cell * 0.09, a::alpha(color, 0.16));
+        stroke(w, a::alpha(color, 0.91));
     }
 }
 fn winning_line(frame: &mut Frame, grid: Grid, win: &[usize], color: Color) {
@@ -419,12 +418,7 @@ impl canvas::Program<Message> for BoardView<'_> {
                             } else if Some(p) == snapshot.last {
                                 Some(a::alpha(a::GRID_EDGE, 0.20))
                             } else {
-                                snapshot.board.at(p).map(|s| {
-                                    a::alpha(
-                                        a::side_color(s),
-                                        if s == Side::O { 0.10 } else { 0.04 },
-                                    )
-                                })
+                                None
                             };
                             if let Some(c) = c {
                                 let o = g.origin(p);

@@ -1,5 +1,5 @@
 use super::*;
-use super::{bot::run_cpu, view::recent_moves};
+use super::{bot::run_cpu, history_list::history_moves};
 use std::time::Duration;
 
 #[test]
@@ -16,6 +16,64 @@ fn fullscreen_keeps_the_position_and_turn() {
     assert!(!game.fullscreen);
     assert_eq!(game.turn, Side::X);
     assert_eq!(game.history, vec![(112, Side::X), (113, Side::O)]);
+}
+
+#[test]
+fn replay_stops_and_resumes_at_the_visible_move_then_returns_to_live() {
+    let mut game = Game {
+        mode: Mode::TwoPlayers,
+        ..Game::default()
+    };
+    drop(game.update(Message::ReplayStart));
+    assert!(game.replay_started.is_none());
+    for position in [112, 113, 127] {
+        drop(game.update(Message::Play(position)));
+    }
+    let history = game.history.clone();
+
+    drop(game.update(Message::ReplayStart));
+    let first = game.replay_started.unwrap();
+    assert!(game.visible_history().is_empty());
+    drop(game.update(Message::ReplayTick(first)));
+    assert_eq!(game.visible_history(), &history[..1]);
+
+    drop(game.update(Message::ReplayStop));
+    drop(game.update(Message::ReplayTick(first)));
+    assert_eq!(game.visible_history(), &history[..1]);
+    drop(game.update(Message::ReplayStart));
+    let resumed = game.replay_started.unwrap();
+    assert_eq!(game.visible_history(), &history[..1]);
+    drop(game.update(Message::ReplayTick(first)));
+    assert_eq!(game.visible_history(), &history[..1]);
+    drop(game.update(Message::ReplayTick(resumed)));
+    assert_eq!(game.visible_history(), &history[..2]);
+    drop(game.update(Message::ReplayTick(resumed)));
+    assert!(game.replay_started.is_none() && game.review.is_none());
+    assert_eq!(game.visible_history(), &history);
+}
+
+#[test]
+fn manual_review_and_new_game_cancel_automatic_replay() {
+    let mut game = Game {
+        mode: Mode::TwoPlayers,
+        ..Game::default()
+    };
+    for position in [112, 113, 127] {
+        drop(game.update(Message::Play(position)));
+    }
+    drop(game.update(Message::ReplayStart));
+    let started = game.replay_started.unwrap();
+    drop(game.update(Message::Review(2)));
+    drop(game.update(Message::ReplayTick(started)));
+    assert!(game.replay_started.is_none());
+    assert_eq!(game.visible_history().len(), 2);
+
+    drop(game.update(Message::ReplayStart));
+    let started = game.replay_started.unwrap();
+    drop(game.update(Message::New));
+    drop(game.update(Message::ReplayTick(started)));
+    assert!(game.replay_started.is_none() && game.review.is_none());
+    assert!(game.history.is_empty());
 }
 
 #[test]
@@ -102,13 +160,13 @@ fn engine_result_keeps_stats_and_coordinate_without_repeating_the_badge() {
 }
 
 #[test]
-fn recent_moves_use_real_numbers_in_newest_first_pairs() {
+fn move_history_contains_every_move_newest_first() {
     let mut history = Vec::new();
-    assert!(recent_moves(&history).is_empty());
+    assert!(history_moves(&history).next().is_none());
     for n in 1..=N * N {
         history.push((n - 1, if n % 2 == 1 { Side::X } else { Side::O }));
-        let moves = recent_moves(&history);
-        assert_eq!(moves.len(), n.min(6));
+        let moves: Vec<_> = history_moves(&history).collect();
+        assert_eq!(moves.len(), n);
         for (i, &(number, p, s)) in moves.iter().enumerate() {
             assert_eq!(number, n - i);
             assert_eq!((p, s), history[number - 1]);

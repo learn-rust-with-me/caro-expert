@@ -199,6 +199,9 @@ impl Game {
         }
     }
     pub(super) fn request_hint(&mut self) -> Task<Message> {
+        if self.replay_started.is_some() {
+            return Task::none();
+        }
         let Some((ply, board)) = &self.review else {
             return Task::none();
         };
@@ -229,6 +232,7 @@ impl Game {
 
     pub(super) fn review_at(&mut self, ply: usize) -> Task<Message> {
         if ply >= self.history.len() {
+            self.replay_started = None;
             if self.review.take().is_some() {
                 self.stop();
                 self.status = "Đã trở về ván hiện tại".into();
@@ -300,6 +304,7 @@ impl Game {
                     self.started_at = s.played;
                 }
                 self.review = None;
+                self.replay_started = None;
                 self.board = game.board;
                 self.history = game.history;
                 self.turn = game.turn;
