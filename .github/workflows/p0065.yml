@@ -5,7 +5,9 @@ on:
     paths:
       - 'src/**'
       - 'examples/**'
-      - 'tools/verify-p0065.py'
+      - 'tools/src/bin/verify-p0065.rs'
+      - 'tools/Cargo.*'
+      - 'tools/replay_*.rs'
       - '.github/workflows/p0065.yml'
       - 'Cargo.lock'
       - 'Cargo.toml'
@@ -24,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 tools/verify-p0065.py --self-test
+          cargo run --locked --manifest-path tools/Cargo.toml --bin verify-p0065 -- --self-test
           rustc --edition=2024 --test -C opt-level=2 examples/p0065_tournament.rs -o /tmp/p0065-tests
           /tmp/p0065-tests --test-threads=1
           rustc --edition=2024 --test -C opt-level=2 examples/p0064_qsearch.rs -o /tmp/p0064-tests
@@ -47,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 tools/verify-p0065.py --check-suite
+          cargo run --locked --manifest-path tools/Cargo.toml --bin verify-p0065 -- --check-suite
           mkdir -p evidence-games
           git rev-parse HEAD > evidence-games/head.txt
           printf '%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence-games/run.txt
@@ -96,7 +98,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/verify-p0065.py --root evidence-input --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output evidence-summary/summary.json
+          cargo run --locked --manifest-path tools/Cargo.toml --bin verify-p0065 -- --root evidence-input --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output evidence-summary/summary.json
           (cd evidence-summary && sha256sum summary.json > manifest.sha256)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

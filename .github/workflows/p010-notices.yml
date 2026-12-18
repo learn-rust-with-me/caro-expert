@@ -3,11 +3,13 @@ on:
   push:
     branches: [candidate/p010-distribution-readiness]
     paths:
-      - 'tools/p010-notices.py'
-      - 'tools/test-p010-notices.py'
-      - 'tools/p010-security.py'
-      - 'tools/p010-inventory.py'
-      - 'tools/p009-operator.py'
+      - 'tools/src/bin/p010-notices.rs'
+      - 'tools/notice_audit.rs'
+      - 'tools/tests/p010_notices.rs'
+      - 'tools/Cargo.*'
+      - 'tools/src/bin/p010-security.rs'
+      - 'tools/src/bin/p010-inventory.rs'
+      - 'tools/src/bin/p009-operator.rs'
       - '.github/workflows/**'
       - 'docs/evidence/p0103-action-pins.json'
   workflow_dispatch:
@@ -35,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python tools/test-p010-notices.py
+          cargo test --locked --manifest-path tools/Cargo.toml --test p010_notices
           cargo fetch --locked
       - name: Download original P008 packages and collect actual upstream text
         env:
@@ -46,9 +48,10 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16857644345/zip" > "$RUNNER_TEMP/windows-original.zip"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16858296275/zip" > "$RUNNER_TEMP/linux-original.zip"
-          python tools/p010-notices.py collect --windows "$RUNNER_TEMP/windows-original.zip" --linux "$RUNNER_TEMP/linux-original.zip" --cache "$CARGO_HOME/registry/cache" --out evidence-p0103-notices
-          python tools/p010-notices.py verify --out evidence-p0103-notices
-          python tools/p010-notices.py workflows --out evidence-p0103-notices
+          cargo run --locked --manifest-path tools/Cargo.toml --bin p010-notices -- collect --windows "$RUNNER_TEMP/windows-original.zip" --linux "$RUNNER_TEMP/linux-original.zip" --cache "$CARGO_HOME/registry/cache" --out evidence-p0103-notices
+          cargo run --locked --manifest-path tools/Cargo.toml --bin p010-notices -- verify --out evidence-p0103-notices
+          git fetch --no-tags --depth=1 origin bd497f23422071318ff7dc113ab72381339194e8
+          cargo run --locked --manifest-path tools/Cargo.toml --bin p010-notices -- workflows --out evidence-p0103-notices
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -89,7 +92,7 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${{ matrix.artifact }}/zip" > original.zip
           cargo fetch --locked
-          python tools/p010-notices.py features --original original.zip --platform ${{ matrix.platform }} --out evidence-p0103-features
+          cargo run --locked --manifest-path tools/Cargo.toml --bin p010-notices -- features --original original.zip --platform ${{ matrix.platform }} --out evidence-p0103-features
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

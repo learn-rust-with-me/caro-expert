@@ -78,4 +78,4 @@ jobs:
           CHECK_CURRENT=false
           if grep -q '^.github/workflows/' changes.txt; then CHECK_CURRENT=true; fi
           export CHECK_CURRENT
-          python3 tools/p010-static-siblings.py
+          cargo run --locked --manifest-path tools/Cargo.toml --bin p010-static-siblings

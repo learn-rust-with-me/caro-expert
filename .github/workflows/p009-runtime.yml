@@ -3,8 +3,10 @@ on:
   push:
     branches: [candidate/p009-runtime]
     paths:
-      - 'tools/p009-operator.py'
-      - 'tools/test-p009.py'
+      - 'tools/Cargo.*'
+      - 'tools/p009*'
+      - 'tools/src/bin/p009-operator.rs'
+      - 'tools/src/bin/test-p009.rs'
       - '.github/workflows/p009-runtime.yml'
   workflow_dispatch:
 permissions:
@@ -26,13 +28,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
       - name: Download exact original accepted P008 artifact
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${{ matrix.artifact }}/zip" > p008-original.zip
       - name: Verify actual package and reject tampered or missing input (never launch)
-        run: python tools/test-p009.py p008-original.zip
+        run: cargo run --locked --manifest-path tools/Cargo.toml --bin test-p009 -- p008-original.zip

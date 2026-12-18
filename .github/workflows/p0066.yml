@@ -5,7 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'examples/**'
-      - 'tools/verify-p0066.py'
+      - 'tools/src/bin/verify-p0066.rs'
       - '.github/workflows/p0066.yml'
       - 'Cargo.lock'
   workflow_dispatch:
@@ -44,7 +44,7 @@ jobs:
           test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-5.csv)" = "a4d73081560f901ad8dd5bc2171a1a79bcaf51a9"
           test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-6.csv)" = "d1c3c2cb2c2d0da2e9e0724998393ab0869acee7"
           test "$(git hash-object docs/evidence/p0065-403b06b/games-p0063-7.csv)" = "b55653a49cfdc5061406980c53103fcfb4b2917e"
-          python3 tools/verify-p0066.py --check-corpus
+          cargo run --release --locked --manifest-path tools/Cargo.toml --bin verify-p0066 -- --check-corpus
           rustc --edition=2024 --test -C opt-level=2 examples/p0066_loss_diagnostics.rs -o /tmp/p0066-tests
           /tmp/p0066-tests --test-threads=1
   replay:
@@ -102,7 +102,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/verify-p0066.py --root evidence-input --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output evidence-summary/summary.json
+          cargo run --release --locked --manifest-path tools/Cargo.toml --bin verify-p0066 -- --root evidence-input --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output evidence-summary/summary.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

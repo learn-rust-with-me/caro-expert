@@ -4,7 +4,8 @@ on:
     branches: [candidate/p0068-pvs-profile]
     paths:
       - 'examples/p0068_profile.rs'
-      - 'tools/p0068-preflight.py'
+      - 'tools/Cargo.*'
+      - 'tools/src/bin/p0068-preflight.rs'
       - '.github/workflows/p0068-preflight.yml'
   workflow_dispatch:
 permissions:
@@ -29,7 +30,7 @@ jobs:
           test "$(git hash-object src/board.rs)" = 0ae2d67fd24059df387801155d4df5136fa69e2d
           test "$(git hash-object Cargo.lock)" = f63d2ccd5e15fe72a0353f2d6d9ad4a217efd3e8
           test "$(git hash-object Cargo.toml)" = cd0ef076810998195c2aade6ad77c8f2f268ae0f
-          python3 tools/verify-p0066.py --check-corpus
+          cargo run --release --locked --manifest-path tools/Cargo.toml --bin verify-p0066 -- --check-corpus
           rustc -Vv > evidence/toolchain.txt
           uname -a > evidence/kernel.txt
           lscpu > evidence/cpu.txt
@@ -60,7 +61,7 @@ jobs:
           rustc --edition=2024 -C opt-level=3 -C lto=thin -C codegen-units=1 -C debuginfo=2 -C force-frame-pointers=yes examples/p0068_profile.rs -o /tmp/p0068-symbol
           sha256sum /tmp/p0068-native /tmp/p0068-symbol > evidence/binaries.sha256
       - name: Paired driver smoke (not calibration)
-        run: python3 tools/p0068-preflight.py /tmp/p0068-native /tmp/p0068-symbol evidence
+        run: cargo run --locked --manifest-path tools/Cargo.toml --bin p0068-preflight -- /tmp/p0068-native /tmp/p0068-symbol evidence
       - name: Manifest
         if: always()
         shell: bash

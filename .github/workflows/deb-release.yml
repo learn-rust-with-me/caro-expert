@@ -27,7 +27,7 @@ jobs:
       - run: cargo test --locked --all-targets
       - name: Build and verify Ubuntu package
         run: |
-          python3 tools/package-deb.py
+          cargo run --locked --manifest-path tools/Cargo.toml --bin package-deb
           asset="target/deb/caro-expert_${GITHUB_REF_NAME#v}-1_amd64.deb"
           test "$(dpkg-deb --field "$asset" Version)" = "${GITHUB_REF_NAME#v}-1"
           dpkg-deb --extract "$asset" "$RUNNER_TEMP/caro-deb"
@@ -57,7 +57,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $version = $env:GITHUB_REF_NAME.Substring(1)
           $stage = Join-Path $env:RUNNER_TEMP 'caro-windows'
-          python tools/stage_release_notices.py "$stage" x86_64-pc-windows-msvc
+          cargo run --locked --manifest-path tools/Cargo.toml --bin stage-release-notices -- "$stage" x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $bundle = Join-Path $stage 'usr/share/doc/caro-expert'
           $revision = git rev-parse HEAD

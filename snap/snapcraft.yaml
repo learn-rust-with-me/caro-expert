@@ -56,4 +56,5 @@ parts:
       - xkb-data
     override-build: |
       craftctl default
-      python3 tools/stage_release_notices.py "$CRAFT_PART_INSTALL" "${CRAFT_ARCH_TRIPLET_BUILD_FOR}"
+      cargo run --locked --manifest-path tools/Cargo.toml --bin stage-release-notices -- \
+        "$CRAFT_PART_INSTALL" "${CRAFT_ARCH_TRIPLET_BUILD_FOR}"

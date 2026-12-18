@@ -15,8 +15,8 @@ git fetch --no-tags --depth=1 origin a722e481a9ebca5658d616e54b5a68cf6a8db4da a5
 mkdir -p "$out/shards"
 run="operator-$(date -u +%Y%m%dT%H%M%SZ)"
 printf '%s\n' "$run" > "$out/run.txt"
-python3 tools/test-p0068.py
+cargo test --locked --manifest-path tools/Cargo.toml --lib perf_report::tests
 for sh in 0 1 2 3 4 5 6 7; do
-  python3 tools/p0068-run.py --out "$out/shards/p0068-$sh-a1" --shard "$sh" --head "$head" --run "$run" --attempt 1 --profile
+  cargo run --release --locked --manifest-path tools/Cargo.toml --bin p0068-run -- --out "$out/shards/p0068-$sh-a1" --shard "$sh" --head "$head" --run "$run" --attempt 1 --profile
 done
-python3 tools/verify-p0068.py --root "$out/shards" --head "$head" --run "$run" --attempt 1 --profile --output "$out/summary.json"
+cargo run --release --locked --manifest-path tools/Cargo.toml --bin verify-p0068 -- --root "$out/shards" --head "$head" --run "$run" --attempt 1 --profile --output "$out/summary.json"

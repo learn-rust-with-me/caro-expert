@@ -5,7 +5,9 @@ on:
     paths:
       - 'src/**'
       - 'examples/**'
-      - 'tools/verify-p0064.py'
+      - 'tools/src/bin/verify-p0064.rs'
+      - 'tools/Cargo.*'
+      - 'tools/replay_*.rs'
       - '.github/workflows/p0064.yml'
       - 'Cargo.lock'
       - 'Cargo.toml'
@@ -83,7 +85,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/verify-p0064.py --root evidence-input --sha "$GITHUB_SHA" --engine-blob "$(git hash-object src/engine.rs)" --output evidence-summary/summary.json
+          cargo run --locked --manifest-path tools/Cargo.toml --bin verify-p0064 -- --root evidence-input --sha "$GITHUB_SHA" --engine-blob "$(git hash-object src/engine.rs)" --output evidence-summary/summary.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -4,22 +4,16 @@ Status: P008_PACKAGE_TECHNICAL_PASS / P009_HARNESS_TECHNICAL_PASS / REMAINING_OP
 
 P008 tested packaging head `53dbe31517e7b5b7e60859946e7fe6a073b27f91`, run 49496358146 attempt 1, accepted app `dfc26332c9934bc8fd761e3bb1a03fd6e092e85a`. The operator harness only uses these immutable accepted original Actions ZIP bytes, never rebuilds or downloads a different candidate. Internal authorized testing only. No root LICENSE / redistribution clearance. No merge, release, or P006.8c re-run.
 
-## Simplest operator procedure (no Git, Rust, build, or admin)
+## Operator procedure
 
-1. Download the original native artifact ZIP from [run 49496358146](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49496358146) (Windows artifact 16857644345 / Linux 16858296275). Do not unpack it first or rezip. Download `tools/p009-operator.py` to the same writable folder. Python 3.8+ is required; no external Python packages.
-2. Open a terminal in that folder; adjust filename to the downloaded original Actions ZIP. Use the following command:
+1. Download the original native artifact ZIP from [run 49496358146](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49496358146). Use Windows artifact 16857644345 or Linux artifact 16858296275. Keep the ZIP intact.
+2. From the repository root with Rust installed, run the operator with the original ZIP path.
 
-Windows (PowerShell):
-```powershell
-py -3 .\p009-operator.py .\p008-windows-x64-a1.zip
+```sh
+cargo run --locked --manifest-path tools/Cargo.toml --bin p009-operator -- ./p008-linux-x64-a1.zip
 ```
 
-Linux desktop:
-```bash
-python3 ./p009-operator.py ./p008-linux-x64-a1.zip
-```
-
-Use `--verify-only` to check bytes without launching. If `py` is missing, install Python 3 or use an existing `python` command. Linux requires actual desktop X11/Wayland and its native runtime libraries; a headless server is not GUI UAT. The script never installs packages or changes machine configuration.
+On Windows use the path to the Windows ZIP. Append `--verify-only` to check the package without launching. Linux desktop testing requires a graphical X11 or Wayland session and the application's native runtime libraries.
 
 3. Complete the manual checklist while the app is open, close normally, fill `operator.md` in the printed P009-evidence-* directory. Attach screenshots/video, raw timing samples and real provider versions as available. Review logs for personal paths or secrets, then ZIP the evidence folder and return it. Process start/exit is not proof of GUI rendering or actual model interaction. A real safe fallback is not proof of a model-generated move.
 4. For detailed cases and quantitative methodology follow [P000 desktop UAT](P000_DESKTOP_UAT.md) and [P007 provider UAT](P007_AI_PROVIDER.md). Existing active-frame p95 <=33 ms, synchronized click-to-visible p95 <=50 ms, strict Expert <=2000 ms and same-machine baseline comparison remain separate gates. Harness records no invented frame/engine timings. Use NOT_MEASURED when evidence unavailable. Real Ollama and real OpenAI-compatible service tests remain separately required.

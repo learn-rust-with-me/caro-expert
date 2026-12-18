@@ -4,10 +4,14 @@ on:
     branches: [candidate/p0068-pvs-profile]
     paths:
       - 'examples/p0068_profile.rs'
-      - 'tools/p0068-run.py'
-      - 'tools/verify-p0068.py'
-      - 'tools/p0068-artifacts.py'
-      - 'tools/test-p0068.py'
+      - 'tools/src/bin/p0068-run.rs'
+      - 'tools/src/bin/verify-p0068.rs'
+      - 'tools/Cargo.*'
+      - 'tools/archive.rs'
+      - 'tools/src/bin/p0068-artifacts.rs'
+      - 'tools/perf_report.rs'
+      - 'tools/profile.rs'
+      - 'tools/loss_replay.rs'
       - '.github/workflows/p0068-calibration.yml'
   workflow_dispatch:
 permissions:
@@ -29,10 +33,10 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin a722e481a9ebca5658d616e54b5a68cf6a8db4da a531119b5b1faad1a797295b1f4422afbdbbe19b
       - name: Tooling regressions
-        run: python3 tools/test-p0068.py
+        run: cargo test --locked --manifest-path tools/Cargo.toml --lib perf_report::tests
       - name: All cases in this shard, native and symbol control
         run: |
-          python3 tools/p0068-run.py --out "evidence/p0068-${{ matrix.shard }}-a$GITHUB_RUN_ATTEMPT" --shard ${{ matrix.shard }} --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+          cargo run --release --locked --manifest-path tools/Cargo.toml --bin p0068-run -- --out "evidence/p0068-${{ matrix.shard }}-a$GITHUB_RUN_ATTEMPT" --shard ${{ matrix.shard }} --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -51,10 +55,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p review
-          python3 tools/p0068-artifacts.py --root review/shards --out review/artifacts.json --repo "$GITHUB_REPOSITORY" --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+          cargo run --locked --manifest-path tools/Cargo.toml --bin p0068-artifacts -- --root review/shards --out review/artifacts.json --repo "$GITHUB_REPOSITORY" --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
       - name: Independent archive, oracle and calibration audit
         run: |
-          python3 tools/verify-p0068.py --root review/shards --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output review/summary.json
+          cargo run --release --locked --manifest-path tools/Cargo.toml --bin verify-p0068 -- --root review/shards --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output review/summary.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

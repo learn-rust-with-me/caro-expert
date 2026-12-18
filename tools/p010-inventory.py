@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""P010: pinned package inventory; never grant redistribution clearance."""
-import argparse
+"""Inventory helpers imported by Python audit tools pending migration."""
 from collections import Counter
 import importlib.util
 import json
 from pathlib import Path
-import subprocess
-import tomllib
 
 spec = importlib.util.spec_from_file_location("p009", Path(__file__).with_name("p009-operator.py"))
 p009 = importlib.util.module_from_spec(spec)
@@ -79,30 +76,3 @@ def collect(windows, linux, lock):
             "review_flags": dict(sorted(Counter(flag for r in rows for flag in r["review_flags"]).items())),
             "root_license": "NOT_DECLARED", "third_party_notice_review": "NOT_RUN",
             "advisory_scan": "NOT_RUN", "runtime_uat": "DEFERRED", "rows": rows}
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("windows", type=Path)
-    parser.add_argument("linux", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    root = Path(__file__).resolve().parent.parent
-    def git(*args):
-        return subprocess.check_output(["git", "-C", str(root), *args])
-    files = {name: git("show", "HEAD:" + name) for name in p009.SOURCES}
-    require(all(p009.digest(files[k]) == pin for k, pin in p009.SOURCES.items()), "frozen source digest mismatch")
-    cargo = tomllib.loads(files["Cargo.toml"].decode())["package"]
-    require(not cargo.get("license") and not cargo.get("license-file"), "root license metadata changed; review required")
-    root_paths = git("ls-tree", "--name-only", "HEAD").decode().splitlines()
-    require(not any(n.upper().startswith(("LICENSE", "LICENCE", "COPYING")) for n in root_paths), "root license file changed; review required")
-    lock = {identity(row) for row in tomllib.loads(files["Cargo.lock"].decode())["package"]}
-    report = collect(args.windows, args.linux, lock)
-    report["audit_head"] = git("rev-parse", "HEAD").decode().strip()
-    report["canonical_lock_sha256"] = p009.LOCK
-    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2, sort_keys=True))
-
-
-if __name__ == "__main__":
-    main()

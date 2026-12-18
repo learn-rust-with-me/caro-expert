@@ -28,6 +28,7 @@ jobs:
           [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'tools/Measure-Desktop.ps1'), [ref]$tokens, [ref]$errors)
           if ($errors.Count -gt 0) { $errors | Out-String | Write-Error; exit 1 }
       - run: cargo test --locked --all-targets
+      - run: cargo test --locked --manifest-path tools/Cargo.toml --all-targets
       - run: cargo build --locked --release
       - name: Expert release benchmark (record measurements)
         run: cargo run --locked --release --example expert_bench

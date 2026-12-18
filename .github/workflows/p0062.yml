@@ -6,7 +6,9 @@ on:
       - 'src/engine.rs'
       - 'src/board.rs'
       - 'examples/**'
-      - 'tools/verify-p0062.py'
+      - 'tools/src/bin/verify-p0062.rs'
+      - 'tools/Cargo.*'
+      - 'tools/replay_*.rs'
       - '.github/workflows/p0062.yml'
       - 'Cargo.toml'
       - 'Cargo.lock'
@@ -104,7 +106,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/verify-p0062.py --root evidence-input --sha "$GITHUB_SHA" --output evidence-summary/summary.json
+          cargo run --locked --manifest-path tools/Cargo.toml --bin verify-p0062 -- --root evidence-input --sha "$GITHUB_SHA" --output evidence-summary/summary.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
