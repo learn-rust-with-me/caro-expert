@@ -4,6 +4,7 @@ mod app;
 mod arena_theme;
 mod provider;
 mod ui_board;
+mod utc_date;
 
 use app::Game;
 use caro_iced::board;

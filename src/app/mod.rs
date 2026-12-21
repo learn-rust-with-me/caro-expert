@@ -73,6 +73,7 @@ pub(crate) enum Message {
     Done(u64, Option<BotReply>),
     Retry,
     DepthChanged(u8),
+    BoardSizeChanged(usize),
     Appearance(Appearance),
     Fullscreen(bool),
     FullscreenWindow(Option<window::Id>),
@@ -80,7 +81,10 @@ pub(crate) enum Message {
 }
 
 pub(crate) struct Game {
+    autosave_dir: Option<std::path::PathBuf>,
+    autosave_file: Option<std::path::PathBuf>,
     board: Board,
+    next_board_size: usize,
     history: Vec<(usize, Side)>,
     review: Option<(usize, Board)>,
     replay_started: Option<Instant>,
@@ -109,7 +113,10 @@ pub(crate) struct Game {
 impl Default for Game {
     fn default() -> Self {
         Self {
+            autosave_dir: None,
+            autosave_file: None,
             board: Board::default(),
+            next_board_size: N,
             history: Vec::new(),
             review: None,
             replay_started: None,
@@ -137,17 +144,26 @@ impl Default for Game {
         }
     }
 }
-fn coordinate(p: usize) -> String {
-    format!("{:02}, {:02}", p / N + 1, p % N + 1)
+fn coordinate(p: usize, size: usize) -> String {
+    format!("{:02}, {:02}", p / size + 1, p % size + 1)
 }
 impl Game {
-    pub(crate) fn load() -> Self {
+    pub(crate) fn load() -> (Self, Task<Message>) {
+        let display = DisplaySettings::load();
         let mut game = Self {
-            display: DisplaySettings::load(),
+            board: Board::with_size(display.board_size),
+            next_board_size: display.board_size,
+            display,
             ..Self::default()
         };
-        game.refresh_saves();
-        game
+        game.load_library();
+        let task = if game.mode == Mode::AiProvider && game.ai_turn() {
+            game.status = "Đã khôi phục ván. Kiểm tra thiết lập AI rồi nhấn Thử lại.".into();
+            Task::none()
+        } else {
+            game.start_ai()
+        };
+        (game, task)
     }
 
     pub(crate) fn theme(&self) -> Theme {
@@ -192,10 +208,16 @@ impl Game {
         self.thinking = false;
     }
     fn reset(&mut self) -> Task<Message> {
+        self.reset_with_size(self.board.size())
+    }
+    fn reset_with_size(&mut self, size: usize) -> Task<Message> {
         self.stop();
+        if !self.history.is_empty() {
+            self.autosave_file = None;
+        }
         self.started_at = std::time::SystemTime::now();
         self.save_name.clear();
-        self.board = Board::default();
+        self.board = Board::with_size(size);
         self.history.clear();
         self.review = None;
         self.replay_started = None;
@@ -203,15 +225,23 @@ impl Game {
         self.outcome = Outcome::Playing;
         self.win.clear();
         self.status = "Ván mới".into();
-        self.start_ai()
+        let task = self.start_ai();
+        self.autosave();
+        task
     }
     fn place(&mut self, p: usize) -> bool {
         if self.outcome != Outcome::Playing || !self.board.put(p, self.turn) {
             return false;
         }
         self.history.push((p, self.turn));
-        self.outcome = self.board.outcome(p, self.turn);
         self.win = self.board.winning_line(p, self.turn);
+        self.outcome = if !self.win.is_empty() {
+            Outcome::Won(self.turn)
+        } else if self.board.full() {
+            Outcome::Draw
+        } else {
+            Outcome::Playing
+        };
         self.turn = self.turn.other();
         true
     }
@@ -220,8 +250,10 @@ impl Game {
             return Task::none();
         }
         if self.place(p) {
-            self.status = format!("Đã đánh tại {}", coordinate(p));
-            self.start_ai()
+            self.status = format!("Đã đánh tại {}", coordinate(p, self.board.size()));
+            let task = self.start_ai();
+            self.autosave();
+            task
         } else {
             self.status = "Ô này không hợp lệ hoặc đã có quân.".into();
             Task::none()
@@ -256,7 +288,9 @@ impl Game {
         self.outcome = Outcome::Playing;
         self.win.clear();
         self.status = "Đã hoàn tác".into();
-        self.start_ai()
+        let task = self.start_ai();
+        self.autosave();
+        task
     }
     fn start_ai(&mut self) -> Task<Message> {
         if self.review.is_some() || !self.ai_turn() || self.thinking {
@@ -329,8 +363,8 @@ impl Game {
                         |r| {
                             format!(
                                 "Gợi ý · hàng {}, cột {} · sâu {} ply",
-                                r.pos / N + 1,
-                                r.pos % N + 1,
+                                r.pos / self.board.size() + 1,
+                                r.pos % self.board.size() + 1,
                                 r.depth
                             )
                         },
@@ -360,9 +394,17 @@ impl Game {
             ),
             Message::FullscreenWindow(None) => Task::none(),
             Message::Play(p) => self.play(p),
+            Message::BoardSizeChanged(size) => {
+                if (caro_iced::board::MIN_SIZE..=caro_iced::board::MAX_SIZE).contains(&size) {
+                    self.next_board_size = size;
+                    self.display.board_size = size;
+                    self.display.save();
+                }
+                Task::none()
+            }
             Message::New => {
                 self.sidebar_tab = SidebarTab::Moves;
-                self.reset()
+                self.reset_with_size(self.next_board_size)
             }
             Message::Undo => self.undo(),
             Message::SwapSide => {
@@ -405,6 +447,7 @@ impl Game {
                     self.stop();
                 }
                 self.max_depth = depth.clamp(1, engine::MAX_DEPTH);
+                if self.autosave_file.is_some() { self.autosave(); }
                 Task::none()
             }
             Message::Test => {
@@ -435,12 +478,13 @@ impl Game {
                     Some(r) if self.place(r.pos) => {
                         // The opponent picker already identifies the bot.
                         // Keep the result on one line so the counter stays above the buttons.
-                        let pos = coordinate(r.pos);
+                        let pos = coordinate(r.pos, self.board.size());
                         self.status = match (self.mode, r.source.strip_prefix("Rust Expert · sâu "))
                         {
                             (Mode::Engine, Some(stats)) => format!("Sâu {stats} · {pos}"),
                             _ => format!("{} · {pos}", r.source),
                         };
+                        self.autosave();
                     }
                     _ => {
                         self.status = "Không lấy được nước đi. Chọn Thử lại hoặc Ván mới.".into();

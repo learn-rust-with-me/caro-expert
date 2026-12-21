@@ -58,16 +58,15 @@ pub(super) async fn run_bot(
         return None;
     }
     let mut fallback = String::new();
-    if mode == Mode::AiProvider {
-        let snapshot = board.clone();
-        let (forced, allowed) = run_cpu(cancel.clone(), move |flag| {
-            let forced = engine::forced(&snapshot, side);
+    let board = if mode == Mode::AiProvider {
+        let (board, forced, allowed) = run_cpu(cancel.clone(), move |flag| {
+            let forced = engine::forced(&board, side);
             let allowed = if forced.is_none() && !flag.load(Ordering::Relaxed) {
-                engine::candidates(&snapshot, side, 12)
+                engine::candidates(&board, side, 12)
             } else {
                 Vec::new()
             };
-            (forced, allowed)
+            (board, forced, allowed)
         })
         .await?;
         if let Some(pos) = forced {
@@ -84,7 +83,12 @@ pub(super) async fn run_bot(
                 tokio::time::sleep(Duration::from_millis(80)).await;
             }
         };
-        let reply = tokio::select! {biased; _=cancel_wait=>return None, result=provider::choose(&config,&board,side,&allowed)=>result};
+        use iced::futures::future::{Either, select};
+        let request = provider::choose(&config, &board, side, &allowed);
+        let reply = match select(std::pin::pin!(cancel_wait), std::pin::pin!(request)).await {
+            Either::Left(_) => return None,
+            Either::Right((result, _)) => result,
+        };
         if cancel.load(Ordering::Relaxed) {
             return None;
         }
@@ -97,7 +101,10 @@ pub(super) async fn run_bot(
             }
             Err(e) => fallback = format!("{}: {e} → ", config.provider),
         }
-    }
+        board
+    } else {
+        board
+    };
     let result = run_cpu(cancel, move |flag| {
         engine::best_move_with_depth(&board, side, flag, max_depth)
     })

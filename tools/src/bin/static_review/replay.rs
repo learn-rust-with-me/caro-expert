@@ -422,7 +422,7 @@ pub(super) fn review() -> Result<()> {
         &csv_rows(&fs::read(out.join("relocations.csv"))?)?,
     )?;
     let mut current = parse(&fs::read(out.join("native.json"))?)?;
-    current["object_scope"] = json!({"checked_utc":time::OffsetDateTime::now_utc().date().to_string(),"ring_crate_sha256":RING,"windows_locked_coff":win.len(),"linux_probe_archive":digest,"linux_members":names,"historical_linker":"NOT_ATTESTED","scope":"Compare full executable sections and separately record fixed-byte correspondence excluding typed relocation fields. A unique occurrence is not a unique source or proof of execution."});
+    current["object_scope"] = json!({"checked_utc":caro_tools::timestamp::today()?,"ring_crate_sha256":RING,"windows_locked_coff":win.len(),"linux_probe_archive":digest,"linux_members":names,"historical_linker":"NOT_ATTESTED","scope":"Compare full executable sections and separately record fixed-byte correspondence excluding typed relocation fields. A unique occurrence is not a unique source or proof of execution."});
     put(out, "native.json", &current)?;
     println!("41 objects, 108 sections and 1339 fields. Link history OPEN.");
     Ok(())

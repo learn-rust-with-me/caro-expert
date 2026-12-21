@@ -1,7 +1,7 @@
 <div align="center">
   <img src="snap/store/caro-expert-icon.png" width="144" alt="Biểu tượng CARO" />
   <h1>CARO</h1>
-  <p><strong>Cờ Caro 15 × 15 cho Windows và Linux, viết bằng Rust và Iced</strong></p>
+  <p><strong>Cờ Caro với kích thước bàn tùy chọn cho Windows và Linux, viết bằng Rust và Iced</strong></p>
   <p>
     <a href="https://github.com/learn-rust-with-me/caro-expert/releases/latest"><img src="https://img.shields.io/github/v/release/learn-rust-with-me/caro-expert" alt="Phiên bản mới nhất" /></a>
     <a href="https://snapcraft.io/caro-expert"><img src="https://snapcraft.io/caro-expert/badge.svg" alt="CARO trên Snap Store" /></a>
@@ -40,11 +40,17 @@
 
 ## Sử dụng
 
-Trong tab **Thiết lập**, chọn đối thủ và độ sâu bot. Tab **Nước đi** cho phép xem lịch sử và điều khiển phát lại. Trong tab **Thư viện**, đặt tên rồi lưu ván để mở lại sau. Phím **Esc** thoát chế độ toàn màn hình.
+Trong tab **Thiết lập**, chọn kích thước bàn vuông từ 9×9 đến 19×19 (mặc định 15×15), rồi bấm **Ván mới** để áp dụng. Tại đây bạn cũng có thể chọn đối thủ và độ sâu bot. Tab **Nước đi** cho phép xem lịch sử và điều khiển phát lại. Trong tab **Thư viện**, đặt tên rồi lưu ván để mở lại sau. Phím **Esc** thoát chế độ toàn màn hình.
+
+CARO tự lưu sau mỗi nước đi của người chơi, nước trả lời của bot và lần hoàn tác. Mở lại ứng dụng để tiếp tục ván tự lưu gần nhất. Khi bắt đầu ván khác, bạn có thể tìm lại ván trước trong **Thư viện** qua nhãn **(tự lưu)**. Nút **Lưu ván** vẫn cho phép giữ một bản riêng theo tên. Nếu khôi phục đúng lượt AI Provider, hãy kiểm tra cấu hình kết nối rồi nhấn **Thử lại AI**.
+
+Ván mới lưu trong Thư viện dùng tệp `.caro`. Khi bàn dần đầy, ứng dụng có thể lưu số thứ tự của ô được chọn trong danh sách ô còn trống để tiết kiệm dung lượng. Ứng dụng tự chọn định dạng nhỏ hơn và vẫn mở được các ván JSON hoặc `.caro` cũ. Tệp dùng cách mã hóa mới cần phiên bản ứng dụng hỗ trợ `.caro` v2.
 
 Chế độ **AI Provider (local)** hỗ trợ Ollama và API tương thích OpenAI. Khi cần cấu hình URL, model hoặc timeout, xem [hướng dẫn AI Provider](docs/P007_AI_PROVIDER.md).
 
 ## Phát triển
+
+[Kế hoạch hiện tại · P011](docs/P011_NEON_ARENA_UI.md) · [Kế hoạch tiếp theo · Kiểm tra độ phản hồi Neon Arena](docs/evidence/p011-cost/next.md)
 
 Cài Rust stable. Trên Windows, dùng toolchain MSVC và Visual Studio Build Tools có C++. Trên Ubuntu, cài thư viện phát triển cho font, X11 và Wayland:
 

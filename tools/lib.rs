@@ -27,6 +27,9 @@ pub mod replay_report;
 pub mod security_audit;
 pub mod visual;
 pub mod x11_capture;
+#[path = "../src/utc_date.rs"]
+mod utc_date;
+pub mod timestamp;
 
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 

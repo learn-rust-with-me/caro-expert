@@ -1,17 +1,33 @@
-# Prompt tiếp tục P011.2c.1 sau kiểm tra pixel
+# Kế hoạch tiếp theo · Kiểm tra độ phản hồi của Neon Arena trên CARO 1.2.2
 
-Tiếp tục Caro Expert với vai trò Senior Rust Engineer, Iced UI/UX Architect, Performance Engineer và Independent QA Auditor. Dùng GitHub làm nguồn sự thật. Làm trên nhánh `candidate/p011-neon-arena-ui` của `learn-rust-with-me/caro-expert`. Kiểm tra HEAD GitHub và trạng thái local trước khi sửa. Đọc diff mọi commit mới, giữ nguyên phần việc mới. Chỉ push thường lên nhánh candidate. Không merge master, không release.
+**Trạng thái đề xuất.** Mục tiêu là xác định thao tác nào còn gây chậm hoặc để lại pixel cũ trên giao diện ba tab, rồi sửa lỗi tái hiện được. Mốc đối chiếu là mã ứng dụng ở tag `v1.2.2`; dùng bộ công cụ Rust ở tag `tooling-rust-migration`. Kế hoạch nối tiếp [P011](../../P011_NEON_ARENA_UI.md).
 
-Đọc README, docs/P011_NEON_ARENA_UI.md, [bằng chứng pixel mới](../P011.2c.1-pixels-e9853c1.md), [manifest](../p011-pixels/runs.json), [bằng chứng chi phí](../P011.2c.1-cost-b3147a7.md), [kế hoạch chụp](pixel-protocol.md), [đối chứng](repair-protocol.md), workflow visual và pixel-repair, các script liên quan. HEAD ứng dụng là `e9853c13966b0c5402227bc8ccfc2c763df5843a`, cây src `b925710e832f71ae7d0be1f514de72b3210c0ec3`. Những commit tài liệu sau đó phải đối chiếu cùng cây src. CI 49771120702 đạt 404 test trên Windows và Ubuntu, Expert tối đa 1.700 ms. Cargo.lock SHA-256 `0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0`.
+## 1. Chạy lại phép đo trên giao diện hiện hành
 
-Run pixel 49771120719, ZIP 16986840942, SHA-256 `b64f34e4ba42e6f7ab1077425dbbf8a7b2f8d4b4420bb9c78ca7dac63eedc450`. 600 PNG, 96 reset, 134 replay cùng damage và 80 dải Xvfb. 68/68 cặp ngoài dải đếm, 68/68 cặp sạch/probe khớp tuyệt đối. Giữ nguyên các FAIL cũ gồm run 49725863457, 49766744715 do setup, 49767115725 và 49768876884. Các script phát lại không chạy binary. Ảnh khi Engine trả lượt dùng viền theo màu người chơi. Bản hiện tại giữ đủ độ sâu, số nút, thời gian và tọa độ trong một dòng trên Xvfb.
+- Trên Ubuntu x86-64, chạy kiểm thử ứng dụng và bộ công cụ bằng `cargo test --locked --all-targets` và `cargo test --locked --manifest-path tools/Cargo.toml --all-targets`. Dùng Xvfb cho phần ghi hình.
+- Đối chiếu tọa độ và vùng ảnh mà công cụ P011 đang đọc với ba tab **Nước đi**, **Thư viện**, **Thiết lập**. Xác nhận bằng ảnh đầu và cuối rằng mỗi thao tác thực sự chọn đúng tab, ô cờ và chế độ chơi trước khi thu số liệu.
+- Ghi commit, SHA-256 của từng binary, cấu hình máy, kích thước cửa sổ và nhật ký thao tác. Đặt bot ở mặc định 12 ply, 1.200 ms mỗi lượt. Lưu đường dẫn đến bộ ảnh và kết quả phát lại.
 
-Visual 49771120657, artifact 16984444851, SHA-256 `a16b92922f900e4f6896795a99b7f577fd298770605b9b4e7f2523c6e2830bab`, ELF `2575978cf18aee56e7938b9c82b30ff6c6dd95330d6c3f68512845d9bce9125d`. P95 gốc 20,4118 → 13,7288 ms dưới ngưỡng 25,51475 và 50 ms. Kiểm 296 PNG, 36 cặp hover, 60 ảnh trống sạch, 3 khôi phục responsive, 6 reset, 14 replay. Chín nhóm chẩn đoán riêng. Đáng chú ý p95 tăng 3,2455 ms so với b3147a7 và 3,2966 ms so với 972771a. So với ba89cb8, p95 là 16,9943 → 16,9424 ms. Chưa thể kết luận về chi phí khi Engine trả lượt.
+## 2. Khoanh vùng lỗi và kiểm chứng bản sửa
 
-## Việc tiếp theo
+| Thao tác | Dữ liệu cần thu | Điều kiện đạt |
+| --- | --- | --- |
+| Di chuột vào rồi rời ô trống | Ảnh vùng bàn trước, trong và sau hover ở 900×620, 1200×840 và 1408×1056 | Dấu hover xuất hiện đúng ô. Sau khi rời ô, vùng bàn khớp từng pixel với ảnh ban đầu. |
+| Đánh X, chờ bot trả O, đặt lại ván và đánh tiếp | Ảnh sau từng thao tác, tọa độ quân, thời điểm gửi input và thời điểm thấy quân trên X11 | Quân và chỉ báo lượt đúng ở mỗi bước. Ghi riêng thời gian thấy X, thời gian bot suy nghĩ và thời gian cập nhật panel sau khi bot trả lời. |
+| Xem lại lịch sử rồi về lượt hiện tại | Chỉ số nước, ảnh bàn và khả năng cuộn ở kích thước nhỏ nhất | Bàn khớp nước được chọn, thao tác về hiện tại khôi phục đúng vị trí, các điều khiển vẫn dùng được. |
 
-1. Dùng bản ZIP gốc đúng SHA, kiểm CRC, ELF, metadata và replay theo lệnh trong evidence. Tách rõ sự khác biệt giữa framebuffer được cập nhật từng vùng và bản vẽ lại toàn bộ của chính trạng thái đó. Trên dải 150×100 ở (1000,178), first-X Engine còn 240 pixel lệch tối đa 2 mức kênh, TwoPlayers còn 30, ổn định qua các chu kỳ đo. Các điểm lỗi cũ đã trùng. Đọc `full-repaint.json` và `review-e9853c1.json`. Tái dựng bounds, clip và thứ tự vẽ của từng vùng trước khi gán nguyên nhân. Không bỏ qua delta một mức hay coi ảnh vẽ mới là framebuffer thật.
-2. Đo riêng chi phí đổi viền và vẽ lại panel khi Engine trả lượt, khi reset và khi đánh tiếp. So sánh ELF sạch ba89cb8 và e9853c1 trên cùng host, chốt lịch cân bằng và tiêu chí trước. Tách timing không trace, lấy mẫu ROI có timestamp và private probe. So ảnh đúng trạng thái, không lẫn thay đổi màu viền có chủ đích với lỗi. Không quy thời gian tìm kiếm 1.700 ms vào chi phí UI. Không dùng thời gian phát hiện X11 thay cho độ trễ vật lý.
-3. Nếu sửa ứng dụng, cần bằng chứng và hồi quy riêng cho từng thay đổi. Giữ 900×620 cuộn được, tiêu đề một dòng, sáu nước gần đây, hover và dấu nước cuối. Chạy mới đủ 60 mẫu acceptance và 9 nhóm độc lập mỗi nhóm 20, thêm bản đối chứng liền trước nếu phù hợp. Chỉ dùng 30+30 mẫu chính tính nearest-rank p95, áp dụng cả ≤50 ms và ≤max(baseline × 1,25, baseline + 5 ms). Giữ strict zero-pixel restoration, không cyan overpaint, kiểm toàn bộ ảnh và replay. Không cherry-pick hay chạy lại để chọn số đẹp.
-4. Giữ nguyên engine, Expert 1.700 ms, luật, AI Provider, Cargo.toml, Cargo.lock, frozen P010 và mọi package gốc. Không thêm gradient lớn hay shadow blur. UAT desktop Windows/Linux, DPI thật, active-frame p95 và độ trễ vật lý chưa đo. Chỉ ghi nhận khi có bằng chứng thật, không giả lập UAT.
-5. Kiểm từng job, log và ZIP tại đúng SHA. Lưu Markdown, JSON, ảnh nguyên bản, cập nhật README và roadmap, commit và push candidate. Chờ CI tài liệu cuối cùng, đối chiếu HEAD GitHub rồi báo cáo tiếng Việt với từng gate, raw, ablation, giới hạn, link evidence và prompt tiếp theo.
+Dùng kết quả [đối chiếu pixel trước đây](../P011.2c.1-pixels-e9853c1.md) để chọn vùng cần soi. Nếu thấy sai lệch, lưu ca tái hiện tối thiểu, xác định vùng vẽ liên quan và thêm kiểm thử bắt được lỗi trước khi sửa. Nếu các ca đều đạt, ghi nhận kết quả và chuyển sang kiểm tra desktop.
+
+Khi đánh giá bản sửa, chạy bản đối chiếu và ứng viên trên cùng máy, xen kẽ theo lịch P011. Tính p95 riêng cho 30 mẫu chính của mỗi bản. P95 ứng viên phải đồng thời ≤ 50 ms và ≤ max(1,25 × p95 đối chiếu, p95 đối chiếu + 5 ms). Lưu số đo thô cùng kết quả kiểm tra ảnh.
+
+## 3. Thiết lập kích thước bàn cờ
+
+Người chơi chọn kích thước bàn vuông từ 9×9 đến 19×19 trong tab **Thiết lập**, rồi bấm **Ván mới** để áp dụng. Mặc định là 15×15. Cả hai giao diện và ba chế độ đối thủ dùng cùng kích thước và cùng luật năm quân liên tiếp.
+
+Khi nghiệm thu, thử bàn 9×9, 14×14 và 19×19 ở cửa sổ 900×620. Đánh tại các góc, kiểm tra thắng sát mép, hoàn tác, xem lại lịch sử và mở ván đã lưu. Kiểm tra thêm một ván 15×15 lưu từ phiên bản cũ. Dùng bàn 15×15 cho phép so sánh p95 với bản 1.2.2.
+
+## 4. Nghiệm thu trên desktop
+
+Chạy trên Windows x64 và Ubuntu 24.04 với màn hình thật. Ghi hệ điều hành, độ phân giải và tỷ lệ DPI. Kiểm tra đặt quân bằng chuột và tọa độ, chuyển ba tab, cuộn lịch sử, mở lại ván từ Thư viện và thoát toàn màn hình bằng Esc. Dùng cả bàn Neon và Cổ điển để phát hiện ảnh hưởng lên các điều khiển dùng chung.
+
+**Hoàn thành** khi có bảng kết quả theo nền tảng, ảnh cho các ca giao diện và kết luận cho từng lỗi đã tái hiện. Ghi rõ trường hợp còn thiếu thiết bị hoặc dữ liệu. Nếu có bản sửa, đính kèm kết quả kiểm thử hồi quy và bảng p95 trước/sau.

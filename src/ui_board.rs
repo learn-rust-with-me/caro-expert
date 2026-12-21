@@ -1,7 +1,7 @@
 use crate::{
     app::Message,
     arena_theme as a,
-    board::{AREA, Board, N, Side},
+    board::{Board, Side},
 };
 use iced::widget::canvas::{self, Action, Event, Frame, Geometry, Path, Stroke};
 use iced::{Color, Pixels, Point, Rectangle, Renderer, Size, Theme, mouse};
@@ -44,11 +44,12 @@ struct BoardSnapshot {
 impl BoardState {
     fn sync(&self, view: &BoardView<'_>) -> bool {
         let mut snapshot = self.snapshot.borrow_mut();
-        if snapshot
-            .as_ref()
-            .is_some_and(|old| old.appearance != view.appearance)
-        {
+        if snapshot.as_ref().is_some_and(|old| {
+            old.appearance != view.appearance || old.board.size() != view.board.size()
+        }) {
             self.grid_geometry.clear();
+            self.classic_hover.clear();
+            self.drawn_hover.set(None);
         }
         if snapshot.as_ref().is_some_and(|old| {
             &old.board == view.board
@@ -75,31 +76,47 @@ impl BoardView<'_> {
         }
         cursor
             .position_in(bounds)
-            .and_then(|p| Grid::new(bounds).at(p))
+            .and_then(|p| Grid::new(bounds, self.board.size()).at(p))
             .filter(|&p| self.board.empty(p))
     }
 }
 #[derive(Clone, Copy)]
 struct Grid {
+    size: usize,
     x: f32,
     y: f32,
     cell: f32,
 }
 impl Grid {
-    fn new(b: Rectangle) -> Self {
+    fn new(b: Rectangle, size: usize) -> Self {
         let label_margin = 28.0;
         let edge_margin = 8.0;
         let side = (b.width.min(b.height) - label_margin - edge_margin).max(1.0);
         Self {
+            size,
             x: (b.width - side + label_margin - edge_margin) / 2.0,
             y: (b.height - side + label_margin - edge_margin) / 2.0,
-            cell: side / N as f32,
+            cell: side / size as f32,
         }
+    }
+    fn area(self) -> usize {
+        self.size * self.size
+    }
+    fn star_lines(self) -> impl Iterator<Item = usize> {
+        let inset = self.size / 4;
+        // Even boards have no center intersection.
+        [
+            Some(inset),
+            (self.size % 2 == 1).then_some(self.size / 2),
+            Some(self.size - 1 - inset),
+        ]
+        .into_iter()
+        .flatten()
     }
     fn origin(self, p: usize) -> Point {
         Point::new(
-            self.x + (p % N) as f32 * self.cell,
-            self.y + (p / N) as f32 * self.cell,
+            self.x + (p % self.size) as f32 * self.cell,
+            self.y + (p / self.size) as f32 * self.cell,
         )
     }
     fn center(self, p: usize) -> Point {
@@ -111,14 +128,14 @@ impl Grid {
             a::Appearance::Neon => (
                 self.x,
                 self.y,
-                self.x + N as f32 * self.cell,
-                self.y + N as f32 * self.cell,
-                N + 1,
+                self.x + self.size as f32 * self.cell,
+                self.y + self.size as f32 * self.cell,
+                self.size + 1,
             ),
             a::Appearance::Classic => {
                 let first = self.center(0);
-                let last = self.center(AREA - 1);
-                (first.x, first.y, last.x, last.y, N)
+                let last = self.center(self.area() - 1);
+                (first.x, first.y, last.x, last.y, self.size)
             }
         }
     }
@@ -134,7 +151,7 @@ impl Grid {
         (self.y + i as f32 * self.cell).round()
     }
     fn raster_cell(self, p: usize) -> Rectangle {
-        let (c, r) = (p % N, p / N);
+        let (c, r) = (p % self.size, p / self.size);
         Rectangle::new(
             Point::new(self.x_edge(c), self.y_edge(r)),
             Size::new(
@@ -150,9 +167,9 @@ impl Grid {
         let w = size.width.max(0.0);
         let h = size.height.max(0.0);
         let l = self.x_edge(0).clamp(0.0, w);
-        let r = self.x_edge(N).clamp(l, w);
+        let r = self.x_edge(self.size).clamp(l, w);
         let t = self.y_edge(0).clamp(0.0, h);
-        let b = self.y_edge(N).clamp(t, h);
+        let b = self.y_edge(self.size).clamp(t, h);
         [
             Rectangle {
                 x: 0.0,
@@ -190,7 +207,7 @@ impl Grid {
         })
     }
     fn piece_bounds(self, snapshot: &BoardSnapshot) -> Option<Rectangle> {
-        (0..AREA)
+        (0..self.area())
             .filter(|&p| {
                 snapshot.board.at(p).is_some()
                     || snapshot.last == Some(p)
@@ -202,8 +219,8 @@ impl Grid {
     fn at(self, p: Point) -> Option<usize> {
         let x = (p.x - self.x) / self.cell;
         let y = (p.y - self.y) / self.cell;
-        if x >= 0.0 && y >= 0.0 && x < N as f32 && y < N as f32 {
-            Some(y.floor() as usize * N + x.floor() as usize)
+        if x >= 0.0 && y >= 0.0 && x < self.size as f32 && y < self.size as f32 {
+            Some(y.floor() as usize * self.size + x.floor() as usize)
         } else {
             None
         }
@@ -255,7 +272,7 @@ fn winning_line(frame: &mut Frame, grid: Grid, win: &[usize], color: Color) {
 
 fn classic_pieces(frame: &mut Frame, grid: Grid, snapshot: &BoardSnapshot) {
     winning_line(frame, grid, &snapshot.win, a::GREEN);
-    for p in 0..AREA {
+    for p in 0..grid.area() {
         if let Some(side) = snapshot.board.at(p) {
             let center = grid.center(p);
             frame.fill(
@@ -317,7 +334,7 @@ impl canvas::Program<Message> for BoardView<'_> {
         state.sync(self);
         let snapshot = state.snapshot.borrow();
         let snapshot = snapshot.as_ref().expect("synced board snapshot");
-        let g = Grid::new(bounds);
+        let g = Grid::new(bounds, self.board.size());
         let classic = self.appearance == a::Appearance::Classic;
         let board_color = if classic { a::WOOD } else { a::GRID };
         let margin_color = if classic { a::WOOD } else { a::PANEL };
@@ -328,11 +345,12 @@ impl canvas::Program<Message> for BoardView<'_> {
         let row_label = |i| {
             Point::new(
                 g.x - label_size * 1.3 - 5.0,
-                g.center(i * N).y - label_size * 0.55,
+                g.center(i * g.size).y - label_size * 0.55,
             )
         };
         let board_geometry = state.grid_geometry.draw(renderer, bounds.size(), |f| {
-            let (left, top, right, bottom) = (g.x_edge(0), g.y_edge(0), g.x_edge(N), g.y_edge(N));
+            let (left, top, right, bottom) =
+                (g.x_edge(0), g.y_edge(0), g.x_edge(g.size), g.y_edge(g.size));
             let size = Size::new((right - left).max(1.0), (bottom - top).max(1.0));
             for margin in g.panel_margins(bounds.size()) {
                 if margin.width > 0.0 && margin.height > 0.0 {
@@ -366,16 +384,19 @@ impl canvas::Program<Message> for BoardView<'_> {
                 );
             }
             if classic {
-                for row in [3, 7, 11] {
-                    for col in [3, 7, 11] {
+                for row in g.star_lines() {
+                    for col in g.star_lines() {
                         f.fill(
-                            &Path::circle(g.center(row * N + col), (g.cell * 0.07).clamp(1.5, 3.5)),
+                            &Path::circle(
+                                g.center(row * g.size + col),
+                                (g.cell * 0.07).clamp(1.5, 3.5),
+                            ),
                             label_color,
                         );
                     }
                 }
             }
-            for i in 0..N {
+            for i in 0..g.size {
                 let label = format!("{:02}", i + 1);
                 f.fill_text(canvas::Text {
                     content: label.clone(),
@@ -412,7 +433,7 @@ impl canvas::Program<Message> for BoardView<'_> {
                         }
                         let inset = 1.25_f32.min(g.cell * 0.15);
                         let interior = Size::new(g.cell - 2.0 * inset, g.cell - 2.0 * inset);
-                        for p in 0..AREA {
+                        for p in 0..g.area() {
                             let c = if snapshot.win.contains(&p) {
                                 Some(a::alpha(a::WIN, 0.19))
                             } else if Some(p) == snapshot.last {
@@ -425,7 +446,7 @@ impl canvas::Program<Message> for BoardView<'_> {
                                 f.fill_rectangle(Point::new(o.x + inset, o.y + inset), interior, c);
                             }
                         }
-                        for p in 0..AREA {
+                        for p in 0..g.area() {
                             if let Some(side) = snapshot.board.at(p) {
                                 let c = if snapshot.win.contains(&p) {
                                     a::WIN
@@ -442,8 +463,8 @@ impl canvas::Program<Message> for BoardView<'_> {
             layers.push(empty_layer());
         }
         for label in [
-            self.last.map(|p| col_label(p % N)),
-            self.last.map(|p| row_label(p / N)),
+            self.last.map(|p| col_label(p % g.size)),
+            self.last.map(|p| row_label(p / g.size)),
         ] {
             let Some(label) = label else {
                 layers.push(empty_layer());
@@ -501,6 +522,38 @@ impl canvas::Program<Message> for BoardView<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::board::{AREA, MAX_SIZE, MIN_SIZE, N};
+    #[test]
+    fn resizing_an_empty_board_replaces_hit_targets_and_invalidates_the_grid() {
+        let state = BoardState::default();
+        let bounds = Rectangle::new(Point::new(12.0, 32.0), Size::new(460.0, 510.0));
+        for size in MIN_SIZE..=MAX_SIZE {
+            let board = Board::with_size(size);
+            let view = BoardView {
+                board: &board,
+                last: None,
+                win: &[],
+                interactive: true,
+                appearance: a::Appearance::Neon,
+            };
+            assert!(state.sync(&view));
+            assert_eq!(state.drawn_hover.get(), None);
+            assert!(!state.sync(&view));
+            state.drawn_hover.set(Some(0));
+            let grid = Grid::new(bounds, size);
+            let last = grid.center(size * size - 1);
+            let cursor = mouse::Cursor::Available(Point::new(last.x + bounds.x, last.y + bounds.y));
+            assert_eq!(view.hover(bounds, cursor), Some(size * size - 1));
+            assert_eq!(grid.lattice(a::Appearance::Neon).4, size + 1);
+            assert_eq!(grid.lattice(a::Appearance::Classic).4, size);
+            let stars: Vec<_> = grid.star_lines().collect();
+            assert_eq!(stars.len(), 2 + size % 2);
+            assert_eq!(stars[0] + stars.last().unwrap(), size - 1);
+            if size == N {
+                assert_eq!(stars, [3, 7, 11]);
+            }
+        }
+    }
     #[test]
     fn snapshot_invalidates_on_board_visual_changes() {
         fn view<'a>(
@@ -533,12 +586,15 @@ mod tests {
     }
     #[test]
     fn live_piece_damage_stays_within_occupied_cell_bounds() {
-        let g = Grid::new(Rectangle {
-            x: 0.0,
-            y: 0.0,
-            width: 600.0,
-            height: 560.0,
-        });
+        let g = Grid::new(
+            Rectangle {
+                x: 0.0,
+                y: 0.0,
+                width: 600.0,
+                height: 560.0,
+            },
+            N,
+        );
         let mut s = BoardSnapshot {
             board: Board::default(),
             last: None,
@@ -581,12 +637,15 @@ mod tests {
             (903.5, 687.25),
         ] {
             let size = Size::new(width, height);
-            let g = Grid::new(Rectangle {
-                x: 0.0,
-                y: 0.0,
-                width,
-                height,
-            });
+            let g = Grid::new(
+                Rectangle {
+                    x: 0.0,
+                    y: 0.0,
+                    width,
+                    height,
+                },
+                N,
+            );
             let board = Rectangle {
                 x: g.x_edge(0),
                 y: g.y_edge(0),
@@ -628,12 +687,15 @@ mod tests {
             (780.0, 440.0),
             (903.5, 687.25),
         ] {
-            let g = Grid::new(Rectangle {
-                x: 0.0,
-                y: 0.0,
-                width,
-                height,
-            });
+            let g = Grid::new(
+                Rectangle {
+                    x: 0.0,
+                    y: 0.0,
+                    width,
+                    height,
+                },
+                N,
+            );
             for i in 0..=N {
                 assert!((g.x_edge(i) - (g.x + i as f32 * g.cell)).abs() <= 0.5);
                 assert!((g.y_edge(i) - (g.y + i as f32 * g.cell)).abs() <= 0.5);
@@ -664,7 +726,7 @@ mod tests {
     #[test]
     fn intersection_lattice_matches_hit_targets_including_corners() {
         for (width, height) in [(502.0, 439.0), (802.0, 659.0), (1010.0, 875.0)] {
-            let g = Grid::new(Rectangle::new(Point::ORIGIN, Size::new(width, height)));
+            let g = Grid::new(Rectangle::new(Point::ORIGIN, Size::new(width, height)), N);
             let (x0, y0, x1, y1, lines) = g.lattice(a::Appearance::Classic);
             assert_eq!(lines, N);
             assert_eq!(Point::new(x0, y0), g.center(0));
@@ -686,7 +748,7 @@ mod tests {
             width: 600.0,
             height: 560.0,
         };
-        let grid = Grid::new(bounds);
+        let grid = Grid::new(bounds, N);
         let cursor = |p: usize| {
             let c = grid.center(p);
             mouse::Cursor::Available(Point::new(c.x + bounds.x, c.y + bounds.y))
@@ -714,28 +776,32 @@ mod tests {
             (360.0, 420.0),
             (780.0, 440.0),
         ] {
-            let g = Grid::new(Rectangle {
-                x: 0.0,
-                y: 0.0,
-                width,
-                height,
-            });
-            let span = g.cell * N as f32;
-            assert!(g.x >= 28.0 - 0.001 && g.y >= 28.0 - 0.001);
-            assert!(g.x + span <= width - 8.0 + 0.001 && g.y + span <= height - 8.0 + 0.001);
-            for p in 0..AREA {
-                assert_eq!(g.at(g.center(p)), Some(p));
+            for size in MIN_SIZE..=MAX_SIZE {
+                let g = Grid::new(
+                    Rectangle::new(Point::ORIGIN, Size::new(width, height)),
+                    size,
+                );
+                let span = g.cell * size as f32;
+                assert!(g.x >= 28.0 - 0.001 && g.y >= 28.0 - 0.001);
+                assert!(g.x + span <= width - 8.0 + 0.001 && g.y + span <= height - 8.0 + 0.001);
+                for p in 0..size * size {
+                    assert_eq!(g.at(g.center(p)), Some(p));
+                    assert!(g.hover_bounds(p).is_some());
+                }
             }
         }
     }
     #[test]
     fn grid_center_and_boundary() {
-        let g = Grid::new(Rectangle {
-            x: 0.0,
-            y: 0.0,
-            width: 600.0,
-            height: 560.0,
-        });
+        let g = Grid::new(
+            Rectangle {
+                x: 0.0,
+                y: 0.0,
+                width: 600.0,
+                height: 560.0,
+            },
+            N,
+        );
         for p in 0..AREA {
             assert_eq!(g.at(g.center(p)), Some(p));
         }

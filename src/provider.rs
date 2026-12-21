@@ -1,9 +1,12 @@
 //! P007.1: local HTTP providers. Engine rules and fallback remain provider-independent.
-use crate::board::{Board, N, Side};
+use crate::board::{Board, Side};
 use reqwest::{Client, Url};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::{fmt, time::Duration};
+use std::{
+    fmt::{self, Write as _},
+    time::Duration,
+};
 
 const MAX_RESPONSE: usize = 128 * 1024;
 
@@ -196,42 +199,63 @@ struct Reply {
 fn validate(content: &str, board: &Board, allowed: &[usize]) -> Result<usize, String> {
     let m: Reply =
         serde_json::from_str(content).map_err(|_| "AI không trả đúng JSON row/col".to_string())?;
-    if !(1..=N).contains(&m.row) || !(1..=N).contains(&m.col) {
+    if !(1..=board.size()).contains(&m.row) || !(1..=board.size()).contains(&m.col) {
         return Err("AI chọn tọa độ ngoài bàn cờ".into());
     }
-    let p = (m.row - 1) * N + (m.col - 1);
+    let p = (m.row - 1) * board.size() + (m.col - 1);
     if !board.empty(p) || !allowed.contains(&p) {
         return Err("AI chọn nước không hợp lệ hoặc ngoài danh sách".into());
     }
     Ok(p)
 }
-fn payload(config: &Config, selected: &str, board: &Board, side: Side, allowed: &[usize]) -> Value {
-    let pairs: Vec<_> = allowed
-        .iter()
-        .map(|p| format!("({}, {})", p / N + 1, p % N + 1))
-        .collect();
-    let prompt = format!(
-        "You play {} in a 15x15 freestyle Gomoku game. Five or more in a row wins. Opponent is {}. Empty cells are dots. Rows and columns start at 1. Choose exactly one move from this list, considering attack, defense and forks: {}. Return ONLY a JSON object with integer row and col.\nBoard:\n{}",
+fn prompt(board: &Board, side: Side, allowed: &[usize]) -> String {
+    let size = board.size();
+    // One allocation for instructions, candidate pairs and numbered rows.
+    let mut text = String::with_capacity(256 + allowed.len() * 10 + size * (size + 4));
+    write!(
+        text,
+        "{size}x{size} freestyle Gomoku. You: {}. Opponent: {}. Five or more in a line wins. \
+         Rows 1-{size} top to bottom, columns 1-{size} left to right. Dot = empty.\nBoard:",
         side.mark(),
         side.other().mark(),
-        pairs.join(", "),
-        board.display_grid()
-    );
-    let messages = json!([{"role":"user","content":prompt}]);
-    match config.provider {
+    )
+    .unwrap();
+    for row in 0..size {
+        write!(text, "\n{:02}:", row + 1).unwrap();
+        for col in 0..size {
+            text.push(board.at(row * size + col).map_or('.', Side::mark));
+        }
+    }
+    text.push_str("\nConsider attack, defense and forks. Choose one (row, col): ");
+    for (i, &p) in allowed.iter().enumerate() {
+        if i > 0 {
+            text.push_str(", ");
+        }
+        write!(text, "({}, {})", p / size + 1, p % size + 1).unwrap();
+    }
+    text.push_str(". Return only JSON with integer row and col.");
+    text
+}
+
+fn payload(config: &Config, selected: &str, board: &Board, side: Side, allowed: &[usize]) -> Value {
+    let mut body = match config.provider {
         Provider::Ollama => json!({
-            "model": selected, "stream": false, "messages": messages,
-            "format": {"type":"object","properties":{"row":{"type":"integer","minimum":1,"maximum":15},"col":{"type":"integer","minimum":1,"maximum":15}},"required":["row","col"],"additionalProperties":false},
+            "model": selected, "stream": false,
+            "format": {"type":"object","properties":{"row":{"type":"integer","minimum":1,"maximum":board.size()},"col":{"type":"integer","minimum":1,"maximum":board.size()}},"required":["row","col"],"additionalProperties":false},
             "options":{"temperature":0.1,"num_predict":96,"num_ctx":2048}
         }),
         // Minimum common chat-completions contract. No API key, server-specific
         // structured-output extension or automatic retry. Strict local validator
         // still rejects non-JSON, wrong coordinates and non-candidate moves.
         Provider::OpenAiCompatible => json!({
-            "model": selected, "stream": false, "messages": messages,
+            "model": selected, "stream": false,
             "temperature": 0.1, "max_tokens": 96
         }),
-    }
+    };
+    // Move the finished prompt into the payload without reserializing it.
+    body["messages"] = json!([{"role":"user"}]);
+    body["messages"][0]["content"] = Value::String(prompt(board, side, allowed));
+    body
 }
 fn extract(provider: Provider, v: &Value) -> Result<&str, String> {
     let content = match provider {
@@ -404,6 +428,94 @@ pub(crate) mod mock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compact_prompt_round_trips_board_and_candidates_with_smaller_requests() {
+        for size in [9, 15, 19] {
+            let mut board = Board::with_size(size);
+            // Asymmetric positions distinguish row/column swaps and reflections.
+            for (p, side) in [
+                (size - 1, Side::X),
+                (size + 2, Side::O),
+                (board.area() - size, Side::X),
+                (board.area() - 1, Side::O),
+            ] {
+                assert!(board.put(p, side));
+            }
+            let allowed = [0, 2 * size + 1, board.area() - 2];
+            let moves = format!("(1, 1), (3, 2), ({size}, {})", size - 1);
+            let old = format!(
+                "You play X in a {size}x{size} freestyle Gomoku game. Five or more in a row wins. Opponent is O. Empty cells are dots. Rows and columns start at 1. Choose exactly one move from this list, considering attack, defense and forks: {moves}. Return ONLY a JSON object with integer row and col.\nBoard:\n{}",
+                board.display_grid(),
+            );
+            for provider in Provider::ALL {
+                let mut request = payload(
+                    &Config::for_provider(provider),
+                    "model",
+                    &board,
+                    Side::X,
+                    &allowed,
+                );
+                let wire = serde_json::to_vec(&request).unwrap();
+                let decoded: Value = serde_json::from_slice(&wire).unwrap();
+                let text = decoded["messages"][0]["content"].as_str().unwrap();
+                assert!(text.contains("top to bottom"));
+                assert!(text.contains("left to right"));
+                let rows = text.split_once("\nBoard:\n").unwrap().1;
+                let (grid, instruction) = rows.split_once("\nConsider ").unwrap();
+                assert!(instruction.contains(&format!("(row, col): {moves}.")));
+                let mut restored = Board::with_size(size);
+                assert_eq!(grid.lines().count(), size);
+                for (r, line) in grid.lines().enumerate() {
+                    let (label, cells) = line.split_once(':').unwrap();
+                    assert_eq!(label.parse::<usize>().unwrap(), r + 1);
+                    assert_eq!(cells.len(), size);
+                    for (c, cell) in cells.bytes().enumerate() {
+                        let side = match cell {
+                            b'.' => continue,
+                            b'X' => Side::X,
+                            b'O' => Side::O,
+                            _ => panic!("unexpected board character"),
+                        };
+                        assert!(restored.put(r * size + c, side));
+                    }
+                }
+                assert_eq!(restored, board);
+                for p in allowed {
+                    let reply = json!({"row":p / size + 1, "col":p % size + 1}).to_string();
+                    assert_eq!(validate(&reply, &restored, &allowed), Ok(p));
+                }
+                request["messages"][0]["content"] = Value::String(old.clone());
+                let baseline = serde_json::to_vec(&request).unwrap().len();
+                println!(
+                    "{provider} {size}x{size}: {baseline} -> {} bytes",
+                    wire.len()
+                );
+                assert!(wire.len() + 2 * board.area() < baseline);
+            }
+        }
+    }
+
+    #[test]
+    fn provider_uses_active_board_dimensions() {
+        for size in [9, 14, 19] {
+            let board = Board::with_size(size);
+            let last = size * size - 1;
+            let reply = json!({"row":size,"col":size}).to_string();
+            assert_eq!(validate(&reply, &board, &[last]), Ok(last));
+            let body = payload(
+                &Config::for_provider(Provider::Ollama),
+                "model",
+                &board,
+                Side::X,
+                &[last],
+            );
+            assert_eq!(body["format"]["properties"]["row"]["maximum"], size);
+            let prompt = body["messages"][0]["content"].as_str().unwrap();
+            assert!(prompt.contains(&format!("{size}x{size}")));
+            assert!(prompt.contains(&format!("({size}, {size})")));
+        }
+    }
 
     #[test]
     fn rejects_bad_provider_moves() {

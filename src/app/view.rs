@@ -1,6 +1,6 @@
 //! Window layouts and match controls.
 use caro_iced::{
-    board::{N, Outcome, Side},
+    board::{MAX_SIZE, MIN_SIZE, Outcome, Side},
     engine,
 };
 use iced::widget::{
@@ -14,6 +14,15 @@ use crate::{
     arena_theme::{self as a, Appearance},
     provider, ui_board,
 };
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct BoardSize(usize);
+
+impl std::fmt::Display for BoardSize {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{0} × {0}", self.0)
+    }
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum SidebarTab {
@@ -90,7 +99,11 @@ impl Game {
     }
 
     fn move_count(&self) -> String {
-        format!("{} / {} nước", self.visible_history().len(), N * N)
+        format!(
+            "{} / {} nước",
+            self.visible_history().len(),
+            self.board.area()
+        )
     }
 
     fn board_view(&self) -> Element<'_, Message> {
@@ -132,8 +145,8 @@ impl Game {
                     "Nước {:02} · {} · Hàng {}, cột {}",
                     self.visible_history().len(),
                     side.mark(),
-                    pos / N + 1,
-                    pos % N + 1
+                    pos / self.board.size() + 1,
+                    pos % self.board.size() + 1
                 ))
                 .size(14)
                 .color(latest),
@@ -160,7 +173,9 @@ impl Game {
                     .style(a::accent),
                 column![
                     brand(colors.ink),
-                    text("Caro tự do · 15 × 15").size(13).color(colors.muted),
+                    text(format!("Caro tự do · {}", BoardSize(self.board.size())))
+                        .size(13)
+                        .color(colors.muted),
                 ]
                 .spacing(2),
             ]
@@ -329,6 +344,22 @@ impl Game {
     fn match_settings(&self, colors: ViewColors) -> Element<'_, Message> {
         let ViewColors { muted, accent, .. } = colors;
         let mut settings = column![
+            row![
+                text("Cỡ bàn cờ").size(16).font(a::bold()).color(colors.ink),
+                space::horizontal(),
+                pick_list(
+                    (MIN_SIZE..=MAX_SIZE).map(BoardSize).collect::<Vec<_>>(),
+                    Some(BoardSize(self.next_board_size)),
+                    |size| Message::BoardSizeChanged(size.0),
+                )
+                .padding(9)
+                .style(a::select),
+            ]
+            .align_y(iced::Alignment::Center),
+            text("Nhấn “Ván mới” để áp dụng cỡ bàn cờ.")
+                .size(12)
+                .color(muted),
+            rule::horizontal(1).style(a::divider),
             text("Đối thủ").size(16).font(a::bold()).color(colors.ink),
             pick_list(Mode::ALL, Some(self.mode), Message::Mode)
                 .width(Length::Fill)
@@ -447,6 +478,7 @@ impl Game {
         ]
         .padding([4, 9]);
         let entries = HistoryList {
+            board_size: self.board.size(),
             moves: &self.history,
             selected: self.visible_history().len(),
             side_colors: [colors.side(Side::X), colors.side(Side::O)],

@@ -11,7 +11,6 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 fn launch(path: &Path, dir: &Path, evidence: &Path, report: &mut Value) -> Result<bool> {
     let interrupted = Arc::new(AtomicBool::new(false));
@@ -77,7 +76,7 @@ fn operator(zipped: &Path, verify_only: bool) -> Result<bool> {
         )
     };
     let mut report = json!({"schema":1,"head":p009::HEAD,"accepted_app_head":p009::APP_HEAD,"run":p009::RUN,"attempt":1,
-        "utc":OffsetDateTime::now_utc().format(&Rfc3339)?,"system":system,"os_release":release,"machine":env::consts::ARCH,
+        "utc":caro_tools::timestamp::now()?,"system":system,"os_release":release,"machine":env::consts::ARCH,
         "cpu_count":thread::available_parallelism().ok().map(|v|v.get()),"display":display,"verify_only":verify_only,
         "static_verification":"NOT_RUN","launch":"NOT_RUN","runtime_uat":"NOT_RUN","exit_code":null
     });

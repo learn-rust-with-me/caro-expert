@@ -246,7 +246,7 @@ fn analyze() -> Result<()> {
     let mut seen = Set::new();
     let mut hits = 0;
     let mut count = 0;
-    let day = time::OffsetDateTime::now_utc().date().to_string();
+    let day = caro_tools::timestamp::today()?;
     let old = old.deserialize::<Row>().collect::<csv::Result<Vec<_>>>()?;
     require(
         old.len() == 274 && matrix.len() == 274 && rows(&notice["rows"])?.len() == 274,

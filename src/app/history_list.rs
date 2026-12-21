@@ -1,5 +1,5 @@
 //! Match history rows rendered inside the sidebar's native scrollable.
-use caro_iced::board::{N, Side};
+use caro_iced::board::Side;
 use iced::{
     Color, Event, Length, Pixels, Point, Rectangle, Renderer, Size, Theme,
     advanced::{
@@ -19,6 +19,7 @@ const ROW_HEIGHT: f32 = 32.0;
 const ROW_PITCH: f32 = ROW_HEIGHT + 4.0;
 
 pub(super) struct HistoryList<'a> {
+    pub(super) board_size: usize,
     pub moves: &'a [(usize, Side)],
     pub selected: usize,
     pub side_colors: [Color; 2],
@@ -190,7 +191,7 @@ impl Widget<Message, Theme, Renderer> for HistoryList<'_> {
                 left,
             );
             label(
-                format!("{:02} · {:02}", pos / N + 1, pos % N + 1),
+                format!("{:02} · {:02}", pos / self.board_size + 1, pos % self.board_size + 1),
                 x + 100.0,
                 76.0,
                 14.0,
@@ -291,6 +292,7 @@ mod tests {
     fn hit_test_maps_scrolled_rows_and_excludes_clipped_rows_and_gaps() {
         let moves = [(112, Side::X), (113, Side::O), (127, Side::X)];
         let list = HistoryList {
+            board_size: 15,
             moves: &moves,
             selected: 1,
             side_colors: [Color::BLACK; 2],

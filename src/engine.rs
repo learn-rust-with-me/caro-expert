@@ -1,4 +1,7 @@
-use crate::board::{AREA, Board, DIRS, N, Side, index};
+use crate::board::{Board, DIRS, MIN_SIZE, MAX_SIZE, N, Side, index_for};
+#[allow(unused_imports)] // Fixed-size diagnostic examples include this module.
+use crate::board::{AREA, index};
+const MAX_AREA: usize = MAX_SIZE * MAX_SIZE;
 use std::{sync::{Mutex, OnceLock, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
 
 const WIN: i32 = 10_000_000;
@@ -139,7 +142,7 @@ impl Threat {
 struct LineRef { id: usize, offset: usize }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct CellMask([u64; AREA.div_ceil(64)]);
+struct CellMask([u64; MAX_AREA.div_ceil(64)]);
 
 impl CellMask {
     fn insert(&mut self, q: usize) {
@@ -167,7 +170,7 @@ impl CellMask {
 }
 
 // Rows, columns and both sets of diagonals fit in a single line mask.
-const _: () = assert!(6 * N - 2 <= u128::BITS as usize);
+const _: () = assert!(6 * MAX_SIZE - 2 <= u128::BITS as usize);
 
 fn line_ids(mut mask: u128) -> impl Iterator<Item = usize> {
     std::iter::from_fn(move || {
@@ -179,7 +182,7 @@ fn line_ids(mut mask: u128) -> impl Iterator<Item = usize> {
 }
 
 // Packed line masks use one bit at the low end of each two-bit cell.
-fn line_cells(line: &[usize], mut mask: u32) -> impl Iterator<Item = usize> {
+fn line_cells(line: &[usize], mut mask: u64) -> impl Iterator<Item = usize> {
     std::iter::from_fn(move || {
         if mask == 0 { return None; }
         let offset = (mask.trailing_zeros() / 2) as usize;
@@ -191,19 +194,23 @@ fn line_cells(line: &[usize], mut mask: u32) -> impl Iterator<Item = usize> {
 // Geometry and lookup tables are constructed once and reused between turns.
 struct Lines {
     cells: Vec<Vec<usize>>,
-    by_cell: [[LineRef; 4]; AREA],
-    neighbors: [CellMask; AREA],
+    by_cell: Vec<[LineRef; 4]>,
+    neighbors: Vec<CellMask>,
+    center_bonus: Vec<i32>,
 }
 impl Lines {
-    fn new() -> Self {
+    fn new(size: usize) -> Self {
+        let index = |r, c| index_for(size, r, c);
+        let area = size * size;
         let mut out = Self {
             cells: Vec::new(),
-            by_cell: [[LineRef::default(); 4]; AREA],
-            neighbors: [CellMask::default(); AREA],
+            by_cell: vec![[LineRef::default(); 4]; area],
+            neighbors: vec![CellMask::default(); area],
+            center_bonus: Vec::with_capacity(area),
         };
         for (dir, (dr, dc)) in DIRS.into_iter().enumerate() {
-            for p in 0..AREA {
-                let (r, c) = ((p/N) as isize, (p%N) as isize);
+            for p in 0..area {
+                let (r, c) = ((p/size) as isize, (p%size) as isize);
                 if index(r-dr, c-dc).is_some() { continue; }
                 let mut line = Vec::new();
                 let (mut rr, mut cc) = (r,c);
@@ -214,8 +221,11 @@ impl Lines {
                 out.cells.push(line);
             }
         }
-        for p in 0..AREA {
-            let (r,c) = ((p/N) as isize, (p%N) as isize);
+        for p in 0..area {
+            let (r,c) = ((p/size) as isize, (p%size) as isize);
+            // Manhattan distance to the nearest central cell (four on even boards).
+            let edge = |k: usize| k.min(size - 1 - k);
+            out.center_bonus.push((edge(p / size) + edge(p % size)) as i32);
             for dr in -2..=2 { for dc in -2..=2 {
                 if dr == 0 && dc == 0 { continue; }
                 if let Some(q) = index(r+dr,c+dc) { out.neighbors[p].insert(q); }
@@ -224,11 +234,15 @@ impl Lines {
         out
     }
 }
-fn geometry() -> &'static Lines {
-    static GEOMETRY: OnceLock<Lines> = OnceLock::new();
-    GEOMETRY.get_or_init(Lines::new)
+fn geometry_for(size: usize) -> &'static Lines {
+    const SIZES: usize = MAX_SIZE - MIN_SIZE + 1;
+    static GEOMETRY: [OnceLock<Lines>; SIZES] = [const { OnceLock::new() }; SIZES];
+    GEOMETRY[size - MIN_SIZE].get_or_init(|| Lines::new(size))
 }
-// Packed line with four boundary cells on both sides. Maximum 46 bits.
+#[allow(dead_code)] // Fixed-size replay and profiling examples.
+fn geometry() -> &'static Lines { geometry_for(N) }
+// Packed line with four boundary cells on both sides.
+const _: () = assert!(2 * (MAX_SIZE + 8) <= u64::BITS as usize);
 fn pack_line(b: &Board, cells: &[usize]) -> u64 {
     let mut bits = 0xff | (0xffu64 << (2 * (cells.len()+4)));
     for (i, &p) in cells.iter().enumerate() {
@@ -239,13 +253,12 @@ fn pack_line(b: &Board, cells: &[usize]) -> u64 {
 const EVEN: u64 = 0x5555_5555_5555_5555;
 // Two bits per cell after stripping the four boundary cells. Holes identify
 // winning cells. Seeds identify starts of unblocked windows with >= 3 stones.
-const _: () = assert!(2 * N <= u32::BITS as usize);
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct LineTactics {
-    holes: [u32; 2],
-    seeds: [u32; 2],
+    holes: [u64; 2],
+    seeds: [u64; 2],
 }
-fn side_tactics(own:u64,blocked:u64,empty:u64)->(u32,u32){
+fn side_tactics(own:u64,blocked:u64,empty:u64)->(u64,u64){
     let (a,b,c,d,e)=(own,own>>2,own>>4,own>>6,own>>8);
     let holes=(empty & b & c & d & e)
         | ((a & (empty>>2) & c & d & e)<<2)
@@ -255,7 +268,7 @@ fn side_tactics(own:u64,blocked:u64,empty:u64)->(u32,u32){
     let good=!(blocked | (blocked>>2) | (blocked>>4) | (blocked>>6) | (blocked>>8));
     let triple=(a & b & (c|d|e)) | (a & c & (d|e)) | (a & d & e)
         | (b & c & (d|e)) | (b & d & e) | (c & d & e);
-    ((holes >> 8) as u32, ((good & triple) >> 8) as u32)
+    (holes >> 8, (good & triple) >> 8)
 }
 fn line_tactics(bits:u64)->LineTactics{
     let x=bits & EVEN;let o=(bits>>1)&EVEN;
@@ -285,7 +298,7 @@ impl TacticalLines {
 }
 fn line_score(b: &Board, cells: &[usize]) -> i32 {
     if cells.len() < 5 { return 0; }
-    let mut line = [3u8; N+2];
+    let mut line = [3u8; MAX_SIZE+2];
     for (i, &p) in cells.iter().enumerate() { line[i+1] = b.cells[p]; }
     let line = &line[..cells.len()+2];
     let mut score = 0;
@@ -354,7 +367,7 @@ impl<'a> Position<'a> {
             active.update(id, LineTactics::default(), line);
         }
         let mut nearby = CellMask::default();
-        for p in 0..AREA {
+        for p in 0..b.area() {
             if b.cells[p] != 0 { nearby.merge(lines.neighbors[p]); }
         }
         Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, tactics, active, nearby, history: Vec::with_capacity(MAX_SEARCH_PLY.max(TACTICAL_MAX_PLY as usize + 2)),
@@ -450,7 +463,7 @@ impl<'a> Position<'a> {
             let starts = indices.iter().fold(0, |mask, &i| mask | self.tactics[id].seeds[i]);
             let pairs = starts | (starts << 2);
             let span = pairs | (pairs << 4) | (starts << 8);
-            let packed = (self.packed[id] >> 8) as u32;
+            let packed = self.packed[id] >> 8;
             let empty = span & !(packed | (packed >> 1));
             for q in line_cells(&self.lines.cells[id], empty) { cells.insert(q); }
         }
@@ -459,9 +472,7 @@ impl<'a> Position<'a> {
     fn can_make_four(&self,side:Side)->bool{self.active.seeds[side_idx(side)] != 0}
     fn rank(&self,p:usize,a:Threat,d:Threat)->Candidate{
         let (attack,defense)=(a.score(),d.score());
-        let center=(N/2) as i32;
-        let dist=((p/N) as i32-center).abs()+((p%N) as i32-center).abs();
-        Candidate{p,rank:attack.max(defense)*2+attack+defense+14-dist,
+        Candidate{p,rank:attack.max(defense)*2+attack+defense+self.lines.center_bonus[p],
             forcing:a.forcing(),critical:a.critical()||d.critical()}
     }
     fn ordered(&self,side:Side,limit:usize,preferred:Option<usize>)->Vec<Candidate>{
@@ -474,7 +485,7 @@ impl<'a> Position<'a> {
     // Select the same width-limited set without sorting it: search applies its
     // own history/killer ordering immediately afterward.
     fn selected(&self,side:Side,limit:usize)->Vec<Candidate>{
-        if self.b.count()==0{return vec![Candidate{p:AREA/2,rank:0,forcing:false,critical:false}];}
+        if self.b.count()==0{return vec![Candidate{p:self.b.center(),rank:0,forcing:false,critical:false}];}
         // Immediate moves supersede the width limit and ordering hints. The
         // line masks already identify every such square in board-index order.
         for player in [side, side.other()] {
@@ -489,7 +500,7 @@ impl<'a> Position<'a> {
             }
         }
         let mut critical = Vec::new();
-        let mut quiet = Vec::with_capacity(AREA);
+        let mut quiet = Vec::with_capacity(self.b.area());
         for p in self.nearby_moves() {
             let t = self.threats(p);
             let m = self.rank(p, t[side_idx(side)], t[side_idx(side.other())]);
@@ -527,7 +538,7 @@ impl<'a> Position<'a> {
                 let hi=(r.offset+4).min(line.len()-1);
                 for &q in &line[lo..=hi]{
                     if (dir!=0&&q==first)||!self.b.empty(q)||!self.nearby.contains(q){continue;}
-                    debug_assert!(affects_builder(q,first));
+                    debug_assert!(affects_builder_on(q,first,self.b.size()));
                     let t=self.threats(q);let a=t[own];
                     if !a.forcing(){moves.push(self.rank(q,a,t[opp]));}
                 }
@@ -548,7 +559,7 @@ impl<'a> Position<'a> {
 }
 
 pub fn candidates(b: &Board, side: Side, limit: usize) -> Vec<usize> {
-    Position::new(b,geometry()).ordered(side,limit,None).into_iter().map(|m| m.p).collect()
+    Position::new(b,geometry_for(b.size())).ordered(side,limit,None).into_iter().map(|m| m.p).collect()
 }
 pub fn forced(b: &Board, s: Side) -> Option<usize> {
     let near = b.legal_nearby();
@@ -638,9 +649,9 @@ impl ProofSearch<'_>{
         if builders.is_empty(){return None;}
         // This is a real AND node; enumerate every empty cell including remote
         // counter-fours. No local-defense assumption for three threats.
-        let mut replies:Vec<_>=p.ordered(defender,AREA,None).into_iter().map(|m|m.p).collect();
-        replies.extend((0..AREA).filter(|&r|p.b.empty(r)&&!p.nearby.contains(r)));
-        if replies.len()!=AREA-p.b.count(){return None;}
+        let mut replies:Vec<_>=p.ordered(defender,p.b.area(),None).into_iter().map(|m|m.p).collect();
+        replies.extend((0..p.b.area()).filter(|&r|p.b.empty(r)&&!p.nearby.contains(r)));
+        if replies.len()!=p.b.area()-p.b.count(){return None;}
         let mut worst=0u8;
         for reply in replies{
             if !self.tick(){return None;}
@@ -654,8 +665,10 @@ impl ProofSearch<'_>{
         (worst>0&&!self.stopped()).then_some(worst)
     }
 }
-fn affects_builder(q:usize,builder:usize)->bool{
-    let dr=(q/N).abs_diff(builder/N);let dc=(q%N).abs_diff(builder%N);
+#[allow(dead_code)] // Fixed-size qsearch diagnostics.
+fn affects_builder(q:usize,builder:usize)->bool{affects_builder_on(q,builder,N)}
+fn affects_builder_on(q:usize,builder:usize,size:usize)->bool{
+    let dr=(q/size).abs_diff(builder/size);let dc=(q%size).abs_diff(builder%size);
     dr.max(dc)<=4&&(dr==0||dc==0||dr==dc)
 }
 // Reuse exactly one bounded allocation across sequential turns. Cross-turn
@@ -683,12 +696,13 @@ fn lmr_allowed(quiet_node:bool,depth:u8,index:usize,m:Candidate,t:[Threat;2])->b
     quiet_node&&depth>=4&&index>=4&&!m.critical&&!m.forcing
         && t.iter().all(|t|!t.win&&t.fours==0&&t.threes==0)
 }
-struct Search<'a>{
+// Fixed-size diagnostic examples still construct 225-cell search tables.
+struct Search<'a, const CELLS: usize>{
     deadline:Instant,cancel:&'a AtomicBool,nodes:u64,qnodes:u64,
     tt:Vec<Option<Entry>>,killers:[[Option<usize>;2];MAX_SEARCH_PLY],
-    history:[[i32;AREA];2],countermoves:[[Option<usize>;AREA];2],
+    history:[[i32;CELLS];2],countermoves:[[Option<usize>;CELLS];2],
 }
-impl Search<'_>{
+impl<const CELLS: usize> Search<'_, CELLS>{
     fn stopped(&self)->bool{self.cancel.load(Ordering::Relaxed)||Instant::now()>=self.deadline}
     fn order(&self,list:&mut [Candidate],side:Side,ply:i32,preferred:Option<usize>,previous:Option<usize>){
         if list.len() < 2 { return; }
@@ -730,7 +744,7 @@ impl Search<'_>{
         if self.stopped(){return None;}
         let mut best;
         if !builders.is_empty(){
-            best=if moves.len()<AREA-p.b.count(){-WIN+ply+4}else{-INF};
+            best=if moves.len()<p.b.area()-p.b.count(){-WIN+ply+4}else{-INF};
         }else{
             best=p.eval(side);
             if best>=beta{return Some(best);}
@@ -912,13 +926,13 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
     let SearchLimits {start,budget,max_depth}=limits;
     let deadline=start+budget;let soft=start+budget.min(Duration::from_millis(SOFT_MS));
     if b.full()||cancel.load(Ordering::Relaxed){return None;}
-    let shortcut=if b.count()==0{Some(AREA/2)}else{forced(b,side)};
+    let shortcut=if b.count()==0{Some(b.center())}else{forced(b,side)};
     if let Some(pos)=shortcut{
         if let Some(t)=trace.as_deref_mut(){t.setup_us=start.elapsed().as_micros();}
         return (!cancel.load(Ordering::Relaxed)).then(||SearchResult{pos,depth:0,nodes:0,elapsed_ms:start.elapsed().as_millis() as u64,
             kind:SearchKind::Immediate,tactical_nodes:0,qnodes:0,proven_plies:b.would_win(pos,side).then_some(1)});
     }
-    let mut pos=Position::new(b,geometry());let mut root=pos.ordered(side,ROOT_WIDTH,None);
+    let mut pos=Position::new(b,geometry_for(b.size()));let mut root=pos.ordered(side,ROOT_WIDTH,None);
     let mut best=root.first()?.p;let mut tactical_nodes=0;
     if let Some(t)=trace.as_deref_mut(){t.root_before=root.iter().map(|m|m.p).collect();t.setup_us=start.elapsed().as_micros();}
     for (allow_three,ms,cap,kind) in [(false,VCF_MS,20_000,SearchKind::Vcf),(true,VCT_MS,30_000,SearchKind::Vct)]{
@@ -938,7 +952,7 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
     }
     if root.len()>1&&Instant::now()<soft{
         let defense_start=trace.as_ref().map(|_|Instant::now());
-        let until=soft.min(Instant::now()+Duration::from_millis(DEFENSE_MS));let mut losing=[false;AREA];
+        let until=soft.min(Instant::now()+Duration::from_millis(DEFENSE_MS));let mut losing=[false;MAX_AREA];
         for m in &root{
             if Instant::now()>=until||cancel.load(Ordering::Relaxed){break;}
             let probe_start=trace.as_ref().map(|_|Instant::now());
@@ -960,9 +974,9 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
     let mut previous_score:Option<i32>=None;
     let mut previous_duration = None;
     let mut search=Search{deadline,cancel,nodes:0,qnodes:0,tt:take_table(reuse),
-        killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2],countermoves:[[None;AREA];2]};
+        killers:[[None;2];MAX_SEARCH_PLY],history:[[0;MAX_AREA];2],countermoves:[[None;MAX_AREA];2]};
     if root.len()>1{
-        let remaining_moves = (AREA - b.count()) as u8;
+        let remaining_moves = (b.area() - b.count()).min(MAX_DEPTH as usize) as u8;
         for depth in 1..=max_depth.min(remaining_moves){
             let iteration_start = Instant::now();
             if cancel.load(Ordering::Relaxed) || iteration_start >= soft { break; }
@@ -1007,6 +1021,48 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn all_board_sizes_use_complete_line_masks_and_legal_indices() {
+        for n in MIN_SIZE..=MAX_SIZE {
+            let mut b = Board::with_size(n);
+            let center = (n/2)*n + n/2;
+            assert_eq!(candidates(&b, Side::X, 1), vec![center]);
+            assert_eq!(bot(&b, Side::X), center);
+            let lines = geometry_for(n);
+            assert_eq!(lines.cells.len(), 6*n-2);
+            // The last cell can exceed 255 and its packed offset can exceed 31.
+            let last = b.area()-1;
+            for q in last-4..last { assert!(b.put(q, Side::O)); }
+            let mut p = Position::new(&b, lines);
+            assert_eq!(p.nearby_moves().collect::<Vec<_>>(), b.legal_nearby());
+            assert_eq!(p.winning_moves(Side::O), vec![last-5,last]);
+            assert!(p.seed_cells([Side::O]).any(|q|q == last));
+            for (i,line) in lines.cells.iter().enumerate() {
+                assert_eq!(p.tactics[i],direct_line_tactics(&b,line));
+            }
+            p.play(last,Side::X);
+            assert_eq!(p.winning_moves(Side::O),vec![last-5]);
+            p.undo(last);
+            assert_eq!(p.b,b);
+            assert!(b.put(last-5,Side::X));
+            assert_eq!(bot(&b,Side::O), last);
+            assert_eq!(bot(&b,Side::X), last);
+        }
+    }
+    #[test]
+    fn strategic_search_with_256_empty_cells() {
+        let mut board = Board::with_size(17);
+        for q in 0..29 {
+            let side = if (q/17 + (q%17)/2)%2 == 0 { Side::X } else { Side::O };
+            assert!(board.put(q, side));
+        }
+        // Two mandatory blocks beyond the old 225-cell search tables.
+        for q in 276..280 { assert!(board.put(q, Side::O)); }
+        assert_eq!(board.area() - board.count(), 256);
+        let result = best_move_with_depth(&board, Side::X, &AtomicBool::new(false), 2).unwrap();
+        assert_eq!(result.depth, 2);
+        assert!([275, 280].contains(&result.pos));
+    }
     #[test]
     fn strategic_search_honors_selected_depth_through_twenty() {
         // Both blocks lead to an immediate reply. This small search tree can
@@ -1054,7 +1110,7 @@ mod tests {
         assert_eq!(bot(&b,Side::O),7*N+4);
     }
     #[test] fn incremental_scores_restore() {
-        let lines=Lines::new(); let mut b=Board::default(); b.put(7*N+7,Side::X);
+        let lines=Lines::new(N); let mut b=Board::default(); b.put(7*N+7,Side::X);
         let mut p=Position::new(&b,&lines); let orig=p.total;
         for q in [0, 1, 16, 115, 220] { p.play(q,Side::O); assert_eq!(p.total, Position::new(&p.b,&lines).total); p.undo(q); assert_eq!(p.total,orig); assert_eq!(p.b,b); }
     }

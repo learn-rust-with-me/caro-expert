@@ -3,6 +3,49 @@ use super::{bot::run_cpu, history_list::history_moves};
 use std::time::Duration;
 
 #[test]
+fn hint_position_matches_full_replay_after_seeking_in_both_directions() {
+    for size in [9, 15, 19] {
+        let mut game = Game { board: Board::with_size(size), mode: Mode::TwoPlayers, ..Game::default() };
+        for p in [0, 1, size, size+1, 2*size+3, 4, size*size-1, size*size-2] {
+            assert!(game.place(p));
+        }
+        let live = game.board.clone();
+        for ply in [7, 6, 5, 5, 2, 0, 1, 2, 7, 8, 4] {
+            drop(game.review_at(ply));
+            let mut expected = Board::with_size(size);
+            for &(p, side) in &game.history[..ply] {
+                assert!(expected.put(p, side));
+            }
+            let actual = game.review.as_ref().map_or(&game.board, |(_, b)| b);
+            assert_eq!(actual, &expected);
+            assert_eq!(game.board, live);
+        }
+    }
+}
+
+#[test]
+fn new_game_uses_selected_size_and_rejects_stale_bot_reply() {
+    let mut game = Game { mode: Mode::TwoPlayers, next_board_size: 19, ..Game::default() };
+    drop(game.update(Message::Play(112)));
+    assert_eq!(game.board.size(), 15);
+    let previous = game.generation;
+    drop(game.update(Message::New));
+    game.thinking = true;
+    drop(game.update(Message::Done(previous, Some(BotReply {
+        pos: 4, source: "Kết quả ván cũ".into(),
+    }))));
+    assert!(game.thinking);
+    game.thinking = false;
+    assert_eq!(game.board.size(), 19);
+    assert!(game.history.is_empty());
+    drop(game.update(Message::Play(360)));
+    assert_eq!(game.board.at(360), Some(Side::X));
+    assert!(game.status.contains("19, 19"));
+    drop(game.update(Message::Undo));
+    assert_eq!(game.board.count(), 0);
+}
+
+#[test]
 fn fullscreen_keeps_the_position_and_turn() {
     let mut game = Game {
         mode: Mode::TwoPlayers,
@@ -155,7 +198,7 @@ fn engine_result_keeps_stats_and_coordinate_without_repeating_the_badge() {
     drop(game.update(Message::Done(game.generation, Some(reply))));
     assert_eq!(
         game.status,
-        format!("Sâu 6 · 123456 nút · 1700 ms · {}", coordinate(113))
+        format!("Sâu 6 · 123456 nút · 1700 ms · {}", coordinate(113, N))
     );
 }
 
@@ -175,9 +218,9 @@ fn move_history_contains_every_move_newest_first() {
 }
 #[test]
 fn history_coordinates_are_one_based() {
-    assert_eq!(coordinate(0), "01, 01");
-    assert_eq!(coordinate(112), "08, 08");
-    assert_eq!(coordinate(224), "15, 15");
+    assert_eq!(coordinate(0, N), "01, 01");
+    assert_eq!(coordinate(112, N), "08, 08");
+    assert_eq!(coordinate(224, N), "15, 15");
 }
 #[test]
 fn depth_changes_preserve_the_active_turn_and_survive_new_games() {

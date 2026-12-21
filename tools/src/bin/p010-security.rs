@@ -7,7 +7,6 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     env, fs,
 };
-use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
 fn main() -> Result<()> {
     let mut args = env::args_os().skip(1);
@@ -93,7 +92,7 @@ fn main() -> Result<()> {
                 .parse()?;
             let mut summary = security_audit::validate_scan(&report, rc, &db_head, lock.len())?;
             summary["audit_head"] = json!(p008::git(&root, &["rev-parse", "HEAD"])?);
-            summary["utc"] = json!(OffsetDateTime::now_utc().format(&Rfc3339)?);
+            summary["utc"] = json!(caro_tools::timestamp::now()?);
             summary["lock_sha256"] = json!(p009::LOCK);
             summary["scanner"] = json!(fs::read_to_string(out.join("scanner-version.txt"))?.trim());
             put(&out, "rustsec-disposition.json", &summary)?;

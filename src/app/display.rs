@@ -2,12 +2,42 @@
 use std::path::PathBuf;
 
 use crate::arena_theme::Appearance;
+use caro_iced::board::{MAX_SIZE, MIN_SIZE, N};
 
-#[derive(Default, serde::Serialize, serde::Deserialize)]
+#[derive(serde::Serialize, serde::Deserialize)]
 #[serde(default)]
 pub(super) struct DisplaySettings {
     pub(super) appearance: Appearance,
+    #[serde(
+        deserialize_with = "read_board_size",
+        skip_serializing_if = "default_size"
+    )]
+    pub(super) board_size: usize,
 }
+
+impl Default for DisplaySettings {
+    fn default() -> Self {
+        Self {
+            appearance: Appearance::default(),
+            board_size: N,
+        }
+    }
+}
+
+fn default_size(size: &usize) -> bool {
+    *size == N
+}
+
+fn read_board_size<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<usize, D::Error> {
+    use serde::Deserialize;
+    // Keep the saved theme even when the size is corrupt or from a newer version.
+    Ok(serde_json::Value::deserialize(deserializer)?
+        .as_u64()
+        .and_then(|size| usize::try_from(size).ok())
+        .filter(|size| (MIN_SIZE..=MAX_SIZE).contains(size))
+        .unwrap_or(N))
+}
+
 impl DisplaySettings {
     pub(super) fn path() -> Option<PathBuf> {
         let base = if cfg!(target_os = "windows") {
@@ -40,6 +70,41 @@ impl DisplaySettings {
         if let Err(error) = result {
             let _ = std::fs::remove_file(tmp);
             eprintln!("Could not save CARO display settings: {error}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn size_preferences_round_trip_and_preserve_legacy_theme() {
+        for size in MIN_SIZE..=MAX_SIZE {
+            let settings = DisplaySettings {
+                appearance: Appearance::Classic,
+                board_size: size,
+            };
+            let value = serde_json::to_value(settings).unwrap();
+            assert_eq!(value.get("board_size").is_some(), size != N);
+            let restored: DisplaySettings = serde_json::from_value(value).unwrap();
+            assert_eq!(restored.board_size, size);
+            assert_eq!(restored.appearance, Appearance::Classic);
+        }
+        for invalid in [
+            json!(MIN_SIZE - 1),
+            json!(MAX_SIZE + 1),
+            json!(-1),
+            json!("9"),
+            json!(null),
+        ] {
+            let settings: DisplaySettings = serde_json::from_value(json!({
+                "appearance": Appearance::Classic, "board_size": invalid
+            }))
+            .unwrap();
+            assert_eq!(settings.board_size, N);
+            assert_eq!(settings.appearance, Appearance::Classic);
         }
     }
 }

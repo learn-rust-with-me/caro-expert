@@ -1,3 +1,6 @@
+pub const MIN_SIZE: usize = 9;
+pub const MAX_SIZE: usize = 19;
+// Default geometry retained for the original fixed-size benchmarks.
 pub const N: usize = 15;
 pub const AREA: usize = N * N;
 pub const DIRS: [(isize, isize); 4] = [(0, 1), (1, 0), (1, 1), (1, -1)];
@@ -15,17 +18,21 @@ pub enum Outcome { Playing, Won(Side), Draw }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Board {
-    pub(crate) cells: [u8; AREA],
+    size: usize,
+    pub(crate) cells: Box<[u8]>,
     pub(crate) count: usize,
     pub(crate) hash: u64,
 }
 impl Default for Board {
-    fn default() -> Self { Self { cells: [0; AREA], count: 0, hash: 0 } }
+    fn default() -> Self { Self::with_size(N) }
 }
 
 pub fn index(row: isize, col: isize) -> Option<usize> {
-    if row >= 0 && col >= 0 && row < N as isize && col < N as isize {
-        Some(row as usize * N + col as usize)
+    index_for(N, row, col)
+}
+pub(crate) fn index_for(size: usize, row: isize, col: isize) -> Option<usize> {
+    if row >= 0 && col >= 0 && row < size as isize && col < size as isize {
+        Some(row as usize * size + col as usize)
     } else { None }
 }
 fn key(p: usize, side: Side) -> u64 {
@@ -35,9 +42,22 @@ fn key(p: usize, side: Side) -> u64 {
     z ^ (z >> 31)
 }
 impl Board {
+    /// Creates an empty square board. Panics for sizes outside 9 through 19.
+    pub fn with_size(size: usize) -> Self {
+        assert!((MIN_SIZE..=MAX_SIZE).contains(&size), "unsupported board size {size}");
+        // Separate transposition keys by board geometry, keeping the 15x15 seed.
+        let hash = if size == N { 0 } else { key(MAX_SIZE * MAX_SIZE + size, Side::X) };
+        Self { size, cells: vec![0; size * size].into_boxed_slice(), count: 0, hash }
+    }
+    pub fn size(&self) -> usize { self.size }
+    pub fn area(&self) -> usize { self.cells.len() }
+    pub fn index(&self, row: isize, col: isize) -> Option<usize> {
+        index_for(self.size, row, col)
+    }
+    pub(crate) fn center(&self) -> usize { (self.size / 2) * (self.size + 1) }
     pub fn empty(&self, p: usize) -> bool { self.cells.get(p) == Some(&0) }
     pub fn at(&self, p: usize) -> Option<Side> { self.cells.get(p).and_then(|&v| Side::from_cell(v)) }
-    pub fn full(&self) -> bool { self.count == AREA }
+    pub fn full(&self) -> bool { self.count == self.area() }
     pub fn put(&mut self, p: usize, side: Side) -> bool {
         if !self.empty(p) { return false; }
         self.cells[p] = side as u8;
@@ -56,16 +76,16 @@ impl Board {
     // Freestyle: five OR more, no forbidden moves or blocked-end restrictions.
     pub fn winning_line(&self, p: usize, side: Side) -> Vec<usize> {
         if self.at(p) != Some(side) { return Vec::new(); }
-        let (r, c) = ((p / N) as isize, (p % N) as isize);
+        let (r, c) = ((p / self.size) as isize, (p % self.size) as isize);
         for (dr, dc) in DIRS {
             let mut start = (r, c);
-            while let Some(q) = index(start.0 - dr, start.1 - dc) {
+            while let Some(q) = self.index(start.0 - dr, start.1 - dc) {
                 if self.at(q) != Some(side) { break; }
                 start = (start.0 - dr, start.1 - dc);
             }
             let mut line = Vec::new();
             let (mut rr, mut cc) = start;
-            while let Some(q) = index(rr, cc) {
+            while let Some(q) = self.index(rr, cc) {
                 if self.at(q) != Some(side) { break; }
                 line.push(q);
                 rr += dr; cc += dc;
@@ -81,12 +101,12 @@ impl Board {
     // Fast virtual move test (also used by the AI safety guard).
     pub fn would_win(&self, p: usize, side: Side) -> bool {
         if !self.empty(p) { return false; }
-        let (r, c) = ((p / N) as isize, (p % N) as isize);
+        let (r, c) = ((p / self.size) as isize, (p % self.size) as isize);
         DIRS.iter().any(|&(dr, dc)| {
             let mut total = 1;
             for sign in [-1, 1] {
                 for k in 1..=4 {
-                    let Some(q) = index(r + dr * sign * k, c + dc * sign * k) else { break; };
+                    let Some(q) = self.index(r + dr * sign * k, c + dc * sign * k) else { break; };
                     if self.at(q) != Some(side) { break; }
                     total += 1;
                 }
@@ -95,22 +115,24 @@ impl Board {
         })
     }
     pub fn legal_nearby(&self) -> Vec<usize> {
-        if self.count == 0 { return vec![AREA / 2]; }
-        let mut near = [false; AREA];
-        for p in 0..AREA {
+        if self.count == 0 { return vec![self.center()]; }
+        let mut near = [false; MAX_SIZE * MAX_SIZE];
+        for p in 0..self.area() {
             if self.cells[p] == 0 { continue; }
-            let (r, c) = ((p / N) as isize, (p % N) as isize);
+            let (r, c) = ((p / self.size) as isize, (p % self.size) as isize);
             for dr in -2..=2 { for dc in -2..=2 {
-                if let Some(q) = index(r + dr, c + dc) { if self.empty(q) { near[q] = true; } }
+                if let Some(q) = self.index(r + dr, c + dc) { if self.empty(q) { near[q] = true; } }
             }}
         }
-        (0..AREA).filter(|&p| near[p]).collect()
+        (0..self.area()).filter(|&p| near[p]).collect()
     }
     pub fn display_grid(&self) -> String {
-        let mut s = String::from("    01 02 03 04 05 06 07 08 09 10 11 12 13 14 15\n");
-        for r in 0..N {
+        let mut s = String::from("   ");
+        for col in 1..=self.size { s.push_str(&format!(" {col:02}")); }
+        s.push('\n');
+        for r in 0..self.size {
             s.push_str(&format!("{:02}  ", r + 1));
-            for c in 0..N { s.push(self.at(r*N+c).map_or('.', Side::mark)); s.push_str("  "); }
+            for c in 0..self.size { s.push(self.at(r*self.size+c).map_or('.', Side::mark)); s.push_str("  "); }
             s.push('\n');
         }
         s
@@ -120,6 +142,29 @@ impl Board {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn compact_boards_have_their_own_edges_and_draws() {
+        for n in MIN_SIZE..=MAX_SIZE {
+            let mut b = Board::with_size(n);
+            let initial = b.clone();
+            assert_eq!(b.size(), n);
+            assert_eq!(b.area(), n*n);
+            assert_eq!(b.index(1, 0), Some(n));
+            assert_eq!(b.index(0, n as isize), None);
+            assert!(!b.put(n*n, Side::X));
+            assert_eq!(b.display_grid().lines().count(), n+1);
+            for q in n-2..n+3 { assert!(b.put(q, Side::X)); }
+            assert_eq!(b.outcome(n, Side::X), Outcome::Playing);
+            for q in n-2..n+3 { b.remove(q); }
+            assert_eq!(b, initial);
+            for q in 0..n*n {
+                let side = if (q/n + (q%n)/2)%2 == 0 { Side::X } else { Side::O };
+                assert!(b.put(q, side));
+            }
+            assert!(b.full());
+            assert_eq!(b.outcome(n*n-1, b.at(n*n-1).unwrap()), Outcome::Draw);
+        }
+    }
     #[test] fn all_four_directions_and_overline() {
         for (dr, dc) in DIRS {
             let mut b = Board::default();
