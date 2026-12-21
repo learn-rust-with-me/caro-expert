@@ -1,6 +1,7 @@
 //! CARO palettes and widget styles.
 use iced::widget::{button, container, pick_list, rule, scrollable, slider, text_input};
 use iced::{Background, Border, Color, Font, Theme, gradient, theme};
+use std::sync::LazyLock;
 
 const fn rgb(r: u8, g: u8, b: u8) -> Color {
     Color {
@@ -66,25 +67,30 @@ impl Appearance {
     pub fn theme(self) -> Theme {
         match self {
             Self::Neon => theme(),
-            Self::Classic => Theme::custom(
-                "Cổ điển",
-                theme::Palette {
-                    background: PAPER,
-                    text: INK,
-                    primary: INK,
-                    success: GREEN,
-                    warning: RED,
-                    danger: RED,
-                },
-            ),
+            Self::Classic => CLASSIC_THEME.clone(),
         }
     }
 }
+
+static CLASSIC_THEME: LazyLock<Theme> = LazyLock::new(|| {
+    Theme::custom(
+        "Cổ điển",
+        theme::Palette {
+            background: PAPER,
+            text: INK,
+            primary: INK,
+            success: GREEN,
+            warning: RED,
+            danger: RED,
+        },
+    )
+});
+
 fn classic(theme: &Theme) -> bool {
     theme.palette().background == PAPER
 }
 
-pub fn theme() -> Theme {
+static NEON_THEME: LazyLock<Theme> = LazyLock::new(|| {
     Theme::custom(
         "Neon Arena",
         theme::Palette {
@@ -96,6 +102,10 @@ pub fn theme() -> Theme {
             danger: PINK,
         },
     )
+});
+
+pub fn theme() -> Theme {
+    NEON_THEME.clone()
 }
 pub fn bold() -> Font {
     Font {

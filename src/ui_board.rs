@@ -20,6 +20,8 @@ pub struct BoardView<'a> {
 pub struct BoardState {
     grid_geometry: canvas::Cache,
     piece_geometry: canvas::Cache,
+    // Cache the union for this canvas size, including empty boards.
+    piece_damage: Cell<Option<(Size, Option<Rectangle>)>>,
     classic_hover: canvas::Cache,
     snapshot: RefCell<Option<BoardSnapshot>>,
     drawn_hover: Cell<Option<usize>>,
@@ -29,6 +31,7 @@ impl Default for BoardState {
         Self {
             grid_geometry: canvas::Cache::new(),
             piece_geometry: canvas::Cache::new(),
+            piece_damage: Cell::new(None),
             classic_hover: canvas::Cache::new(),
             snapshot: RefCell::new(None),
             drawn_hover: Cell::new(None),
@@ -60,6 +63,7 @@ impl BoardState {
             return false;
         }
         self.piece_geometry.clear();
+        self.piece_damage.set(None);
         *snapshot = Some(BoardSnapshot {
             board: view.board.clone(),
             last: view.last,
@@ -67,6 +71,17 @@ impl BoardState {
             appearance: view.appearance,
         });
         true
+    }
+
+    fn piece_bounds(&self, grid: Grid, size: Size, snapshot: &BoardSnapshot) -> Option<Rectangle> {
+        if let Some((cached_size, damage)) = self.piece_damage.get()
+            && cached_size == size
+        {
+            return damage;
+        }
+        let damage = grid.piece_bounds(snapshot);
+        self.piece_damage.set(Some((size, damage)));
+        damage
     }
 }
 impl BoardView<'_> {
@@ -418,8 +433,9 @@ impl canvas::Program<Message> for BoardView<'_> {
         // Keep both slots stable so hover and resets don't shift panel text
         // in the renderer's positional diff. Empty live frames paint nothing.
         let empty_layer = || Frame::new(renderer, Size::ZERO).into_geometry();
-        let mut layers = vec![board_geometry];
-        if let Some(damage_bounds) = g.piece_bounds(snapshot) {
+        let mut layers = Vec::with_capacity(5);
+        layers.push(board_geometry);
+        if let Some(damage_bounds) = state.piece_bounds(g, bounds.size(), snapshot) {
             // Reuse unchanged pieces on hover/status redraws; invalidate only
             // on visual snapshot changes. Bounds changes invalidate via Iced.
             // This is an experiment: cached union damage may cost more on moves.
@@ -623,6 +639,52 @@ mod tests {
             appearance: a::Appearance::Neon,
         };
         assert!(g.piece_bounds(&s).is_none());
+    }
+
+    #[test]
+    fn cached_piece_damage_tracks_board_changes_and_resize() {
+        let state = BoardState::default();
+        let mut board = Board::with_size(MAX_SIZE);
+        let first = board.area() / 2;
+        let edge = board.area() - 1;
+        let normal = Size::new(600.0, 560.0);
+        let resized = Size::new(740.0, 620.0);
+        let grid = |size| Grid::new(Rectangle::with_size(size), MAX_SIZE);
+        let update = |board: &Board, last, win: &[usize], size| {
+            state.sync(&BoardView {
+                board,
+                last,
+                win,
+                interactive: true,
+                appearance: a::Appearance::Neon,
+            });
+            let snapshot = state.snapshot.borrow();
+            let snapshot = snapshot.as_ref().unwrap();
+            let damage = state.piece_bounds(grid(size), size, snapshot);
+            assert_eq!(state.piece_damage.get(), Some((size, damage)));
+            assert_eq!(state.piece_bounds(grid(size), size, snapshot), damage);
+            damage
+        };
+        assert_eq!(update(&board, None, &[], normal), None);
+        assert!(board.put(first, Side::X));
+        assert_eq!(
+            update(&board, Some(first), &[], normal),
+            Some(grid(normal).cell_bounds(first))
+        );
+        assert_eq!(
+            update(&board, Some(first), &[], resized),
+            Some(grid(resized).cell_bounds(first))
+        );
+        assert_eq!(
+            update(&board, Some(first), &[first, edge], resized),
+            Some(
+                grid(resized)
+                    .cell_bounds(first)
+                    .union(&grid(resized).cell_bounds(edge))
+            )
+        );
+        board.remove(first);
+        assert_eq!(update(&board, None, &[], resized), None);
     }
     #[test]
     fn panel_margins_partition_without_board_overdraw() {
