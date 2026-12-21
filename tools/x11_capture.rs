@@ -61,16 +61,35 @@ impl Display {
     }
 
     pub fn app(&self, binary: &Path, prefix: &Path) -> Result<App<'_>> {
+        self.launch(
+            binary,
+            &prefix.with_extension("stderr.txt"),
+            Some(&prefix.with_extension("stdout.txt")),
+            None,
+        )
+    }
+
+    pub fn launch(
+        &self,
+        binary: &Path,
+        stderr: &Path,
+        stdout: Option<&Path>,
+        strips: Option<&Path>,
+    ) -> Result<App<'_>> {
         let before: BTreeSet<_> = self.windows()?.into_iter().collect();
-        let stderr = prefix.with_extension("stderr.txt");
-        let child = Command::new(binary.canonicalize()?)
+        let mut command = Command::new(binary.canonicalize()?);
+        if let Some(path) = strips {
+            command.env("P011_STRIPS", path);
+        }
+        let child = command
             .env("WINIT_UNIX_BACKEND", "x11")
             .env("WINIT_X11_SCALE_FACTOR", "1")
             .env_remove("WAYLAND_DISPLAY")
-            .stdout(Stdio::from(fs::File::create(
-                prefix.with_extension("stdout.txt"),
-            )?))
-            .stderr(Stdio::from(fs::File::create(&stderr)?))
+            .stdout(match stdout {
+                Some(p) => Stdio::from(fs::File::create(p)?),
+                None => Stdio::null(),
+            })
+            .stderr(Stdio::from(fs::File::create(stderr)?))
             .spawn()?;
         let mut app = App {
             display: self,
@@ -79,7 +98,7 @@ impl Display {
         };
         app.window = wait("mapped app window", 20, || {
             if let Some(status) = app.child.try_wait()? {
-                let log = fs::read(&stderr)?;
+                let log = fs::read(stderr)?;
                 let tail = String::from_utf8_lossy(&log[log.len().saturating_sub(4000)..]);
                 return Err(format!("app exited before window mapped ({status}): {tail}").into());
             }
@@ -108,6 +127,35 @@ impl Display {
 }
 
 impl App<'_> {
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+    pub fn focus(&self) -> Result<()> {
+        self.display
+            .conn
+            .set_input_focus(xproto::InputFocus::PARENT, self.window, x11rb::CURRENT_TIME)?
+            .check()?;
+        Ok(())
+    }
+    pub fn key(&self, symbol: u32) -> Result<()> {
+        let conn = &self.display.conn;
+        let setup = conn.setup();
+        let first = setup.min_keycode;
+        let map = conn
+            .get_keyboard_mapping(first, setup.max_keycode - first + 1)?
+            .reply()?;
+        let index = map
+            .keysyms
+            .chunks_exact(map.keysyms_per_keycode.into())
+            .position(|group| group.first() == Some(&symbol))
+            .ok_or("unmapped key")?;
+        let code = first + u8::try_from(index)?;
+        let press = xtest::fake_input(conn, xproto::KEY_PRESS_EVENT, code, 0, 0, 0, 0, 0)?;
+        let release = xtest::fake_input(conn, xproto::KEY_RELEASE_EVENT, code, 0, 0, 0, 0, 0)?;
+        press.check()?;
+        release.check()?;
+        Ok(())
+    }
     pub fn size(&self) -> Result<(u16, u16)> {
         let bounds = self.display.conn.get_geometry(self.window)?.reply()?;
         Ok((bounds.width, bounds.height))

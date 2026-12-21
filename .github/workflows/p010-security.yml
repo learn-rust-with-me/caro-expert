@@ -35,7 +35,6 @@ jobs:
           date -u +%FT%TZ > evidence-p010-security/started-utc.txt
           rustc -Vv > evidence-p010-security/rustc.txt
           cargo -V > evidence-p010-security/cargo.txt
-          python3 --version > evidence-p010-security/python.txt
           objdump --version > evidence-p010-security/objdump.txt
           readelf --version > evidence-p010-security/readelf.txt
           cargo test --locked --manifest-path tools/Cargo.toml --lib security_audit::tests

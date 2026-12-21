@@ -115,6 +115,6 @@ jobs:
           set -euo pipefail
           test "$REGRESSION" = success
           test "$TOURNAMENT" = success
-          python3 -c 'import json; s=json.load(open("evidence-summary/summary.json")); assert s["execution_gate"]=="PASS", "execution/latency/tactical gate failed"; print("STRENGTH_SCREEN="+s["strength_gate"])'
+          cargo run --locked --manifest-path tools/Cargo.toml --bin check-summary -- evidence-summary/summary.json execution
       - name: Enforce predeclared strength screen (not a code/CI regression)
-        run: python3 -c 'import json; s=json.load(open("evidence-summary/summary.json")); assert s["strength_gate"]=="PASS", "strength not established; retain candidate, do not rerun selectively or promote"'
+        run: cargo run --locked --manifest-path tools/Cargo.toml --bin check-summary -- evidence-summary/summary.json strength

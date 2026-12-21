@@ -3,7 +3,9 @@ on:
   push:
     branches: [candidate/p011-neon-arena-ui]
     paths:
-      - 'tools/p011-pixel-repair.py'
+      - 'tools/src/bin/p011-pixel-trace.rs'
+      - 'tools/first_move.rs'
+      - 'tools/src/bin/pixel/*.rs'
       - '.github/workflows/p011-pixel-repair.yml'
 permissions:
   actions: read
@@ -35,7 +37,8 @@ jobs:
           echo '0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0  Cargo.lock' | sha256sum -c
           rustc -Vv > pixel-trace/rustc.txt
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+          sudo apt-get install -y xvfb xauth pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+          cargo build --manifest-path tools/Cargo.toml --locked --release --target-dir tools/target --bin p011-first-build --bin p011-renderer-wrapper --bin p011-pixel-trace
       - name: Verify archived control binaries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,14 +56,14 @@ jobs:
           echo 'c0e9571177d2408cf8321f68c46628953615b8ddfc95deffd86e2feb255c71d5  compact-control' | sha256sum -c
           chmod +x refined-control compact-control
           cd "$GITHUB_WORKSPACE"
-          /usr/bin/python3 tools/test-p011-counter-pixels.py "$root/input.zip"
+          tools/target/release/p011-pixel-trace test-counter "$root/input.zip"
       - name: Build the two intermediate controls, clean application and private probe
         run: |
           set -euo pipefail
           cargo fetch --locked
           crate=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -type d -name 'iced_tiny_skia-0.14.1' -print -quit)
           test -n "$crate"
-          /usr/bin/python3 tools/p011-pixel-trace.py build "$crate" "$ROOT/private"
+          tools/target/release/p011-pixel-trace build "$crate" "$ROOT/private"
           export CARGO_TARGET_DIR="$ROOT/target"
           dest="$ROOT/source"
           mkdir "$dest"
@@ -75,7 +78,7 @@ jobs:
             fi
             if [[ "$name" == probe ]]; then
               cargo clean --manifest-path "$dest/Cargo.toml" --release -p iced_tiny_skia
-              export RUSTC_WRAPPER="$ROOT/private/wrap.py"
+              export RUSTC_WRAPPER="$GITHUB_WORKSPACE/tools/target/release/p011-renderer-wrapper" CARO_PRIVATE_RENDERER="$ROOT/private/src/lib.rs"
             fi
             cp "$dest/src/main.rs" "pixel-trace/$name-main.rs"
             cargo build --manifest-path "$dest/Cargo.toml" --locked --offline --release --bin caro-iced
@@ -85,7 +88,7 @@ jobs:
           done
       - name: Capture both blocks before evaluating exact pixel equality
         run: |
-          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-pixel-repair.py "$ROOT"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-pixel-trace repair "$ROOT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

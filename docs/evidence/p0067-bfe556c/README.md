@@ -5,7 +5,7 @@ Frozen candidate bfe556cc54385dece4c6b2fcf27286b420c4c1ca, comparator blob 9232a
 Rehashed all nine ZIPs against [GitHub digests](artifacts.json) and verified internal manifests. Independent re-execution yielded identical [summary](p0067-summary-a1/summary.json), SHA-256 fbb1cfbf7ee1d8585f9b3ab761cbb44e7604cd29ac62842d2203f9d2425be418. From the repository root:
 
 ```sh
-python3 tools/verify-p0067.py --root docs/evidence/p0067-bfe556c/ab --sha bfe556cc54385dece4c6b2fcf27286b420c4c1ca --run 49331872471 --attempt 1 --output /tmp/p0067-summary.json
+cargo run --locked --manifest-path tools/Cargo.toml --bin verify-p0067 -- --root docs/evidence/p0067-bfe556c/ab --sha bfe556cc54385dece4c6b2fcf27286b420c4c1ca --run 49331872471 --attempt 1 --output /tmp/p0067-summary.json
 cmp /tmp/p0067-summary.json docs/evidence/p0067-bfe556c/p0067-summary-a1/summary.json
 ```
 

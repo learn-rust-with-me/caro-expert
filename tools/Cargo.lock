@@ -63,6 +63,7 @@ dependencies = [
  "csv",
  "ctrlc",
  "flate2",
+ "memchr",
  "png",
  "regex",
  "serde",

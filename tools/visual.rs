@@ -279,8 +279,13 @@ impl Setup<'_> {
         Ok(())
     }
 
-    fn observe(&self, lane: &mut Lane, positions: &[(usize, usize)]) -> Result<()> {
-        for (w, h) in SIZES {
+    fn observe(
+        &self,
+        lane: &mut Lane,
+        positions: &[(usize, usize)],
+        sizes: &[(u16, u16)],
+    ) -> Result<()> {
+        for &(w, h) in sizes {
             let grid = self.resize(lane, w, h)?;
             self.capture(lane, &format!("{w}x{h}-empty"), w, h, grid, None)?;
         }
@@ -376,6 +381,22 @@ pub fn run_lane(
     positions: &[(usize, usize)],
     strict: bool,
 ) -> Result<Value> {
+    run_lane_sizes(
+        display, variant, binary, out, lane_id, positions, strict, &SIZES,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn run_lane_sizes(
+    display: &Display,
+    variant: &str,
+    binary: &Path,
+    out: &Path,
+    lane_id: usize,
+    positions: &[(usize, usize)],
+    strict: bool,
+    sizes: &[(u16, u16)],
+) -> Result<Value> {
     let prefix = out.join(format!("{variant}-{lane_id}"));
     let mut lane = Lane::default();
     let run = (|| {
@@ -386,7 +407,7 @@ pub fn run_lane(
             strict,
             palette: Palette::new(variant),
         };
-        let status = setup.observe(&mut lane, positions);
+        let status = setup.observe(&mut lane, positions, sizes);
         if status.is_err() {
             if let Ok(frame) = app.pixels(None) {
                 let _ = frame.save(&setup.image_path("failure"));

@@ -1,19 +1,18 @@
 # Read-only Windows x64 host snapshot. Neither package binary is executed.
 param(
-    [Parameter(Mandatory=$true)][string]$Python,
     [string]$Reference = (Join-Path $PSScriptRoot '../p0104d')
 )
 $ErrorActionPreference = 'Stop'
 if (-not [Environment]::Is64BitProcess -or $env:OS -ne 'Windows_NT') {
     throw 'Use a 64-bit shell on Windows'
 }
-$hostReader = Join-Path $Reference 'windows-static.py'
+$manifest = Join-Path $PSScriptRoot '../../../tools/Cargo.toml'
 $baseline = Join-Path $Reference 'native.json'
 $inputHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $baseline).Hash
 if ($inputHash -ne '85f4885defa83d3adde62a7e4c0a30c887733b56ffb8ab10936e367332578fb4') {
     throw 'Expected the original P010.4d native.json bytes, including LF endings'
 }
-$lines = & $Python $hostReader $baseline
+$lines = & cargo run --quiet --locked --manifest-path $manifest --bin windows-static -- $baseline
 if ($LASTEXITCODE -ne 0) { throw 'PE reader failed' }
 $evidence = ($lines -join [Environment]::NewLine) | ConvertFrom-Json
 $members = @(

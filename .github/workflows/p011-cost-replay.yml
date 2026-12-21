@@ -3,7 +3,8 @@ on:
   push:
     branches: [candidate/p011-neon-arena-ui]
     paths:
-      - 'tools/verify-p011-cost.py'
+      - 'tools/cost_inputs.rs'
+      - 'tools/src/bin/verify-p011-cost.rs'
       - '.github/workflows/p011-cost-replay.yml'
 permissions:
   contents: read
@@ -17,15 +18,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - run: cargo build --manifest-path tools/Cargo.toml --locked --release --target-dir tools/target --bin verify-p011-cost
       - name: Verify checkout and offline test fixtures
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD:src)" = "68934137c8befce6fb9794687d08c985ab40c21b"
           test "$(sha256sum Cargo.lock | cut -d' ' -f1)" = "0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0"
-          sudo apt-get update
-          sudo apt-get install -y python3-pil python3-numpy
-          /usr/bin/python3 tools/verify-p011-cost.py
+          tools/target/release/verify-p011-cost
       - name: Reacquire the three immutable ZIP archives with read-only permissions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -40,6 +40,6 @@ jobs:
       - name: Independently decode frames, compare pixels and reconstruct every observation
         run: |
           set -euo pipefail
-          /usr/bin/python3 tools/verify-p011-cost.py --zip "$RUNNER_TEMP/cost.zip" \
+          tools/target/release/verify-p011-cost --zip "$RUNNER_TEMP/cost.zip" \
             --sha 887f4aca51ed324c2a50536000e6d834213f77e198bfa7e9a229d4ea9a2d3778 \
             --head 165289b5594a28a6aba90234aab6134bf67ede5d --run 49721817153 --attempt 1 --originals "$RUNNER_TEMP" --emit

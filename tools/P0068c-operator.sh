@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P006.8c operator launcher. Runs the exact previously tested driver/harness.
+# P006.8c operator launcher. Runs the pinned driver with the local Rust harness.
 # No root, sudo, setcap, sysctl, automatic installs, selective reruns, or engine edits.
 set -Eeuo pipefail
 umask 077
@@ -66,10 +66,11 @@ mark HOST_CHECK
 { date -u; uname -a; id; cat /etc/os-release; cat /proc/sys/kernel/perf_event_paranoid; df -h "$out"; } > "$out/host.txt" 2>&1
 [[ $(id -u) -ne 0 ]] || block 'Run as a normal non-root user (no sudo).'
 [[ $(uname -s) == Linux && $(getconf LONG_BIT) == 64 ]] || block '64-bit Linux required.'
-for exe in python3 perf taskset sha256sum tar; do
+for exe in cargo perf taskset sha256sum tar; do
   command -v "$exe" >/dev/null || block "Missing executable: $exe"
 done
-python3 -c 'import sys; assert sys.version_info >= (3,11), "Python >=3.11 required"' || block 'Python 3.11 or newer required.'
+tools_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cargo build --release --locked --manifest-path "$tools_dir/Cargo.toml" --target-dir "$tools_dir/target" --bin p0068-run --bin verify-p0068
 perf version > "$out/perf-version.txt" 2>&1 || block 'perf version failed.'
 taskset -pc $$ > "$out/affinity.txt" 2>&1
 mkdir "$out/probes"
@@ -79,8 +80,7 @@ mark ACTUAL_PERF_PROBE
 probe_failed=0
 for freq in 499 199; do
   tag="$out/probes/sample${freq}-probe"
-  if perf record -e cpu-clock -F "$freq" --call-graph fp --clockid mono -o "$tag-B.perf.data" -- python3 -c 'import time; end=time.process_time()+1; x=0
-while time.process_time()<end: x+=1' > "$tag.record.log" 2>&1; then
+  if perf record -e cpu-clock -F "$freq" --call-graph fp --clockid mono -o "$tag-B.perf.data" -- "${tools_dir}/target/release/p0068-run" --probe-second > "$tag.record.log" 2>&1; then
     if perf evlist -i "$tag-B.perf.data" -v > "$tag.evlist.txt" 2>&1 && \
        perf script -i "$tag-B.perf.data" --ns --inline --show-lost-events -F time,period,event,ip,sym,dso > "$tag.stacks.txt" 2> "$tag.script.log" && \
        [[ -s "$tag-B.perf.data" && -s "$tag.stacks.txt" ]] && \
@@ -110,32 +110,15 @@ git -C "$work" diff --exit-code HEAD --
 # Evidence for exact checked-out production blobs before any run.
 git -C "$work" ls-tree HEAD -- src/engine.rs src/board.rs Cargo.lock Cargo.toml > "$out/frozen-tree.txt"
 mark REAL_PROBE_FORMAT_CHECK
-# Exercise the actual pinned verifier on real perf data before expensive replay.
-# A successful probe does not establish engine stack attribution or calibration.
-(cd "$work" && python3 - "$out/probes" <<'PY'
-import pathlib, runpy, sys
-v = runpy.run_path('tools/verify-p0068.py')
-root = pathlib.Path(sys.argv[1])
-for hz in (499,199):
-    name=f'sample{hz}'
-    v['recheck_perf'](root, name, 'probe')
-    count=0
-    last=-1
-    for stamp,period,frames in v['stack_records'](root/f'{name}-probe.stacks.txt'):
-        if stamp<last or period<=0: raise RuntimeError('bad sample timestamp or period')
-        last=stamp
-        count+=1
-    if count==0: raise RuntimeError('no parseable sample records')
-    print(f'{hz}: {count} real probe samples; format check only')
-PY
-) > "$out/probe-verifier.txt" 2>&1 || block 'Pinned verifier cannot parse/recheck real probe; preserve output for technical diagnosis.'
+# Recheck both real perf recordings with the Rust verifier before replay.
+"$tools_dir/target/release/verify-p0068" --verify-probes "$out/probes" > "$out/probe-verifier.txt" 2>&1 || block 'Rust verifier cannot parse/recheck real probe.'
 mark FULL_OPERATOR_ATTEMPT_1
-# Exact frozen harness performs all eight shards serially and all three A/B
+# Rust harness performs all eight shards serially and all three A/B
 # comparisons; same-host flag calibration and both sampling frequencies.
 # No hidden resume or rerun; a failure archives every completed/partial shard.
-if (cd "$work" && bash tools/p0068-operator.sh "$HEAD_PIN" "$out/evidence") > "$out/operator.log" 2>&1; then
+if (cd "$work" && bash "$tools_dir/p0068-operator.sh" "$HEAD_PIN" "$out/evidence") > "$out/operator.log" 2>&1; then
   [[ -s "$out/evidence/summary.json" ]] || { mark MISSING_VERIFIER_SUMMARY; exit 21; }
-  # Pinned verifier exit 0 is necessary but never substitute for independent review.
+  # Rust verifier exit 0 is necessary but never substitute for independent review.
   mark OPERATOR_VERIFIER_COMPLETED_REVIEW_REQUIRED
 else
   rc=$?

@@ -2,7 +2,7 @@ name: P010 independent static replay
 on:
   push:
     branches: [candidate/p010-distribution-readiness]
-    paths: ['tools/p010-static*.py', 'tools/test-p010-static.py', '.github/workflows/p010-static.yml']
+    paths: ['tools/src/bin/p010-static.rs', 'tools/src/bin/static_review/**', '.github/workflows/p010-static.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,15 +35,15 @@ jobs:
           LC_ALL: C.UTF-8
         run: |
           set -euo pipefail
-          python3 tools/test-p010-static.py
+          cargo test --locked --manifest-path tools/Cargo.toml --bin p010-static
+          cargo build --locked --manifest-path tools/Cargo.toml --bin p010-static --release --target-dir static-tools
           cargo fetch --locked
-          python3 tools/p010-static.py
+          static-tools/release/p010-static analyze
           cargo build --locked --offline --release -p ring@0.17.14 --target-dir ring-probe --message-format=json-render-diagnostics > ring-build.jsonl
-          python3 tools/p010-static-objects.py
-          python3 tools/p010-static-relocations.py
+          static-tools/release/p010-static objects
           git diff --exit-code -- Cargo.lock Cargo.toml src
       - name: Compare seven outlines to pinned upstream candidates
-        run: python3 tools/p010-static-glyphs.py
+        run: static-tools/release/p010-static glyphs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         id: publish
         with:
@@ -66,7 +66,7 @@ jobs:
       - name: Check ZIP digest, CRCs and evidence scope
         env:
           EXPECTED: ${{ needs.inspect.outputs.digest }}
-        run: python3 tools/p010-static-verify.py
+        run: cargo run --locked --manifest-path tools/Cargo.toml --bin p010-static -- verify
       - name: Cross-check pinned audit and same-push notice ZIPs for workflow edits
         if: github.event_name == 'push'
         env:

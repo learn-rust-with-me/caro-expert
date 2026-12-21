@@ -4,7 +4,9 @@ on:
     branches: [candidate/p011-neon-arena-ui]
     paths:
       - 'tools/p011-pixel-probe.rs'
-      - 'tools/p011-pixel-trace.py'
+      - 'tools/src/bin/p011-pixel-trace.rs'
+      - 'tools/first_move.rs'
+      - 'tools/src/bin/pixel/*.rs'
       - '.github/workflows/p011-pixel-trace.yml'
 permissions:
   actions: read
@@ -33,7 +35,8 @@ jobs:
           echo '0546ad58300f46e7097843a1b3a897c748b0c93a135f03cfc19ddb38b85e68e0  Cargo.lock' | sha256sum -c
           rustc -Vv > pixel-trace/rustc.txt
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+          sudo apt-get install -y xvfb xauth pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev
+          cargo build --manifest-path tools/Cargo.toml --locked --release --target-dir tools/target --bin p011-first-build --bin p011-renderer-wrapper --bin p011-pixel-trace
       - name: Verify archived control binaries
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,7 +59,7 @@ jobs:
           cargo fetch --locked
           crate=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -type d -name 'iced_tiny_skia-0.14.1' -print -quit)
           test -n "$crate"
-          /usr/bin/python3 tools/p011-pixel-trace.py build "$crate" "$ROOT/private"
+          tools/target/release/p011-pixel-trace build "$crate" "$ROOT/private"
           cp "$crate"/src/{engine,layer,text}.rs pixel-trace/
           export CARGO_TARGET_DIR="$ROOT/target"
           for name in refined compact; do
@@ -68,14 +71,14 @@ jobs:
             git ls-tree "$ref" src Cargo.toml Cargo.lock > "pixel-trace/$name.tree"
             cmp Cargo.toml "$dest/Cargo.toml"
             cmp Cargo.lock "$dest/Cargo.lock"
-            RUSTC_WRAPPER="$ROOT/private/wrap.py" cargo build --manifest-path "$dest/Cargo.toml" --locked --offline --release --bin caro-iced
+            RUSTC_WRAPPER="$GITHUB_WORKSPACE/tools/target/release/p011-renderer-wrapper" CARO_PRIVATE_RENDERER="$ROOT/private/src/lib.rs" cargo build --manifest-path "$dest/Cargo.toml" --locked --offline --release --bin caro-iced
             cp "$CARGO_TARGET_DIR/release/caro-iced" "$ROOT/$name-probe"
             cp "$ROOT/$name-probe" pixel-trace/
             cargo clean --manifest-path "$dest/Cargo.toml" --release -p caro-iced
           done
       - name: Record first X, settled X, O, reset and per-pass pixel history
         run: |
-          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-pixel-trace.py "$ROOT"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-pixel-trace trace "$ROOT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

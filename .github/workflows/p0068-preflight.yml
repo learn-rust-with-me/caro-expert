@@ -39,9 +39,10 @@ jobs:
         shell: bash
         run: |
           set -u
+          cargo build --release --locked --manifest-path tools/Cargo.toml --bin p0068-run || exit 1
           if command -v perf >/dev/null; then
             perf version > evidence/perf-version.txt 2>&1
-            if perf record -e cpu-clock -F 499 --call-graph fp -o /tmp/p0068-probe.data -- python3 -c 'sum(range(20000000))' > evidence/perf-probe.txt 2>&1; then
+            if perf record -e cpu-clock -F 499 --call-graph fp -o /tmp/p0068-probe.data -- tools/target/release/p0068-run --probe-work > evidence/perf-probe.txt 2>&1; then
               printf 'AVAILABLE_PROBE_ONLY\n' > evidence/perf-status.txt
             else
               printf 'BLOCKED\n' > evidence/perf-status.txt

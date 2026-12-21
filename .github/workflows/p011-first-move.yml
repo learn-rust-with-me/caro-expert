@@ -3,8 +3,9 @@ on:
   push:
     branches: [candidate/p011-neon-arena-ui]
     paths:
-      - 'tools/p011-first-move.py'
-      - 'tools/p011-first-build.py'
+      - 'tools/src/bin/p011-first-move.rs'
+      - 'tools/first_move.rs'
+      - 'tools/src/bin/p011-first-build.rs'
       - '.github/workflows/p011-first-move.yml'
   workflow_dispatch:
 permissions:
@@ -22,7 +23,8 @@ jobs:
       - name: Install X11 and profiling dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy binutils libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 libwayland-client0 libx11-6 libx11-xcb1
+          sudo apt-get install -y xvfb xauth binutils libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 libwayland-client0 libx11-6 libx11-xcb1
+          cargo build --manifest-path tools/Cargo.toml --locked --release --target-dir tools/target --bin p011-first-build --bin p011-renderer-wrapper --bin p011-runtime-attribution --bin p011-first-move
       - name: Host and frozen tree preflight
         shell: bash
         run: |
@@ -43,8 +45,8 @@ jobs:
           cat /proc/sys/kernel/yama/ptrace_scope > p011-first/ptrace-scope.txt || true
           cat /proc/sys/kernel/sched_schedstats > p011-first/schedstats-enabled.txt || true
           cat /proc/self/status > p011-first/runner-process-status.txt
-          /usr/bin/python3 tools/p011-runtime-attribution.py --self-test
-          /usr/bin/python3 tools/p011-first-move.py self-test
+          tools/target/release/p011-runtime-attribution --self-test
+          tools/target/release/p011-first-move self-test
       - name: Download exact pinned original and diagnostic references
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,11 +62,11 @@ jobs:
       - name: Measure 180 untraced first moves on three pinned executables
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-first-move.py timing "$RUNNER_TEMP/p011-archives" p011-first
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-first-move timing "$RUNNER_TEMP/p011-archives" p011-first
       - name: Sample 180 separate first moves on the same host
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-first-move.py profile "$RUNNER_TEMP/p011-archives" p011-first
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-first-move profile "$RUNNER_TEMP/p011-archives" p011-first
       - name: Build locked native control and separately instrumented probe in scratch
         run: |
           set -euo pipefail
@@ -77,9 +79,9 @@ jobs:
           cp "$temp/app/target/release/caro-iced" "$temp/control"
           crate=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -type d -name 'iced_tiny_skia-0.14.1' -print -quit)
           test -n "$crate"
-          /usr/bin/python3 tools/p011-first-build.py "$temp/app" "$crate" "$temp" p011-first
+          tools/target/release/p011-first-build "$temp/app" "$crate" "$temp" p011-first
           cargo clean --manifest-path "$temp/app/Cargo.toml" --release -p iced_tiny_skia
-          RUSTC_WRAPPER="$temp/wrapper.py" cargo build --manifest-path "$temp/app/Cargo.toml" --offline --release --locked --bin caro-iced
+          RUSTC_WRAPPER="$GITHUB_WORKSPACE/tools/target/release/p011-renderer-wrapper" CARO_PRIVATE_RENDERER="$temp/renderer/src/lib.rs" cargo build --manifest-path "$temp/app/Cargo.toml" --offline --release --locked --bin caro-iced
           cp "$temp/app/target/release/caro-iced" "$temp/probe"
           cmp "$temp/app/Cargo.lock" Cargo.lock
           cmp "$temp/app/Cargo.toml" Cargo.toml
@@ -89,7 +91,7 @@ jobs:
       - name: Isolate renderer counters on control and probe using 48 additional moves
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-first-move.py builds "$P11_BUILD" p011-first
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-first-move builds "$P11_BUILD" p011-first
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

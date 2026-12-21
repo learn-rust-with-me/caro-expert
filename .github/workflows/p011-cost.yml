@@ -3,7 +3,8 @@ on:
   push:
     branches: [candidate/p011-neon-arena-ui]
     paths:
-      - 'tools/p011-cost.py'
+      - 'tools/cost_inputs.rs'
+      - 'tools/src/bin/p011-cost.rs'
       - '.github/workflows/p011-cost.yml'
 permissions:
   contents: read
@@ -21,6 +22,7 @@ jobs:
         with:
           fetch-depth: 12
           persist-credentials: false
+      - run: cargo build --manifest-path tools/Cargo.toml --locked --release --target-dir tools/target --bin p011-cost --bin p011-first-build --bin p011-renderer-wrapper
       - name: Capture environment and install native dependencies
         run: |
           set -euo pipefail
@@ -34,7 +36,7 @@ jobs:
             git ls-tree "$ref" Cargo.toml Cargo.lock src > "p011-cost/$ref.tree"
           done
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev binutils
+          sudo apt-get install -y xvfb xauth pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libwayland-dev libx11-dev libx11-xcb-dev binutils
       - name: Pin GitHub originals and publish complete schedule before input
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,7 +46,7 @@ jobs:
           echo "ROOT=$dir" >> "$GITHUB_ENV"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16959304657/zip" > "$dir/panel.zip"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16962785064/zip" > "$dir/refined.zip"
-          /usr/bin/python3 tools/p011-cost.py prepare "$dir"
+          tools/target/release/p011-cost prepare "$dir"
           sha256sum p011-cost/*-plan.json
           for name in panel refined; do
             readelf -hn "$dir/$name" > "p011-cost/$name.elf"
@@ -53,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           for phase in timing roi3 roi1; do
-            xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-cost.py "$phase" "$ROOT"
+            xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-cost "$phase" "$ROOT"
           done
       - name: Build both clean controls before either probe
         run: |
@@ -83,9 +85,9 @@ jobs:
             tmp="$ROOT/$name-private"
             out="p011-cost/$name-source"
             mkdir "$tmp" "$out"
-            /usr/bin/python3 tools/p011-cost.py instrument "$app" "$crate" "$tmp" "$out"
+            tools/target/release/p011-first-build "$app" "$crate" "$tmp" "$out" --extra-board
             cargo clean --manifest-path "$app/Cargo.toml" --release -p iced_tiny_skia -p caro-iced
-            RUSTC_WRAPPER="$tmp/wrapper.py" cargo build --manifest-path "$app/Cargo.toml" --offline --release --locked --bin caro-iced
+            CARO_PRIVATE_RENDERER="$tmp/renderer/src/lib.rs" RUSTC_WRAPPER="$PWD/tools/target/release/p011-renderer-wrapper" cargo build --manifest-path "$app/Cargo.toml" --offline --release --locked --bin caro-iced
             cmp Cargo.lock "$app/Cargo.lock"
             cmp Cargo.toml "$app/Cargo.toml"
             cp "$ROOT/target/release/caro-iced" "$ROOT/$name-probe"
@@ -98,7 +100,7 @@ jobs:
           git diff --exit-code -- src Cargo.toml Cargo.lock
       - name: Observe 128 independent native control and probe inputs
         run: |
-          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-cost.py native "$ROOT"
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-cost native "$ROOT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

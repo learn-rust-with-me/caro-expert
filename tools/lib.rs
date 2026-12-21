@@ -10,6 +10,8 @@ use std::{
 };
 
 pub mod archive;
+pub mod attribution;
+pub mod first_move;
 pub mod frame;
 pub mod inventory;
 pub mod loss_replay;

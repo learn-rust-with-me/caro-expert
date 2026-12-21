@@ -31,7 +31,7 @@ Original CI 49499900487 and 49499900642 both PASS at `036e999e717d564c8a878d0995
 
 ## P009.2b final and P009.3 first submission
 
-[Final technical acceptance](evidence/P009.2b-final-51d00bc.md): exact `51d00bcb50033206243f59b283eddfd2703c304a`, both workflows complete PASS; no need to rebuild the accepted packages. [Initial Windows operator review](evidence/P009.3-windows-initial.md): package pins and five metadata files match, process exited zero, no manual observations yet. Do not equate process exit with rendering or gameplay. The Windows .cmd launcher may fail discovery even if Python is installed; use `py -3.12 .\\p009-operator.py .\\p008-windows-x64-a1.zip` from the extracted kit when Python 3.12 is available. Exact launcher failure cause unconfirmed. Complete existing checklist for observed cases and attach real evidence; test only missing cases. Linux desktop, providers, timings and clean-machine closure pending.
+[Final technical acceptance](evidence/P009.2b-final-51d00bc.md): exact `51d00bcb50033206243f59b283eddfd2703c304a`, both workflows complete PASS; no need to rebuild the accepted packages. [Initial Windows operator review](evidence/P009.3-windows-initial.md): package pins and five metadata files match, process exited zero, no manual observations yet. Do not equate process exit with rendering or gameplay. From the repository root, run `cargo run --locked --manifest-path tools/Cargo.toml --bin p009-operator -- .\p008-windows-x64-a1.zip`. Complete existing checklist for observed cases and attach real evidence; test only missing cases. Linux desktop, providers, timings and clean-machine closure pending.
 
 ## Operator deferral — 2026-12-15
 

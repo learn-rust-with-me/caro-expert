@@ -402,6 +402,13 @@ fn execute(
 }
 
 fn main() -> Result<()> {
+    if env::args_os().skip(1).eq(["--probe-second"]) {
+        let start = std::time::Instant::now();
+        while start.elapsed() < Duration::from_secs(1) {
+            compile_probe();
+        }
+        return Ok(());
+    }
     if env::args_os().skip(1).eq(["--probe-work"]) {
         compile_probe();
         return Ok(());

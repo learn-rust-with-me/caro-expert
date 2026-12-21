@@ -115,4 +115,4 @@ jobs:
           path: evidence-summary/
           if-no-files-found: error
       - name: Enforce execution and preregistered performance screen
-        run: python3 -c 'import json; s=json.load(open("evidence-summary/summary.json")); assert s["execution_gate"]=="PASS", "execution gate"; assert s["performance_gate"]=="PASS", "performance not established; do not promote or rerun selectively"'
+        run: cargo run --locked --manifest-path tools/Cargo.toml --bin check-summary -- evidence-summary/summary.json performance

@@ -57,6 +57,12 @@ impl PythonRandom {
         word ^ (word >> 18)
     }
 
+    pub fn random(&mut self) -> f64 {
+        let hi = u64::from(self.next_word() >> 5);
+        let lo = u64::from(self.next_word() >> 6);
+        ((hi << 26) | lo) as f64 / (1u64 << 53) as f64
+    }
+
     pub fn choice<T: Copy>(&mut self, values: &[T]) -> T {
         let n = u32::try_from(values.len()).expect("population fits in u32");
         assert!(n > 0, "population is empty");

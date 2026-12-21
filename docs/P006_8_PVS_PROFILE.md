@@ -23,7 +23,7 @@ For a later candidate, keep independent tactical and exact fixed-work score/move
 
 ## Staged implementation preflight (not an acceptance gate)
 
-`examples/p0068_profile.rs` reconstructs the frozen corpus and independent direct-window oracle, lists eligibility and accepts fixed/full requests over a persistent stdin/stdout worker. Native and symbol builds use the same release optimization flags. `tools/p0068-preflight.py` checks eight deterministic first-eligible cases (one per shard), three paired fixed-work repeats each and one full call per arm per case. `.github/workflows/p0068-preflight.yml` verifies production blobs, runs regression/driver tests and records an unprivileged perf availability probe, binary hashes, environment and evidence manifest. A blocked probe is explicitly recorded, not remedied by changing host permissions. This limited smoke only checks the driver path; it does not satisfy the preregistered coverage, archived tuple cross-check, full overhead or attribution gates. Full profiling and operator harness remain pending. No source engine change.
+`examples/p0068_profile.rs` reconstructs the frozen corpus and independent direct-window oracle, lists eligibility and accepts fixed/full requests over a persistent stdin/stdout worker. Native and symbol builds use the same release optimization flags. `tools/src/bin/p0068-preflight.rs` checks eight deterministic first-eligible cases (one per shard), three paired fixed-work repeats each and one full call per arm per case. `.github/workflows/p0068-preflight.yml` verifies production blobs, runs regression/driver tests and records an unprivileged perf availability probe, binary hashes, environment and evidence manifest. A blocked probe is explicitly recorded, not remedied by changing host permissions. This limited smoke only checks the driver path; it does not satisfy the preregistered coverage, archived tuple cross-check, full overhead or attribution gates. Full profiling and operator harness remain pending. No source engine change.
 
 ## Preflight acceptance and execution harness
 
@@ -40,16 +40,19 @@ Attempt 1 only. [Final evidence](evidence/P006.8b-final-3e728cc.md); [digests, i
 
 ## P006.8c — operator handoff
 
-On a separate 64-bit Linux host with pre-existing unprivileged perf capability, a working perf executable, Rust and Python, checkout **3e728ccf4821164342ca7f84e5ac759e53e0839c**. Do not use a documentation-only commit as the tested SHA. First check `command -v perf` and run the actual protocol probe below as the normal operator user. If the probe fails, retain its output as BLOCKED; do not run sudo or modify perf_event_paranoid, capabilities or host security. Only if it succeeds, run the existing harness on the same host, with a fresh output directory outside the repo:
+On a separate 64-bit Linux host with pre-existing unprivileged perf capability, a working perf executable, Rust and Cargo, use a separate checkout of **3e728ccf4821164342ca7f84e5ac759e53e0839c**. Do not use a documentation-only commit as the tested SHA. First check `command -v perf` and run the actual protocol probe below as the normal operator user. If the probe fails, retain its output as BLOCKED; do not run sudo or modify perf_event_paranoid, capabilities or host security. Only if it succeeds, run the existing harness on the same host, with a fresh output directory outside the repo:
 
 ```bash
+tools_dir="$PWD/tools"
+cargo build --release --locked --manifest-path "$tools_dir/Cargo.toml" --target-dir "$tools_dir/target" --bin p0068-run
 git fetch origin candidate/p0068-pvs-profile
-git checkout --detach 3e728ccf4821164342ca7f84e5ac759e53e0839c
+git worktree add --detach ../p0068-tested 3e728ccf4821164342ca7f84e5ac759e53e0839c
+cd ../p0068-tested
 command -v perf
 probe="$(mktemp -d)"
-perf record -e cpu-clock -F 499 --call-graph fp --clockid mono -o "$probe/probe.perf.data" -- python3 -c 'sum(range(20000000))' > "$probe/probe.log" 2>&1
+perf record -e cpu-clock -F 499 --call-graph fp --clockid mono -o "$probe/probe.perf.data" -- "$tools_dir/target/release/p0068-run" --probe-work > "$probe/probe.log" 2>&1
 # Only proceed on exit code 0; preserve the probe log.
-bash tools/p0068-operator.sh 3e728ccf4821164342ca7f84e5ac759e53e0839c "$HOME/p0068-operator-$(date -u +%Y%m%dT%H%M%SZ)"
+bash "$tools_dir/p0068-operator.sh" 3e728ccf4821164342ca7f84e5ac759e53e0839c "$HOME/p0068-operator-$(date -u +%Y%m%dT%H%M%SZ)"
 ```
 
 The harness independently repeats native/symbol on the operator host; do not combine hosted CI measurements with operator sample arms. Keep all output, including failures, complete shard manifests, binaries and raw perf.data. No promotion until sampler overhead and attribution gates pass, both frequencies separately; if parser or stage resolution is inadequate, record NOT_ESTABLISHED. No supported engine patch at this checkpoint.
@@ -59,12 +62,12 @@ The harness independently repeats native/symbol on the operator host; do not com
 
 [Evidence CI and blocker report](evidence/P006.8c-operator-blocked.md). Evidence commit `4995a865aa4e4f1b1bc16f57c802e78cc7a43d80` run [49485871971](https://github.com/learn-rust-with-me/caro-expert/actions/runs/49485871971) passed both OS jobs (383 tests each). Current Linux audit environment has no perf or rustc, cannot resolve github.com directly, and unprivileged x86_64 CPU-clock sampling-event opens at both frequencies returned errno 13 (EACCES). Earlier successful syscall-only observation must not be interpreted as sampling permission. Repository self-hosted runner inventory endpoint was not accessible; no authorized eligible remote host was confirmed. No sampling experiment started, no reruns and no host security changes.
 
-Download [P0068c-operator.sh](../tools/P0068c-operator.sh) to Ubuntu (or copy it out of a checkout). Run it as a normal user. Prerequisites: 64-bit Linux, Python >=3.11, a working perf, Git, Rust toolchain and standard shell utilities; no automatic installation or security changes. Use the quick probe before the full run:
+Run [P0068c-operator.sh](../tools/P0068c-operator.sh) from the repository root as a normal user. Keep the Rust tools crate alongside the launcher. Prerequisites: 64-bit Linux, Cargo, a working perf, Git, Rust toolchain and standard shell utilities; no automatic installation or security changes. Use the quick probe before the full run:
 
 ```bash
-bash P0068c-operator.sh --probe-only
+bash tools/P0068c-operator.sh --probe-only
 # Only if REAL_PERF_PROBE_PASS_ONLY:
-bash P0068c-operator.sh --full
+bash tools/P0068c-operator.sh --full
 ```
 
-The launcher checks real cpu-clock perf recordings at both frequencies, preserves raw probe data and logs, checks actual symbolized records, and in full mode checks parser/re-symbolization with the exact pinned verifier before launching the pinned existing eight-shard operator harness. No engine or profiler source changes; checkout is detached at 3e728ccf4821164342ca7f84e5ac759e53e0839c. All artifacts, including partial failure evidence, are packaged under HOME with a file manifest and tar.gz SHA-256 sidecar. The separate checkout and original evidence directory remain available for on-host re-symbolization. Send both printed archive and sidecar, even on failure; do not rerun only successful/failed shards to assemble acceptance. Review host metadata before sharing. The launcher passed bash syntax/help and the actual non-root missing-perf fail-closed packaging path; the successful recording and full engine profiling paths remain untested. A probe-only exit 0 is not calibration or attribution acceptance. P006.8b remains accepted only for native/symbol flag calibration; P006.8d awaits complete actual operator evidence and independent review.
+The launcher checks real cpu-clock perf recordings at both frequencies, preserves raw probe data and logs, checks actual symbolized records, and in full mode checks parser/re-symbolization with the local Rust verifier before launching the Rust harness against the pinned driver. No engine or profiler source changes; checkout is detached at 3e728ccf4821164342ca7f84e5ac759e53e0839c. All artifacts, including partial failure evidence, are packaged under HOME with a file manifest and tar.gz SHA-256 sidecar. The separate checkout and original evidence directory remain available for on-host re-symbolization. Send both printed archive and sidecar, even on failure; do not rerun only successful/failed shards to assemble acceptance. Review host metadata before sharing. The launcher passed bash syntax/help and the actual non-root missing-perf fail-closed packaging path; the successful recording and full engine profiling paths remain untested. A probe-only exit 0 is not calibration or attribution acceptance. P006.8b remains accepted only for native/symbol flag calibration; P006.8d awaits complete actual operator evidence and independent review.

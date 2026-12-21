@@ -1,0 +1,49 @@
+{
+  "solid": {
+    "archive": "47b281286e9c1d91a37da26bf5f97317ec34f1aa9ad084397a739330ed2b80ea",
+    "binary": "bd7240d8c1d6a8e5451b02143bd2ed5c600628d4baa23e16c5303f74e6724f3a",
+    "head": "8171fc6ea3e19315582b92ca692c9cfea1081875",
+    "run": "49588181692",
+    "attempt": "1",
+    "performance_proxy": "REVIEW_REQUIRED"
+  },
+  "raster": {
+    "archive": "108104a43b489517f4dad000b9477d43667cd3353a67e710ae931d0da2c5c532",
+    "binary": "0eb722aac2338246b1f7a81d08e26a4d4ec93e09f45c74a835cb49d9a0d1ce72",
+    "head": "c3de0a33ad7ef5186ba46061260bd736ed16169b",
+    "run": "49594904964",
+    "attempt": "1",
+    "status": "TECHNICAL_OBSERVATION_COMPLETE",
+    "performance_proxy": "REVIEW_REQUIRED"
+  },
+  "cache": {
+    "archive": "a438d1036a9af99d8fd997d77bff1ce2abe100fe86bca35efd810b6a45928128",
+    "binary": "85617123854442f06d86c6143ba4ea3add29b0d67aa32891a8974772215d74d2",
+    "head": "50f920f701f82294e3370e7f5b1280b3ed642394",
+    "run": "49600104523",
+    "attempt": "1"
+  },
+  "bound": {
+    "archive": "438c94fbb196eadbb48757f212213aa6d0dd0631c845a06c4266351c70825d91",
+    "binary": "b93b663ac92782f1bc779b5c51660100f8416c102a35963751fc4712b41a02af",
+    "head": "86d826b936044ae9a616fb95e70b6d62a3a0c33d",
+    "run": "49671696480",
+    "attempt": "1"
+  },
+  "panel": {
+    "archive": "a4d170975b7286925c2bb8230f290f9abb2d777335e5fe0964369218cdd3e45e",
+    "binary": "fdb098067025d86ec0e93250409b2573fae9ff9d286ae44dbd21d2777fac651d",
+    "head": "0c869d6982e7b1ee9b00be672d70053e330dc202",
+    "run": "49712661547",
+    "attempt": "1",
+    "performance_proxy": "WITHIN_REVIEW_TARGET"
+  },
+  "refined": {
+    "archive": "3b658cc340b9704135ab9123c7c5746fdc55dd0d7e2389b439b849c976f0a9f8",
+    "binary": "7bf2dbc97d6ac583b442cc86365a02023b1021ceb114324a9ce1886cbc911c8b",
+    "head": "93ee5de03e0a180f9cb7cc96d506bfb7c8111895",
+    "run": "49715047883",
+    "attempt": "1",
+    "performance_proxy": "WITHIN_REVIEW_TARGET"
+  }
+}

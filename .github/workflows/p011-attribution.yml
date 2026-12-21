@@ -3,8 +3,9 @@ on:
   push:
     branches: [candidate/p011-neon-arena-ui]
     paths:
-      - 'tools/p011-runtime-attribution.py'
-      - 'tools/verify-p011-attribution.py'
+      - 'tools/attribution*.rs'
+      - 'tools/src/bin/p011-runtime-attribution.rs'
+      - 'tools/src/bin/verify-p011-attribution.rs'
       - '.github/workflows/p011-attribution.yml'
   workflow_dispatch:
 permissions:
@@ -19,10 +20,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - run: cargo build --manifest-path tools/Cargo.toml --locked --release --target-dir tools/target --bin p011-runtime-attribution --bin verify-p011-attribution
       - name: Install X11 and profiling dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth python3-xlib python3-pil python3-numpy binutils libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 libwayland-client0 libx11-6 libx11-xcb1
+          sudo apt-get install -y xvfb xauth binutils libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 libwayland-client0 libx11-6 libx11-xcb1
       - name: Host and frozen tree preflight
         shell: bash
         run: |
@@ -43,8 +45,8 @@ jobs:
           cat /proc/sys/kernel/yama/ptrace_scope > p011-attribution/ptrace-scope.txt || true
           cat /proc/sys/kernel/sched_schedstats > p011-attribution/schedstats-enabled.txt || true
           cat /proc/self/status > p011-attribution/runner-process-status.txt
-          /usr/bin/python3 tools/p011-runtime-attribution.py --self-test
-          /usr/bin/python3 tools/verify-p011-attribution.py --self-test
+          tools/target/release/p011-runtime-attribution --self-test
+          tools/target/release/verify-p011-attribution --self-test
       - name: Download exact pinned original and diagnostic references
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,11 +62,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" /usr/bin/python3 tools/p011-runtime-attribution.py --archives "$RUNNER_TEMP/p011-archives" --out p011-attribution
+          xvfb-run -a -s "-screen 0 1600x1200x24 -dpi 96 -nolisten tcp" tools/target/release/p011-runtime-attribution --archives "$RUNNER_TEMP/p011-archives" --out p011-attribution
       - name: Verify complete diagnostic evidence
         run: |
           set -euo pipefail
-          /usr/bin/python3 tools/verify-p011-attribution.py p011-attribution --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" | tee p011-attribution/verification.json
+          tools/target/release/verify-p011-attribution p011-attribution --head "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" | tee p011-attribution/verification.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
