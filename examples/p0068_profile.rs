@@ -1,7 +1,7 @@
 //! Diagnostic-only baseline driver for P006.8. No production engine edits.
 //! Corpus and direct-window oracle derived from frozen P006.6 replay (7d10683).
 #![allow(dead_code)]
-#[path = "../src/board.rs"]
+#[path = "../crates/caro-expert-core/src/board.rs"]
 mod board;
 mod traced {
     include!("support/engine_p0064.rs");

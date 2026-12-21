@@ -2,7 +2,7 @@
 //! Performance experiment only; no strength claim or search policy change.
 #![allow(dead_code)]
 #[allow(dead_code)]
-#[path="../src/board.rs"]
+#[path="../crates/caro-expert-core/src/board.rs"]
 mod board;
 #[allow(dead_code)]
 mod traced {

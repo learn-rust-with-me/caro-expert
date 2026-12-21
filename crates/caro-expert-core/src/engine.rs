@@ -8,11 +8,15 @@ const WIN: i32 = 10_000_000;
 const INF: i32 = 20_000_000;
 const MATE_THRESHOLD: i32 = WIN - 100;
 const TT_SIZE: usize = 1 << 16;
+/// Maximum supported strategic search depth in half-moves.
 pub const MAX_DEPTH: u8 = 20;
+/// Suggested starting depth for callers that expose a depth setting.
 pub const DEFAULT_DEPTH: u8 = 12;
+/// Search time budget in milliseconds, shared by all stages of a turn.
 pub const BUDGET_MS: u64 = 1200;
 const ROOT_WIDTH: usize = 16;
 // Shared turn clock: tactical stages never restart the full budget.
+/// Maximum number of half-moves examined in the main tactical proof searches.
 pub const TACTICAL_MAX_PLY: u8 = 24;
 const Q_DEPTH: u8 = 6;
 // Aim to finish deepening around 750 ms. A depth already in progress can
@@ -23,19 +27,46 @@ const VCT_MS: u64 = 240;
 const DEFENSE_MS: u64 = 160;
 const MAX_SEARCH_PLY: usize = MAX_DEPTH as usize + Q_DEPTH as usize + 2;
 
+/// The search stage that selected the move.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SearchKind { Immediate, Vcf, Vct, Strategic }
+pub enum SearchKind {
+    /// An opening move, a win in one, or a unique block.
+    Immediate,
+    /// A win proven by a sequence of forcing fours (VCF).
+    Vcf,
+    /// A win proven by threat search allowing fours and threes (VCT).
+    Vct,
+    /// A move chosen by strategic search or its ranked fallback.
+    Strategic,
+}
 impl SearchKind {
+    /// Returns a short display label for this stage.
     pub fn label(self) -> &'static str {
         match self { Self::Immediate => "Win/block", Self::Vcf => "VCF", Self::Vct => "VCT", Self::Strategic => "PVS" }
     }
 }
 
+/// A suggested move with statistics from the search that selected it.
 #[derive(Debug, Clone, Copy)]
 pub struct SearchResult {
-    pub pos: usize, pub depth: u8, pub nodes: u64, pub elapsed_ms: u64,
-    pub kind: SearchKind, pub tactical_nodes: u64, pub qnodes: u64,
-    // Only the completed tactical AND/OR search can certify a win.
+    /// Zero-based row-major index of the suggested move.
+    pub pos: usize,
+    /// Deepest completed strategic iteration in half-moves. Zero means no
+    /// strategic iteration completed.
+    pub depth: u8,
+    /// Strategic nodes visited, including quiescence nodes.
+    pub nodes: u64,
+    /// Wall-clock search time in milliseconds.
+    pub elapsed_ms: u64,
+    /// The stage that selected the move.
+    pub kind: SearchKind,
+    /// Nodes visited by the tactical proof and defense searches.
+    pub tactical_nodes: u64,
+    /// Strategic nodes visited during quiescence search, also counted in
+    /// [`SearchResult::nodes`].
+    pub qnodes: u64,
+    /// Proven win length in half-moves, counting the suggested move as one.
+    /// `None` means that the result carries no proof of a win.
     pub proven_plies: Option<u8>,
 }
 
@@ -558,9 +589,34 @@ impl<'a> Position<'a> {
     }
 }
 
+/// Returns a shortlist of empty cell indices in engine priority order.
+///
+/// Immediate wins take precedence, followed by cells that block an immediate
+/// opposing win. Otherwise, tactical and positional heuristics rank nearby
+/// moves. `limit` is a soft cap because the shortlist retains critical moves.
 pub fn candidates(b: &Board, side: Side, limit: usize) -> Vec<usize> {
     Position::new(b,geometry_for(b.size())).ordered(side,limit,None).into_iter().map(|m| m.p).collect()
 }
+/// Returns an immediate winning move or, failing that, the only cell that
+/// blocks an opposing win in one.
+///
+/// Returns `None` when there is no such move, including when the opponent
+/// threatens to win at two or more distinct cells and the current side has
+/// no immediate win.
+///
+/// # Examples
+///
+/// ```
+/// use caro_expert_core::{board::{Board, Side}, engine::forced};
+///
+/// let mut board = Board::with_size(9);
+/// for col in 0..4 {
+///     assert!(board.put(board.index(3, col).unwrap(), Side::X));
+///     assert!(board.put(board.index(5, col * 2).unwrap(), Side::O));
+/// }
+/// assert_eq!(forced(&board, Side::X), board.index(3, 4));
+/// assert_eq!(forced(&board, Side::O), board.index(3, 4));
+/// ```
 pub fn forced(b: &Board, s: Side) -> Option<usize> {
     let near = b.legal_nearby();
     if let Some(p) = near.iter().copied().find(|&p| b.would_win(p, s)) { return Some(p); }
@@ -689,6 +745,8 @@ fn take_table(reuse:bool)->Vec<Option<Entry>>{
 fn return_table(tt:Vec<Option<Entry>>,reuse:bool){
     if reuse{if let Ok(mut cache)=ORDER_CACHE.try_lock(){*cache=Some(tt);}}
 }
+/// Drops the cached move ordering table if it can acquire the cache lock
+/// immediately. Useful for running cold-cache benchmarks.
 pub fn clear_order_cache(){
     if let Ok(mut cache)=ORDER_CACHE.try_lock(){*cache=None;}
 }
@@ -835,10 +893,39 @@ impl<const CELLS: usize> Search<'_, CELLS>{
     }
 }
 
+/// Searches synchronously for a move on a position where play can continue.
+///
+/// The search uses [`BUDGET_MS`] and allows strategic deepening up to
+/// [`MAX_DEPTH`]. It can return a tactical move or a shallower result before
+/// reaching that depth. The board is borrowed for reading.
+///
+/// Returns `None` for a full board or when cancellation is observed. To
+/// request cancellation from another thread, set `cancel` to `true`. Check
+/// [`Board::outcome`] after each played move before starting another search.
 pub fn best_move(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchResult>{
     best_move_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
 }
-/// Limit strategic deepening while retaining the usual tactical checks and time budget.
+/// Searches as in [`best_move`] with a caller-supplied strategic depth cap.
+///
+/// `max_depth` is clamped to `1..=MAX_DEPTH`. Tactical checks still use their
+/// own depth limits and share the usual turn budget. The returned
+/// [`SearchResult::depth`] can be lower than the requested cap.
+///
+/// # Examples
+///
+/// ```
+/// use caro_expert_core::{board::{Board, Side}, engine::best_move_with_depth};
+/// use std::sync::atomic::{AtomicBool, Ordering};
+///
+/// let board = Board::default();
+/// let cancel = AtomicBool::new(false);
+/// let result = best_move_with_depth(&board, Side::X, &cancel, 6).unwrap();
+/// assert!(board.empty(result.pos));
+/// assert!(result.depth <= 6);
+///
+/// cancel.store(true, Ordering::Relaxed);
+/// assert!(best_move_with_depth(&board, Side::X, &cancel, 6).is_none());
+/// ```
 pub fn best_move_with_depth(b:&Board,side:Side,cancel:&AtomicBool,max_depth:u8)->Option<SearchResult>{
     let mut limits=SearchLimits::new(Duration::from_millis(BUDGET_MS));
     limits.max_depth=max_depth.clamp(1,MAX_DEPTH);
@@ -858,9 +945,12 @@ impl SearchLimits {
 pub(crate) fn best_move_with_budget(b:&Board,side:Side,cancel:&AtomicBool,budget:Duration)->Option<SearchResult>{
     search_turn(b,side,cancel,SearchLimits::new(budget),0,true,None)
 }
-// P005 prototype: two lanes with distinct root ordering and private TTs.
-// It is opt-in for evaluation, not enabled in the UI. One shared start/deadline,
-// at most two workers; this is not a shared-table Lazy SMP implementation.
+/// Searches synchronously using up to two lanes with separate search tables
+/// and a shared time budget and cancellation flag.
+///
+/// Use this to evaluate parallel search. With only one available CPU or if
+/// the second thread cannot start, the search runs on the calling thread.
+/// Result timing covers both lanes, while node counts describe the selected lane.
 pub fn best_move_parallel(b:&Board,side:Side,cancel:&AtomicBool)->Option<SearchResult>{
     best_move_parallel_with_budget(b,side,cancel,Duration::from_millis(BUDGET_MS))
 }

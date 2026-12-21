@@ -1,4 +1,5 @@
 use super::{DisplaySettings, Game, Message, Mode};
+use crate::locale::{Language, LocalizedText};
 use caro_iced::{
     board::{Board, MAX_SIZE, MIN_SIZE, N, Side},
     engine,
@@ -39,41 +40,48 @@ pub(crate) struct SavedGame {
     moves: usize,
 }
 
-fn utc_date(time: std::time::SystemTime) -> String {
+fn utc_date(time: std::time::SystemTime, language: Language) -> String {
     let seconds = time
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
     let Some((year, month, day)) = crate::utc_date::calendar_date(seconds) else {
-        return "Ngày không xác định".into();
+        return language
+            .choose("Ngày không xác định", "Unknown date")
+            .into();
+    };
+    let date = match language {
+        Language::Vi => format!("{day:02}/{month:02}/{year}"),
+        Language::En => format!("{year}-{month:02}-{day:02}"),
     };
     format!(
-        "{day:02}/{month:02}/{year} {:02}:{:02} UTC",
+        "{date} {:02}:{:02} UTC",
         seconds / 3600 % 24,
         seconds / 60 % 60
     )
 }
 
-impl std::fmt::Display for SavedGame {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}{} · {} · {}×{} · {} nước",
-            self.name,
+impl SavedGame {
+    pub(super) fn label(&self, language: Language) -> String {
+        let name = if self.name.is_empty() {
+            language.choose("Ván đã lưu (1.1)", "Saved game (1.1)")
+        } else {
+            &self.name
+        };
+        format!(
+            "{name}{} · {} · {size}×{size} · {} {}",
             if self.is_autosave() {
-                " (tự lưu)"
+                language.choose(" (tự lưu)", " (autosave)")
             } else {
                 ""
             },
-            utc_date(self.played),
-            self.board_size,
-            self.board_size,
-            self.moves
+            utc_date(self.played, language),
+            self.moves,
+            language.choose("nước", if self.moves == 1 { "move" } else { "moves" }),
+            size = self.board_size,
         )
     }
-}
 
-impl SavedGame {
     fn is_autosave(&self) -> bool {
         self.path
             .file_name()
@@ -109,11 +117,7 @@ fn saved_summary(path: PathBuf) -> io::Result<SavedGame> {
     let board_size = record.size()?;
     Ok(SavedGame {
         path,
-        name: if record.name.is_empty() {
-            "Ván đã lưu (1.1)".into()
-        } else {
-            record.name
-        },
+        name: record.name,
         modified,
         played: record.started_at.unwrap_or(modified),
         board_size,
@@ -151,7 +155,12 @@ fn library(legacy: &Path) -> io::Result<Vec<SavedGame>> {
 fn path() -> io::Result<PathBuf> {
     DisplaySettings::path()
         .map(|p| p.with_file_name("game.json"))
-        .ok_or_else(|| io::Error::other("Thiếu thư mục cấu hình"))
+        .ok_or_else(|| {
+            io::Error::other(LocalizedText::new(
+                "Thiếu thư mục cấu hình",
+                "Configuration directory unavailable",
+            ))
+        })
 }
 
 // .caro v1/v2, little endian: magic+version (5), side length, flags, depth,
@@ -165,7 +174,10 @@ const HAS_TIME: u8 = 8;
 const MAX_NAME_BYTES: usize = 80 * 4;
 
 fn invalid_save() -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, "Định dạng ván không hợp lệ")
+    io::Error::new(
+        io::ErrorKind::InvalidData,
+        LocalizedText::new("Định dạng ván không hợp lệ", "Invalid saved-game format"),
+    )
 }
 
 fn bits_per_move(size: usize) -> usize {
@@ -200,9 +212,10 @@ impl Record {
         match (self.version, self.board_size) {
             (1, None) => Ok(N),
             (2, Some(size @ MIN_SIZE..=MAX_SIZE)) => Ok(size),
-            _ => Err(io::Error::other(
+            _ => Err(io::Error::other(LocalizedText::new(
                 "Kích thước bàn cờ hoặc phiên bản không hợp lệ",
-            )),
+                "Invalid board size or saved-game version",
+            ))),
         }
     }
 
@@ -211,7 +224,7 @@ impl Record {
         Self {
             started_at: Some(game.started_at),
             name: if game.save_name.trim().is_empty() {
-                "Ván Caro".into()
+                game.display.language.choose("Ván Caro", "Caro game").into()
             } else {
                 game.save_name.trim().into()
             },
@@ -465,7 +478,7 @@ impl Record {
     fn restore(self) -> io::Result<Game> {
         let size = self.size()?;
         if self.moves.len() > size * size || !(1..=engine::MAX_DEPTH).contains(&self.depth) {
-            return Err(io::Error::other("Định dạng ván không hợp lệ"));
+            return Err(invalid_save());
         }
         let mut game = Game {
             board: Board::with_size(size),
@@ -477,7 +490,10 @@ impl Record {
         };
         for p in self.moves {
             if !game.place(p) {
-                return Err(io::Error::other("Lịch sử chứa nước không hợp lệ"));
+                return Err(io::Error::other(LocalizedText::new(
+                    "Lịch sử chứa nước không hợp lệ",
+                    "Move history contains an invalid move",
+                )));
             }
         }
         Ok(game)
@@ -488,7 +504,10 @@ impl Game {
     pub(super) fn load_library(&mut self) {
         match path() {
             Ok(legacy) => self.restore_library(&legacy),
-            Err(e) => self.status = format!("Không thể tự lưu · {e}"),
+            Err(e) => {
+                self.status =
+                    LocalizedText::with_io_error("Không thể tự lưu", "Could not autosave", &e)
+            }
         }
     }
 
@@ -504,13 +523,28 @@ impl Game {
                             self.apply_saved(game, &saved);
                             self.autosave_file = Some(saved.path.clone());
                             self.selected_save = Some(saved);
-                            self.status = "Đã khôi phục ván tự lưu".into();
+                            self.status = LocalizedText::new(
+                                "Đã khôi phục ván tự lưu",
+                                "Autosaved game restored",
+                            );
                         }
-                        Err(e) => self.status = format!("Không khôi phục được ván tự lưu · {e}"),
+                        Err(e) => {
+                            self.status = LocalizedText::with_io_error(
+                                "Không khôi phục được ván tự lưu",
+                                "Could not restore the autosaved game",
+                                &e,
+                            )
+                        }
                     }
                 }
             }
-            Err(e) => self.status = format!("Không đọc được danh sách ván · {e}"),
+            Err(e) => {
+                self.status = LocalizedText::with_io_error(
+                    "Không đọc được danh sách ván",
+                    "Could not read the list of saved games",
+                    &e,
+                )
+            }
         }
     }
 
@@ -524,7 +558,8 @@ impl Game {
             .unwrap_or_else(|| dir.join(format!("auto-{}.caro", unique_suffix())));
         let record = Record::from_game(self);
         if let Err(e) = record.write_snapshot(&path) {
-            self.status = format!("Không thể tự lưu · {e}");
+            self.status =
+                LocalizedText::with_io_error("Không thể tự lưu", "Could not autosave", &e);
             return;
         }
         let saved = SavedGame {
@@ -555,7 +590,7 @@ impl Game {
         let id = self.generation;
         let cancel = self.cancel.clone();
         let depth = self.max_depth;
-        self.hint = Some("Đang tìm gợi ý…".into());
+        self.hint = Some(LocalizedText::new("Đang tìm gợi ý…", "Finding a hint…"));
         Task::perform(
             async move {
                 super::bot::run_cpu(cancel, move |flag| {
@@ -579,7 +614,8 @@ impl Game {
             self.replay_started = None;
             if self.review.take().is_some() {
                 self.stop();
-                self.status = "Đã trở về ván hiện tại".into();
+                self.status =
+                    LocalizedText::new("Đã trở về ván hiện tại", "Returned to the current game");
                 return self.start_ai();
             }
         } else {
@@ -602,7 +638,11 @@ impl Game {
                 }
             }
             self.review = Some((ply, board));
-            self.status = format!("Đang xem nước {ply} / {}", self.history.len());
+            let total = self.history.len();
+            self.status = LocalizedText::new(
+                format!("Đang xem nước {ply} / {total}"),
+                format!("Reviewing move {ply} / {total}"),
+            );
         }
         Task::none()
     }
@@ -622,19 +662,23 @@ impl Game {
                 };
                 self.selected_save = Some(saved.clone());
                 self.saves.insert(0, saved);
-                format!("Đã lưu · {}", record.name)
+                LocalizedText::new(
+                    format!("Đã lưu · {}", record.name),
+                    format!("Saved · {}", record.name),
+                )
             }
-            Err(e) => format!("Lưu ván thất bại · {e}"),
+            Err(e) => {
+                LocalizedText::with_io_error("Lưu ván thất bại", "Could not save the game", &e)
+            }
         };
         Task::none()
     }
 
     pub(super) fn open_game(&mut self) -> Task<Message> {
         let result = (|| -> io::Result<Game> {
-            let selected = self
-                .selected_save
-                .as_ref()
-                .ok_or_else(|| io::Error::other("Chưa chọn ván"))?;
+            let selected = self.selected_save.as_ref().ok_or_else(|| {
+                io::Error::other(LocalizedText::new("Chưa chọn ván", "No game selected"))
+            })?;
             Record::load(&selected.path)?.restore()
         })();
         match result {
@@ -646,13 +690,14 @@ impl Game {
                     .expect("selected save was loaded");
                 self.autosave_file = saved.is_autosave().then(|| saved.path.clone());
                 self.apply_saved(game, &saved);
-                self.status = "Đã mở ván đã lưu".into();
+                self.status = LocalizedText::new("Đã mở ván đã lưu", "Saved game opened");
                 let task = self.start_ai();
                 self.autosave();
                 task
             }
             Err(e) => {
-                self.status = format!("Mở ván thất bại · {e}");
+                self.status =
+                    LocalizedText::with_io_error("Mở ván thất bại", "Could not open the game", &e);
                 Task::none()
             }
         }
@@ -721,7 +766,7 @@ mod tests {
                 game.generation,
                 Some(super::super::BotReply {
                     pos: o,
-                    source: "Rust".into(),
+                    source: super::super::bot::BotSource::Forced,
                 }),
             )));
             assert_eq!(
@@ -902,7 +947,10 @@ mod tests {
         assert!(saves.iter().all(|s| s.moves == 1));
         assert!(saves.iter().all(|s| s.board_size == 15));
         assert_eq!(
-            utc_date(std::time::UNIX_EPOCH + std::time::Duration::from_secs(951782400)),
+            utc_date(
+                std::time::UNIX_EPOCH + std::time::Duration::from_secs(951782400),
+                Language::Vi
+            ),
             "29/02/2000 00:00 UTC"
         );
         for saved in saves {
@@ -995,7 +1043,9 @@ mod tests {
         let board = game.review.as_ref().unwrap().1.clone();
         let r = engine::best_move_with_depth(&board, Side::O, &game.cancel, 1).unwrap();
         drop(game.update(Message::HintReady(id, Some(r))));
-        assert!(game.hint.as_ref().unwrap().contains("sâu 1"));
+        let hint = game.hint.as_ref().unwrap();
+        assert!(hint.get(Language::Vi).contains("sâu 1"));
+        assert!(hint.get(Language::En).contains("depth 1"));
         assert_eq!(game.visible_history().len(), 1);
         assert_eq!(game.board.count(), 3);
         drop(game.review_at(2));
@@ -1014,7 +1064,7 @@ mod tests {
             previous_job,
             Some(super::super::BotReply {
                 pos: 113,
-                source: String::new(),
+                source: super::super::bot::BotSource::Forced,
             }),
         )));
         assert_eq!(game.board.count(), 1);

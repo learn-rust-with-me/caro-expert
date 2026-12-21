@@ -12,6 +12,7 @@ use iced::{Color, Element, Length, Point, Rectangle, Renderer, Size, Theme, mous
 use super::{Game, Message, Mode, history_list::HistoryList};
 use crate::{
     arena_theme::{self as a, Appearance},
+    locale::Language,
     provider, ui_board,
 };
 
@@ -24,6 +25,33 @@ impl std::fmt::Display for BoardSize {
     }
 }
 
+#[derive(Clone, PartialEq)]
+struct Choice<T> {
+    value: T,
+    label: String,
+}
+
+impl<T> std::fmt::Display for Choice<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.label)
+    }
+}
+
+fn localized_pick_list<'a, T: Clone + PartialEq + 'a>(
+    options: impl IntoIterator<Item = T>,
+    selected: Option<T>,
+    label: impl Fn(&T) -> String,
+    on_select: impl Fn(T) -> Message + 'a,
+) -> iced::widget::PickList<'a, Choice<T>, Vec<Choice<T>>, Choice<T>, Message> {
+    let to_choice = |value| Choice {
+        label: label(&value),
+        value,
+    };
+    let selected = selected.map(&to_choice);
+    let options = options.into_iter().map(to_choice).collect::<Vec<_>>();
+    pick_list(options, selected, move |option| on_select(option.value))
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum SidebarTab {
     #[default]
@@ -33,33 +61,48 @@ pub(crate) enum SidebarTab {
 }
 
 impl SidebarTab {
-    const ALL: [(Self, &'static str); 3] = [
-        (Self::Moves, "Nước đi"),
-        (Self::Library, "Thư viện"),
-        (Self::Settings, "Thiết lập"),
-    ];
+    const ALL: [Self; 3] = [Self::Moves, Self::Library, Self::Settings];
+
+    fn label(self, language: Language) -> &'static str {
+        match self {
+            Self::Moves => language.choose("Nước đi", "Moves"),
+            Self::Library => language.choose("Thư viện", "Library"),
+            Self::Settings => language.choose("Thiết lập", "Settings"),
+        }
+    }
 }
 
 impl Game {
     pub(super) fn heading(&self) -> String {
+        let language = self.display.language;
         if let Some((ply, _)) = &self.review {
-            return format!("Xem lại · nước {ply}");
+            return format!(
+                "{} {ply}",
+                language.choose("Xem lại · nước", "Review · move")
+            );
         }
+        let turn = self.turn.mark();
         match self.outcome {
-            Outcome::Draw => "Hòa cờ".into(),
+            Outcome::Draw => language.choose("Hòa cờ", "Draw").into(),
             Outcome::Won(s) if self.mode == Mode::TwoPlayers => {
-                format!("{} chiến thắng!", s.mark())
+                format!("{} {}", s.mark(), language.choose("chiến thắng!", "wins!"))
             }
-            Outcome::Won(s) if s == self.human => "Bạn chiến thắng!".into(),
-            Outcome::Won(_) => "AI chiến thắng!".into(),
+            Outcome::Won(s) if s == self.human => {
+                language.choose("Bạn chiến thắng!", "You win!").into()
+            }
+            Outcome::Won(_) => language.choose("AI chiến thắng!", "AI wins!").into(),
             // Keep the Engine turn on one line. Its status below already
             // says the bot is thinking. Wrapping here shifts every control.
             Outcome::Playing if self.thinking && self.mode == Mode::Engine => {
-                format!("Lượt {}", self.turn.mark())
+                format!("{} {turn}", language.choose("Lượt", "Turn"))
             }
-            Outcome::Playing if self.thinking => format!("{} đang suy nghĩ", self.turn.mark()),
-            Outcome::Playing if self.ai_turn() => "Đang chờ AI".into(),
-            Outcome::Playing => format!("Lượt {}", self.turn.mark()),
+            Outcome::Playing if self.thinking => {
+                format!("{turn} {}", language.choose("đang suy nghĩ", "is thinking"))
+            }
+            Outcome::Playing if self.ai_turn() => {
+                language.choose("Đang chờ AI", "Waiting for AI").into()
+            }
+            Outcome::Playing => format!("{} {turn}", language.choose("Lượt", "Turn")),
         }
     }
     pub(crate) fn view(&self) -> Element<'_, Message> {
@@ -74,7 +117,11 @@ impl Game {
                 if self.review.is_some() {
                     footer = footer.push(self.hint_button(Length::Shrink));
                     if let Some(hint) = &self.hint {
-                        footer = footer.push(text(hint.as_str()).size(13).color(colors.muted));
+                        footer = footer.push(
+                            text(hint.get(self.display.language))
+                                .size(13)
+                                .color(colors.muted),
+                        );
                     }
                 }
                 layout = layout.push(footer);
@@ -100,9 +147,10 @@ impl Game {
 
     fn move_count(&self) -> String {
         format!(
-            "{} / {} nước",
+            "{} / {} {}",
             self.visible_history().len(),
-            self.board.area()
+            self.board.area(),
+            self.display.language.choose("nước", "moves"),
         )
     }
 
@@ -129,6 +177,7 @@ impl Game {
     }
 
     fn fullscreen_header(&self, colors: ViewColors) -> Element<'_, Message> {
+        let language = self.display.language;
         let ViewColors {
             ink, muted, latest, ..
         } = colors;
@@ -142,10 +191,13 @@ impl Game {
         if let Some(&(pos, side)) = self.visible_history().last() {
             bar = bar.push(
                 text(format!(
-                    "Nước {:02} · {} · Hàng {}, cột {}",
+                    "{} {:02} · {} · {} {}, {} {}",
+                    language.choose("Nước", "Move"),
                     self.visible_history().len(),
                     side.mark(),
+                    language.choose("Hàng", "Row"),
                     pos / self.board.size() + 1,
+                    language.choose("cột", "column"),
                     pos % self.board.size() + 1
                 ))
                 .size(14)
@@ -153,10 +205,10 @@ impl Game {
             );
         }
         if self.review.is_none() && self.ai_turn() && !self.thinking {
-            bar = bar.push(retry_button());
+            bar = bar.push(retry_button(language));
         }
         bar = bar.push(space::horizontal()).push(
-            button("Thoát toàn màn hình (Esc)")
+            button(language.choose("Thoát toàn màn hình (Esc)", "Exit fullscreen (Esc)"))
                 .padding(8)
                 .style(a::secondary)
                 .on_press(Message::Fullscreen(false)),
@@ -165,6 +217,7 @@ impl Game {
     }
 
     fn header(&self, colors: ViewColors) -> Element<'_, Message> {
+        let language = self.display.language;
         row![
             row![
                 container(space::horizontal())
@@ -173,30 +226,42 @@ impl Game {
                     .style(a::accent),
                 column![
                     brand(colors.ink),
-                    text(format!("Caro tự do · {}", BoardSize(self.board.size())))
-                        .size(13)
-                        .color(colors.muted),
+                    text(format!(
+                        "{} · {}",
+                        language.choose("Caro tự do", "Freestyle Caro"),
+                        BoardSize(self.board.size())
+                    ))
+                    .size(13)
+                    .color(colors.muted),
                 ]
                 .spacing(2),
             ]
             .spacing(10)
             .align_y(iced::Alignment::Center),
             space::horizontal(),
-            pick_list(
+            localized_pick_list(
                 Appearance::ALL,
                 Some(self.display.appearance),
+                |appearance| match appearance {
+                    Appearance::Neon => "Neon Arena".into(),
+                    Appearance::Classic => language.choose("Cổ điển", "Classic").into(),
+                },
                 Message::Appearance
             )
             .padding([9, 11])
             .style(a::select),
-            button("Toàn màn hình")
+            button(language.choose("Toàn màn hình", "Fullscreen"))
                 .padding([9, 12])
                 .style(a::secondary)
                 .on_press(Message::Fullscreen(true)),
-            button(text("Ván mới").font(a::bold()).size(15))
-                .padding([10, 17])
-                .style(a::primary)
-                .on_press(Message::New),
+            button(
+                text(language.choose("Ván mới", "New game"))
+                    .font(a::bold())
+                    .size(15)
+            )
+            .padding([10, 17])
+            .style(a::primary)
+            .on_press(Message::New),
         ]
         .spacing(10)
         .align_y(iced::Alignment::Center)
@@ -205,7 +270,8 @@ impl Game {
     }
 
     fn sidebar(&self, colors: ViewColors) -> Element<'_, Message> {
-        let tabs = row(SidebarTab::ALL.map(|(tab, label)| {
+        let tabs = row(SidebarTab::ALL.map(|tab| {
+            let label = tab.label(self.display.language);
             button(container(text(label).size(14)).center_x(Length::Fill))
                 .width(Length::FillPortion(1))
                 .padding([9, 3])
@@ -232,6 +298,7 @@ impl Game {
     }
 
     fn match_status(&self, colors: ViewColors) -> Element<'_, Message> {
+        let language = self.display.language;
         let heading_color = if self.review.is_some() {
             colors.accent
         } else {
@@ -252,24 +319,31 @@ impl Game {
         .spacing(8);
         if self.mode != Mode::TwoPlayers {
             title = title.push(space::horizontal()).push(
-                text(format!("Bạn {}", self.human.mark()))
-                    .size(13)
-                    .font(a::bold())
-                    .color(colors.side(self.human)),
+                text(format!(
+                    "{} {}",
+                    language.choose("Bạn", "You"),
+                    self.human.mark()
+                ))
+                .size(13)
+                .font(a::bold())
+                .color(colors.side(self.human)),
             );
         }
         let action = if self.review.is_some() {
             self.hint_button(Length::Fill)
         } else {
-            button(container(text("Hoàn tác").size(14)).center_x(Length::Fill))
-                .padding([7, 8])
-                .style(a::secondary)
-                .on_press_maybe(self.can_undo().then_some(Message::Undo))
+            button(
+                container(text(language.choose("Hoàn tác", "Undo")).size(14))
+                    .center_x(Length::Fill),
+            )
+            .padding([7, 8])
+            .style(a::secondary)
+            .on_press_maybe(self.can_undo().then_some(Message::Undo))
         };
-        let status_text = self.hint.as_deref().unwrap_or(&self.status);
+        let status_text = self.hint.as_ref().unwrap_or(&self.status).get(language);
         let mut status = column![
             row![
-                text(self.mode.to_string()).size(13).color(colors.muted),
+                text(self.mode.label(language)).size(13).color(colors.muted),
                 space::horizontal(),
                 text(self.move_count()).size(13).color(colors.muted),
             ]
@@ -284,7 +358,7 @@ impl Game {
         ]
         .spacing(4);
         if self.review.is_none() && self.ai_turn() && !self.thinking {
-            status = status.push(retry_button());
+            status = status.push(retry_button(language));
         }
         container(status)
             .width(Length::Fill)
@@ -294,17 +368,18 @@ impl Game {
     }
 
     fn library(&self, colors: ViewColors) -> Element<'_, Message> {
+        let language = self.display.language;
         column![
             column![
-                text("Lưu ván đang chơi")
+                text(language.choose("Lưu ván đang chơi", "Save current game"))
                     .size(16)
                     .font(a::bold())
                     .color(colors.ink),
-                text_input("Tên ván", &self.save_name)
+                text_input(language.choose("Tên ván", "Game name"), &self.save_name)
                     .on_input(Message::SaveName)
                     .padding(9)
                     .style(a::input),
-                button("Lưu ván")
+                button(language.choose("Lưu ván", "Save game"))
                     .padding([8, 12])
                     .style(a::primary)
                     .on_press(Message::Save),
@@ -312,24 +387,25 @@ impl Game {
             .spacing(8),
             rule::horizontal(1).style(a::divider),
             column![
-                text("Ván đã lưu")
+                text(language.choose("Ván đã lưu", "Saved games"))
                     .size(16)
                     .font(a::bold())
                     .color(colors.ink),
-                pick_list(
-                    self.saves.as_slice(),
+                localized_pick_list(
+                    self.saves.iter(),
                     self.selected_save.as_ref(),
-                    Message::SelectSave,
+                    |game| game.label(language),
+                    |game| Message::SelectSave(game.clone()),
                 )
                 .placeholder(if self.saves.is_empty() {
-                    "Chưa có ván đã lưu"
+                    language.choose("Chưa có ván đã lưu", "No saved games")
                 } else {
-                    "Chọn ván"
+                    language.choose("Chọn ván", "Select a game")
                 })
                 .width(Length::Fill)
                 .padding(9)
                 .style(a::select),
-                button("Mở ván")
+                button(language.choose("Mở ván", "Open game"))
                     .padding([8, 12])
                     .style(a::secondary)
                     .on_press_maybe(self.selected_save.is_some().then_some(Message::Open)),
@@ -342,10 +418,26 @@ impl Game {
     }
 
     fn match_settings(&self, colors: ViewColors) -> Element<'_, Message> {
+        let language = self.display.language;
         let ViewColors { muted, accent, .. } = colors;
         let mut settings = column![
             row![
-                text("Cỡ bàn cờ").size(16).font(a::bold()).color(colors.ink),
+                text(language.choose("Ngôn ngữ", "Language"))
+                    .size(16)
+                    .font(a::bold())
+                    .color(colors.ink),
+                space::horizontal(),
+                pick_list(Language::ALL, Some(language), Message::Language)
+                    .padding(9)
+                    .style(a::select),
+            ]
+            .align_y(iced::Alignment::Center),
+            rule::horizontal(1).style(a::divider),
+            row![
+                text(language.choose("Cỡ bàn cờ", "Board size"))
+                    .size(16)
+                    .font(a::bold())
+                    .color(colors.ink),
                 space::horizontal(),
                 pick_list(
                     (MIN_SIZE..=MAX_SIZE).map(BoardSize).collect::<Vec<_>>(),
@@ -356,24 +448,38 @@ impl Game {
                 .style(a::select),
             ]
             .align_y(iced::Alignment::Center),
-            text("Nhấn “Ván mới” để áp dụng cỡ bàn cờ.")
-                .size(12)
-                .color(muted),
+            text(language.choose(
+                "Nhấn “Ván mới” để áp dụng cỡ bàn cờ.",
+                "Select New game to apply the board size."
+            ))
+            .size(12)
+            .color(muted),
             rule::horizontal(1).style(a::divider),
-            text("Đối thủ").size(16).font(a::bold()).color(colors.ink),
-            pick_list(Mode::ALL, Some(self.mode), Message::Mode)
-                .width(Length::Fill)
-                .padding(9)
-                .style(a::select),
-            text("Đổi đối thủ sẽ bắt đầu ván mới.")
-                .size(12)
-                .color(muted),
+            text(language.choose("Đối thủ", "Opponent"))
+                .size(16)
+                .font(a::bold())
+                .color(colors.ink),
+            localized_pick_list(
+                Mode::ALL,
+                Some(self.mode),
+                |mode| mode.label(language).into(),
+                Message::Mode
+            )
+            .width(Length::Fill)
+            .padding(9)
+            .style(a::select),
+            text(language.choose(
+                "Đổi đối thủ sẽ bắt đầu ván mới.",
+                "Changing the opponent starts a new game."
+            ))
+            .size(12)
+            .color(muted),
         ]
         .spacing(9)
         .width(Length::Fill);
         if self.mode != Mode::TwoPlayers {
             let sides = row![
-                text("Bạn").size(14).color(muted),
+                text(language.choose("Bạn", "You")).size(14).color(muted),
                 text(self.human.mark())
                     .size(16)
                     .font(a::bold())
@@ -390,7 +496,7 @@ impl Game {
             settings = settings
                 .push(sides)
                 .push(
-                    button("Đổi bên · ván mới")
+                    button(language.choose("Đổi bên · ván mới", "Swap sides · new game"))
                         .padding([8, 12])
                         .style(a::secondary)
                         .on_press(Message::SwapSide),
@@ -399,14 +505,14 @@ impl Game {
                 .push(self.depth_controls(colors));
         }
         if self.mode == Mode::AiProvider {
-            let provider_note = concat!(
-                "Chỉ dùng máy chủ tin cậy. ",
-                "Đổi provider đặt lại URL/model; cấu hình áp dụng lượt sau."
+            let provider_note = language.choose(
+                "Chỉ dùng máy chủ tin cậy. Đổi provider đặt lại URL/model. Cấu hình áp dụng từ lượt sau.",
+                "Use a trusted server. Switching providers resets the URL and model. Changes apply on the next turn.",
             );
             settings = settings
                 .push(rule::horizontal(1).style(a::divider))
                 .push(
-                    text("KẾT NỐI AI CỤC BỘ")
+                    text(language.choose("KẾT NỐI AI CỤC BỘ", "LOCAL AI CONNECTION"))
                         .size(13)
                         .font(a::bold())
                         .color(accent),
@@ -428,20 +534,33 @@ impl Game {
                         .style(a::input),
                 )
                 .push(
-                    text_input("Tên model", &self.config.model)
-                        .on_input(Message::Model)
-                        .padding(9)
-                        .style(a::input),
+                    text_input(
+                        language.choose("Tên model", "Model name"),
+                        &self.config.model,
+                    )
+                    .on_input(Message::Model)
+                    .padding(9)
+                    .style(a::input),
                 )
                 .push(
-                    text("Timeout HTTP (không gồm Rust fallback)")
-                        .size(12)
-                        .color(muted),
+                    text(language.choose(
+                        "Timeout HTTP (không gồm Rust fallback)",
+                        "HTTP timeout (excludes Rust fallback)",
+                    ))
+                    .size(12)
+                    .color(muted),
                 )
                 .push(
-                    pick_list(
+                    localized_pick_list(
                         provider::RequestTimeout::ALL,
                         Some(self.config.timeout),
+                        |timeout| {
+                            format!(
+                                "{} {}",
+                                timeout.duration().as_secs(),
+                                language.choose("giây", "seconds")
+                            )
+                        },
                         Message::ProviderTimeout,
                     )
                     .width(Length::Fill)
@@ -450,31 +569,45 @@ impl Game {
                 )
                 .push(text(provider_note).size(12).color(muted))
                 .push(
-                    button("Kiểm tra kết nối")
+                    button(language.choose("Kiểm tra kết nối", "Test connection"))
                         .padding(9)
                         .style(a::secondary)
                         .on_press(Message::Test),
                 )
-                .push(text(self.connection.as_str()).size(13).color(muted));
+                .push(text(self.connection.get(language)).size(13).color(muted));
         }
         settings.into()
     }
 
     fn move_history(&self, colors: ViewColors) -> Element<'_, Message> {
-        let title = text("Lịch sử nước đi")
+        let language = self.display.language;
+        let title = text(language.choose("Lịch sử nước đi", "Move history"))
             .font(a::bold())
             .size(16)
             .color(colors.ink);
         if self.history.is_empty() {
-            return column![title, text("Chưa có nước đi").size(14).color(colors.muted)]
-                .spacing(4)
-                .into();
+            return column![
+                title,
+                text(language.choose("Chưa có nước đi", "No moves yet"))
+                    .size(14)
+                    .color(colors.muted)
+            ]
+            .spacing(4)
+            .into();
         }
 
         let headings = row![
-            text("Nước").size(12).color(colors.muted).width(48),
-            text("Quân").size(12).color(colors.muted).width(52),
-            text("Hàng · Cột").size(12).color(colors.muted),
+            text(language.choose("Nước", "Move"))
+                .size(12)
+                .color(colors.muted)
+                .width(48),
+            text(language.choose("Quân", "Side"))
+                .size(12)
+                .color(colors.muted)
+                .width(52),
+            text(language.choose("Hàng · Cột", "Row · Column"))
+                .size(12)
+                .color(colors.muted),
         ]
         .padding([4, 9]);
         let entries = HistoryList {
@@ -483,6 +616,7 @@ impl Game {
             selected: self.visible_history().len(),
             side_colors: [colors.side(Side::X), colors.side(Side::O)],
             selected_color: colors.latest,
+            language,
         };
         column![title, headings, sidebar_scroll(Element::new(entries))]
             .spacing(4)
@@ -491,32 +625,33 @@ impl Game {
     }
 
     fn review_controls(&self) -> Element<'_, Message> {
+        let language = self.display.language;
         let at = self.visible_history().len();
         let end = self.history.len();
         let playing = self.replay_started.is_some();
         let navigation = row([
             (
                 ReplayIcon::Previous,
-                "Trước · lùi một nước",
+                language.choose("Trước · lùi một nước", "Previous move"),
                 (at > 0).then_some(Message::Review(at.saturating_sub(1))),
             ),
             (
                 ReplayIcon::Stop,
-                "Dừng phát lại",
+                language.choose("Dừng phát lại", "Stop replay"),
                 playing.then_some(Message::ReplayStop),
             ),
             (
                 ReplayIcon::Play,
                 if self.review.is_some() {
-                    "Chạy tiếp"
+                    language.choose("Chạy tiếp", "Resume replay")
                 } else {
-                    "Chạy lại từ đầu"
+                    language.choose("Chạy lại từ đầu", "Replay from start")
                 },
                 (!playing && end > 0).then_some(Message::ReplayStart),
             ),
             (
                 ReplayIcon::Next,
-                "Sau · tiến một nước",
+                language.choose("Sau · tiến một nước", "Next move"),
                 (at < end).then_some(Message::Review(at + 1)),
             ),
         ]
@@ -526,25 +661,39 @@ impl Game {
     }
 
     fn hint_button(&self, width: Length) -> iced::widget::Button<'_, Message> {
-        button(container(text("Gợi ý nước đi").size(14)).center_x(width))
-            .padding([7, 8])
-            .style(a::secondary)
-            .on_press_maybe(
-                (self.hint.is_none() && self.replay_started.is_none()).then_some(Message::Hint),
+        button(
+            container(
+                text(
+                    self.display
+                        .language
+                        .choose("Gợi ý nước đi", "Suggest a move"),
+                )
+                .size(14),
             )
+            .center_x(width),
+        )
+        .padding([7, 8])
+        .style(a::secondary)
+        .on_press_maybe(
+            (self.hint.is_none() && self.replay_started.is_none()).then_some(Message::Hint),
+        )
     }
 
     fn depth_controls(&self, colors: ViewColors) -> Element<'_, Message> {
+        let language = self.display.language;
         let ViewColors {
             ink, muted, accent, ..
         } = colors;
         let label = if self.mode == Mode::AiProvider {
-            "ĐỘ SÂU BOT DỰ PHÒNG"
+            language.choose("ĐỘ SÂU BOT DỰ PHÒNG", "FALLBACK BOT DEPTH")
         } else {
-            "ĐỘ SÂU TÌM KIẾM"
+            language.choose("ĐỘ SÂU TÌM KIẾM", "SEARCH DEPTH")
         };
-        let budget =
-            format!("{:.1} giây / lượt", engine::BUDGET_MS as f32 / 1000.0).replace('.', ",");
+        let seconds = engine::BUDGET_MS as f32 / 1000.0;
+        let budget = match language {
+            Language::Vi => format!("{seconds:.1} giây / lượt").replace('.', ","),
+            Language::En => format!("{seconds:.1} sec / turn"),
+        };
         column![
             row![
                 text(label).size(13).font(a::bold()).color(accent),
@@ -706,8 +855,8 @@ fn brand(color: Color) -> iced::widget::Text<'static> {
     text("CARO").size(29).font(a::bold()).color(color)
 }
 
-fn retry_button<'a>() -> iced::widget::Button<'a, Message> {
-    button("Thử lại AI")
+fn retry_button<'a>(language: Language) -> iced::widget::Button<'a, Message> {
+    button(language.choose("Thử lại AI", "Retry AI"))
         .on_press(Message::Retry)
         .padding(8)
         .style(a::primary)

@@ -1,7 +1,7 @@
 //! P006.6: frozen 72-loss corpus, two equal-budget diagnostic replays per decision.
 //! Independent bounded threat oracle and traced stages; not a strength rerun.
 #[allow(dead_code)]
-#[path="../src/board.rs"]
+#[path="../crates/caro-expert-core/src/board.rs"]
 mod board;
 #[allow(dead_code)]
 mod traced {

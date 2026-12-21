@@ -218,9 +218,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "caro-expert-core"
+version = "0.1.0"
+
+[[package]]
 name = "caro-iced"
 version = "1.2.2"
 dependencies = [
+ "caro-expert-core",
  "iced",
  "reqwest",
  "serde",

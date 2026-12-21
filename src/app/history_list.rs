@@ -13,7 +13,7 @@ use iced::{
 };
 
 use super::Message;
-use crate::arena_theme as a;
+use crate::{arena_theme as a, locale::Language};
 
 const ROW_HEIGHT: f32 = 32.0;
 const ROW_PITCH: f32 = ROW_HEIGHT + 4.0;
@@ -24,6 +24,7 @@ pub(super) struct HistoryList<'a> {
     pub selected: usize,
     pub side_colors: [Color; 2],
     pub selected_color: Color,
+    pub language: Language,
 }
 
 pub(super) fn history_moves(
@@ -191,7 +192,11 @@ impl Widget<Message, Theme, Renderer> for HistoryList<'_> {
                 left,
             );
             label(
-                format!("{:02} · {:02}", pos / self.board_size + 1, pos % self.board_size + 1),
+                format!(
+                    "{:02} · {:02}",
+                    pos / self.board_size + 1,
+                    pos % self.board_size + 1
+                ),
                 x + 100.0,
                 76.0,
                 14.0,
@@ -201,9 +206,9 @@ impl Widget<Message, Theme, Renderer> for HistoryList<'_> {
             );
             if selected {
                 let caption = if number == self.moves.len() {
-                    "Mới nhất"
+                    self.language.choose("Mới nhất", "Latest")
                 } else {
-                    "Đang xem"
+                    self.language.choose("Đang xem", "Review")
                 };
                 label(
                     caption.into(),
@@ -297,6 +302,7 @@ mod tests {
             selected: 1,
             side_colors: [Color::BLACK; 2],
             selected_color: Color::BLACK,
+            language: Language::Vi,
         };
         let bounds = Rectangle {
             x: 10.0,

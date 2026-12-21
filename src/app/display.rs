@@ -1,13 +1,18 @@
 //! Persistent display preferences.
 use std::path::PathBuf;
 
-use crate::arena_theme::Appearance;
+use crate::{arena_theme::Appearance, locale::Language};
 use caro_iced::board::{MAX_SIZE, MIN_SIZE, N};
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(default)]
 pub(super) struct DisplaySettings {
     pub(super) appearance: Appearance,
+    #[serde(
+        deserialize_with = "read_language",
+        skip_serializing_if = "default_language"
+    )]
+    pub(super) language: Language,
     #[serde(
         deserialize_with = "read_board_size",
         skip_serializing_if = "default_size"
@@ -19,9 +24,20 @@ impl Default for DisplaySettings {
     fn default() -> Self {
         Self {
             appearance: Appearance::default(),
+            language: Language::default(),
             board_size: N,
         }
     }
+}
+
+fn default_language(language: &Language) -> bool {
+    *language == Language::default()
+}
+
+fn read_language<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Language, D::Error> {
+    use serde::Deserialize;
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(serde_json::from_value(value).unwrap_or_default())
 }
 
 fn default_size(size: &usize) -> bool {
@@ -80,11 +96,32 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn language_preference_round_trips_and_defaults_to_vietnamese() {
+        let legacy = json!({ "appearance": "Classic", "board_size": 19 });
+        let mut settings: DisplaySettings = serde_json::from_value(legacy.clone()).unwrap();
+        assert_eq!(settings.language, Language::Vi);
+        assert_eq!(serde_json::to_value(&settings).unwrap(), legacy);
+
+        settings.language = Language::En;
+        let english = serde_json::to_value(&settings).unwrap();
+        assert_eq!(english["language"], "en");
+        let restored: DisplaySettings = serde_json::from_value(english).unwrap();
+        assert_eq!(restored.language, Language::En);
+
+        let unknown = json!({ "language": "fr", "appearance": "Classic", "board_size": 19 });
+        let restored: DisplaySettings = serde_json::from_value(unknown).unwrap();
+        assert_eq!(restored.language, Language::Vi);
+        assert_eq!(restored.appearance, Appearance::Classic);
+        assert_eq!(restored.board_size, 19);
+    }
+
+    #[test]
     fn size_preferences_round_trip_and_preserve_legacy_theme() {
         for size in MIN_SIZE..=MAX_SIZE {
             let settings = DisplaySettings {
                 appearance: Appearance::Classic,
                 board_size: size,
+                ..DisplaySettings::default()
             };
             let value = serde_json::to_value(settings).unwrap();
             assert_eq!(value.get("board_size").is_some(), size != N);

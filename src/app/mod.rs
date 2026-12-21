@@ -22,7 +22,7 @@ use iced::{
     window,
 };
 
-use crate::{arena_theme::Appearance, provider};
+use crate::{arena_theme::Appearance, locale::{Language, LocalizedText}, provider};
 use bot::{BotReply, run_bot};
 use display::DisplaySettings;
 use view::SidebarTab;
@@ -37,14 +37,12 @@ pub(crate) enum Mode {
 }
 impl Mode {
     const ALL: [Self; 3] = [Self::Engine, Self::AiProvider, Self::TwoPlayers];
-}
-impl std::fmt::Display for Mode {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            Self::Engine => "Bot Rust (offline)",
-            Self::AiProvider => "AI Provider (local)",
-            Self::TwoPlayers => "Hai người",
-        })
+    fn label(self, language: Language) -> &'static str {
+        match self {
+            Self::Engine => language.choose("Bot Rust (offline)", "Rust bot (offline)"),
+            Self::AiProvider => language.choose("AI Provider (local)", "AI provider (local)"),
+            Self::TwoPlayers => language.choose("Hai người", "Two players"),
+        }
     }
 }
 #[derive(Debug, Clone)]
@@ -69,12 +67,13 @@ pub(crate) enum Message {
     Base(String),
     Model(String),
     Test,
-    TestDone(u64, Result<String, String>),
+    TestDone(u64, Result<LocalizedText, LocalizedText>),
     Done(u64, Option<BotReply>),
     Retry,
     DepthChanged(u8),
     BoardSizeChanged(usize),
     Appearance(Appearance),
+    Language(Language),
     Fullscreen(bool),
     FullscreenWindow(Option<window::Id>),
     SidebarTab(SidebarTab),
@@ -88,7 +87,7 @@ pub(crate) struct Game {
     history: Vec<(usize, Side)>,
     review: Option<(usize, Board)>,
     replay_started: Option<Instant>,
-    hint: Option<String>,
+    hint: Option<LocalizedText>,
     save_name: String,
     started_at: std::time::SystemTime,
     saves: Vec<record::SavedGame>,
@@ -102,8 +101,8 @@ pub(crate) struct Game {
     generation: u64,
     cancel: Arc<AtomicBool>,
     config: provider::Config,
-    status: String,
-    connection: String,
+    status: LocalizedText,
+    connection: LocalizedText,
     test_revision: u64,
     max_depth: u8,
     display: DisplaySettings,
@@ -134,8 +133,8 @@ impl Default for Game {
             generation: 0,
             cancel: Arc::new(AtomicBool::new(false)),
             config: provider::Config::default(),
-            status: "Sẵn sàng. Bạn đi trước.".into(),
-            connection: "Chưa kiểm tra".into(),
+            status: LocalizedText::new("Sẵn sàng. Bạn đi trước.", "Ready. You go first."),
+            connection: LocalizedText::new("Chưa kiểm tra", "Not tested"),
             test_revision: 0,
             max_depth: engine::DEFAULT_DEPTH,
             display: DisplaySettings::default(),
@@ -158,7 +157,10 @@ impl Game {
         };
         game.load_library();
         let task = if game.mode == Mode::AiProvider && game.ai_turn() {
-            game.status = "Đã khôi phục ván. Kiểm tra thiết lập AI rồi nhấn Thử lại.".into();
+            game.status = LocalizedText::new(
+                "Đã khôi phục ván. Kiểm tra thiết lập AI rồi nhấn Thử lại.",
+                "Game restored. Check the AI settings, then select Retry AI.",
+            );
             Task::none()
         } else {
             game.start_ai()
@@ -224,7 +226,7 @@ impl Game {
         self.turn = Side::X;
         self.outcome = Outcome::Playing;
         self.win.clear();
-        self.status = "Ván mới".into();
+        self.status = LocalizedText::new("Ván mới", "New game");
         let task = self.start_ai();
         self.autosave();
         task
@@ -250,12 +252,16 @@ impl Game {
             return Task::none();
         }
         if self.place(p) {
-            self.status = format!("Đã đánh tại {}", coordinate(p, self.board.size()));
+            let pos = coordinate(p, self.board.size());
+            self.status = LocalizedText::new(format!("Đã đánh tại {pos}"), format!("Played at {pos}"));
             let task = self.start_ai();
             self.autosave();
             task
         } else {
-            self.status = "Ô này không hợp lệ hoặc đã có quân.".into();
+            self.status = LocalizedText::new(
+                "Ô này không hợp lệ hoặc đã có quân.",
+                "This cell is invalid or already occupied.",
+            );
             Task::none()
         }
     }
@@ -287,7 +293,7 @@ impl Game {
         };
         self.outcome = Outcome::Playing;
         self.win.clear();
-        self.status = "Đã hoàn tác".into();
+        self.status = LocalizedText::new("Đã hoàn tác", "Move undone");
         let task = self.start_ai();
         self.autosave();
         task
@@ -308,9 +314,12 @@ impl Game {
             self.generation,
         );
         self.status = if mode == Mode::AiProvider {
-            format!("{} đang xử lý…", config.provider)
+            LocalizedText::new(
+                format!("{} đang xử lý…", config.provider),
+                format!("{} is thinking…", config.provider),
+            )
         } else {
-            "Bot Rust đang suy nghĩ…".into()
+            LocalizedText::new("Bot Rust đang suy nghĩ…", "Rust bot is thinking…")
         };
         let max_depth = self.max_depth;
         Task::perform(
@@ -320,7 +329,7 @@ impl Game {
     }
     fn invalidate_connection(&mut self) {
         self.test_revision = self.test_revision.wrapping_add(1);
-        self.connection = "Chưa kiểm tra".into();
+        self.connection = LocalizedText::new("Chưa kiểm tra", "Not tested");
     }
     pub(crate) fn update(&mut self, message: Message) -> Task<Message> {
         match message {
@@ -359,13 +368,14 @@ impl Game {
             Message::HintReady(id, result) => {
                 if id == self.generation && self.review.is_some() {
                     self.hint = Some(result.map_or_else(
-                        || "Chưa tìm được gợi ý".into(),
+                        || LocalizedText::new("Chưa tìm được gợi ý", "No hint found"),
                         |r| {
-                            format!(
-                                "Gợi ý · hàng {}, cột {} · sâu {} ply",
-                                r.pos / self.board.size() + 1,
-                                r.pos % self.board.size() + 1,
-                                r.depth
+                            let row = r.pos / self.board.size() + 1;
+                            let col = r.pos % self.board.size() + 1;
+                            let depth = r.depth;
+                            LocalizedText::new(
+                                format!("Gợi ý · hàng {row}, cột {col} · sâu {depth} ply"),
+                                format!("Hint · row {row}, column {col} · depth {depth} ply"),
                             )
                         },
                     ));
@@ -375,6 +385,13 @@ impl Game {
             Message::Appearance(appearance) => {
                 self.display.appearance = appearance;
                 self.display.save();
+                Task::none()
+            }
+            Message::Language(language) => {
+                if self.display.language != language {
+                    self.display.language = language;
+                    self.display.save();
+                }
                 Task::none()
             }
             Message::Fullscreen(fullscreen) => {
@@ -454,7 +471,7 @@ impl Game {
                 self.test_revision = self.test_revision.wrapping_add(1);
                 let id = self.test_revision;
                 let config = self.config.clone();
-                self.connection = "Đang kiểm tra…".into();
+                self.connection = LocalizedText::new("Đang kiểm tra…", "Testing connection…");
                 Task::perform(async move { provider::test(&config).await }, move |r| {
                     Message::TestDone(id, r)
                 })
@@ -463,7 +480,10 @@ impl Game {
                 if id == self.test_revision {
                     self.connection = match r {
                         Ok(s) => s,
-                        Err(s) => format!("Lỗi: {s}"),
+                        Err(error) => LocalizedText::from_fn(|language| {
+                            let prefix = language.choose("Lỗi", "Error");
+                            format!("{prefix}: {}", error.get(language))
+                        }),
                     };
                 }
                 Task::none()
@@ -479,15 +499,16 @@ impl Game {
                         // The opponent picker already identifies the bot.
                         // Keep the result on one line so the counter stays above the buttons.
                         let pos = coordinate(r.pos, self.board.size());
-                        self.status = match (self.mode, r.source.strip_prefix("Rust Expert · sâu "))
-                        {
-                            (Mode::Engine, Some(stats)) => format!("Sâu {stats} · {pos}"),
-                            _ => format!("{} · {pos}", r.source),
-                        };
+                        self.status = LocalizedText::from_fn(|language| {
+                            format!("{} · {pos}", r.source.label(language, self.mode))
+                        });
                         self.autosave();
                     }
                     _ => {
-                        self.status = "Không lấy được nước đi. Chọn Thử lại hoặc Ván mới.".into();
+                        self.status = LocalizedText::new(
+                            "Không lấy được nước đi. Chọn Thử lại hoặc Ván mới.",
+                            "No move received. Select Retry AI or New game.",
+                        );
                     }
                 }
                 Task::none()

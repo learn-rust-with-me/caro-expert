@@ -1,5 +1,6 @@
 //! P007.1: local HTTP providers. Engine rules and fallback remain provider-independent.
 use crate::board::{Board, Side};
+use crate::locale::LocalizedText;
 use reqwest::{Client, Url};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -52,12 +53,6 @@ impl RequestTimeout {
         })
     }
 }
-impl fmt::Display for RequestTimeout {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} giây", self.duration().as_secs())
-    }
-}
-
 #[derive(Debug, Clone)]
 pub struct Config {
     pub provider: Provider,
@@ -85,9 +80,9 @@ impl Default for Config {
     }
 }
 
-fn endpoint(config: &Config, path: &str) -> Result<Url, String> {
-    let mut u =
-        Url::parse(config.base.trim()).map_err(|_| "URL máy chủ AI không hợp lệ".to_string())?;
+fn endpoint(config: &Config, path: &str) -> Result<Url, LocalizedText> {
+    let mut u = Url::parse(config.base.trim())
+        .map_err(|_| LocalizedText::new("URL máy chủ AI không hợp lệ", "Invalid AI server URL"))?;
     // No URL credentials, query, fragment, arbitrary path prefix or scheme.
     // Explicit, operator-controlled root URL; caller selects the API dialect.
     if !matches!(u.scheme(), "http" | "https")
@@ -98,65 +93,91 @@ fn endpoint(config: &Config, path: &str) -> Result<Url, String> {
         || u.fragment().is_some()
         || u.path() != "/"
     {
-        return Err(
-            "Chỉ nhập URL gốc http(s)://host:port, không kèm đường dẫn hoặc thông tin đăng nhập."
-                .into(),
-        );
+        return Err(LocalizedText::new(
+            "Chỉ nhập URL gốc http(s)://host:port, không kèm đường dẫn hoặc thông tin đăng nhập.",
+            "Enter an http(s)://host:port base URL without a path or credentials.",
+        ));
     }
     u.set_path(path);
     Ok(u)
 }
-fn model(config: &Config) -> Result<&str, String> {
+fn model(config: &Config) -> Result<&str, LocalizedText> {
     let model = config.model.trim();
     if model.is_empty() || model.len() > 512 || model.chars().any(char::is_control) {
-        return Err("Tên model trống hoặc không hợp lệ".into());
+        return Err(LocalizedText::new(
+            "Tên model trống hoặc không hợp lệ",
+            "Missing or invalid model name",
+        ));
     }
     Ok(model)
 }
-fn client(timeout: Duration) -> Result<Client, String> {
+fn client(timeout: Duration) -> Result<Client, LocalizedText> {
     Client::builder()
         .connect_timeout(Duration::from_secs(3).min(timeout))
         .timeout(timeout)
         .redirect(reqwest::redirect::Policy::none())
         .no_proxy()
         .build()
-        .map_err(|_| "Không tạo được HTTP client".into())
+        .map_err(|_| {
+            LocalizedText::new(
+                "Không tạo được HTTP client",
+                "Could not create the HTTP client",
+            )
+        })
 }
-fn request_error(e: reqwest::Error) -> String {
+fn request_error(e: reqwest::Error) -> LocalizedText {
     // Do not return URL, credentials, raw HTTP response or server diagnostics.
     if e.is_timeout() {
-        "Máy chủ AI quá thời gian chờ".into()
+        LocalizedText::new("Máy chủ AI quá thời gian chờ", "The AI server timed out")
     } else if e.is_connect() {
-        "Không kết nối được máy chủ AI".into()
+        LocalizedText::new(
+            "Không kết nối được máy chủ AI",
+            "Could not connect to the AI server",
+        )
     } else {
-        "Yêu cầu đến máy chủ AI thất bại".into()
+        LocalizedText::new(
+            "Yêu cầu đến máy chủ AI thất bại",
+            "The AI server request failed",
+        )
     }
 }
-async fn read_json(mut response: reqwest::Response) -> Result<Value, String> {
+async fn read_json(mut response: reqwest::Response) -> Result<Value, LocalizedText> {
     if !response.status().is_success() {
-        return Err(format!("Máy chủ AI HTTP {}", response.status().as_u16()));
+        let status = response.status().as_u16();
+        return Err(LocalizedText::new(
+            format!("Máy chủ AI HTTP {status}"),
+            format!("AI server HTTP {status}"),
+        ));
     }
+    let too_large = || LocalizedText::new("Phản hồi AI quá lớn", "The AI response is too large");
     if response
         .content_length()
         .is_some_and(|n| n > MAX_RESPONSE as u64)
     {
-        return Err("Phản hồi AI quá lớn".into());
+        return Err(too_large());
     }
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(request_error)? {
         if chunk.len() > MAX_RESPONSE - bytes.len() {
-            return Err("Phản hồi AI quá lớn".into());
+            return Err(too_large());
         }
         bytes.extend_from_slice(&chunk);
     }
-    let value: Value = serde_json::from_slice(&bytes)
-        .map_err(|_| "Máy chủ AI trả JSON không hợp lệ".to_string())?;
+    let value: Value = serde_json::from_slice(&bytes).map_err(|_| {
+        LocalizedText::new(
+            "Máy chủ AI trả JSON không hợp lệ",
+            "The AI server returned invalid JSON",
+        )
+    })?;
     if value.get("error").is_some_and(|v| !v.is_null()) {
-        return Err("Máy chủ AI trả lỗi".into());
+        return Err(LocalizedText::new(
+            "Máy chủ AI trả lỗi",
+            "The AI server returned an error",
+        ));
     }
     Ok(value)
 }
-fn model_present(provider: Provider, v: &Value, model: &str) -> Result<bool, String> {
+fn model_present(provider: Provider, v: &Value, model: &str) -> Result<bool, LocalizedText> {
     let (list, field) = match provider {
         Provider::Ollama => ("models", "name"),
         Provider::OpenAiCompatible => ("data", "id"),
@@ -164,7 +185,7 @@ fn model_present(provider: Provider, v: &Value, model: &str) -> Result<bool, Str
     let latest = format!("{model}:latest");
     Ok(v.get(list)
         .and_then(Value::as_array)
-        .ok_or("Danh sách model không hợp lệ")?
+        .ok_or_else(|| LocalizedText::new("Danh sách model không hợp lệ", "Invalid model list"))?
         .iter()
         .any(|m| {
             m.get(field).and_then(Value::as_str).is_some_and(|n| {
@@ -173,7 +194,7 @@ fn model_present(provider: Provider, v: &Value, model: &str) -> Result<bool, Str
         }))
 }
 
-pub async fn test(config: &Config) -> Result<String, String> {
+pub async fn test(config: &Config) -> Result<LocalizedText, LocalizedText> {
     let selected = model(config)?;
     let url = endpoint(config, config.provider.paths().0)?;
     let response = client(config.timeout.duration())?
@@ -183,9 +204,15 @@ pub async fn test(config: &Config) -> Result<String, String> {
         .map_err(request_error)?;
     let v = read_json(response).await?;
     if model_present(config.provider, &v, selected)? {
-        Ok(format!("Đã kết nối · {} · {selected}", config.provider))
+        Ok(LocalizedText::new(
+            format!("Đã kết nối · {} · {selected}", config.provider),
+            format!("Connected · {} · {selected}", config.provider),
+        ))
     } else {
-        Err(format!("Kết nối được, nhưng chưa có model {selected}"))
+        Err(LocalizedText::new(
+            format!("Kết nối được, nhưng chưa có model {selected}"),
+            format!("Connected, but model {selected} was not found"),
+        ))
     }
 }
 
@@ -196,15 +223,25 @@ struct Reply {
     col: usize,
 }
 
-fn validate(content: &str, board: &Board, allowed: &[usize]) -> Result<usize, String> {
-    let m: Reply =
-        serde_json::from_str(content).map_err(|_| "AI không trả đúng JSON row/col".to_string())?;
+fn validate(content: &str, board: &Board, allowed: &[usize]) -> Result<usize, LocalizedText> {
+    let m: Reply = serde_json::from_str(content).map_err(|_| {
+        LocalizedText::new(
+            "AI không trả đúng JSON row/col",
+            "The AI returned invalid row/col JSON",
+        )
+    })?;
     if !(1..=board.size()).contains(&m.row) || !(1..=board.size()).contains(&m.col) {
-        return Err("AI chọn tọa độ ngoài bàn cờ".into());
+        return Err(LocalizedText::new(
+            "AI chọn tọa độ ngoài bàn cờ",
+            "The AI chose a cell outside the board",
+        ));
     }
     let p = (m.row - 1) * board.size() + (m.col - 1);
     if !board.empty(p) || !allowed.contains(&p) {
-        return Err("AI chọn nước không hợp lệ hoặc ngoài danh sách".into());
+        return Err(LocalizedText::new(
+            "AI chọn nước không hợp lệ hoặc ngoài danh sách",
+            "The AI chose an invalid move or a move outside the shortlist",
+        ));
     }
     Ok(p)
 }
@@ -257,14 +294,17 @@ fn payload(config: &Config, selected: &str, board: &Board, side: Side, allowed: 
     body["messages"][0]["content"] = Value::String(prompt(board, side, allowed));
     body
 }
-fn extract(provider: Provider, v: &Value) -> Result<&str, String> {
+fn extract(provider: Provider, v: &Value) -> Result<&str, LocalizedText> {
     let content = match provider {
         Provider::Ollama => v.pointer("/message/content"),
         Provider::OpenAiCompatible => v.pointer("/choices/0/message/content"),
     };
-    content
-        .and_then(Value::as_str)
-        .ok_or_else(|| "Thiếu message.content trong phản hồi AI".into())
+    content.and_then(Value::as_str).ok_or_else(|| {
+        LocalizedText::new(
+            "Thiếu message.content trong phản hồi AI",
+            "The AI response is missing message.content",
+        )
+    })
 }
 
 pub async fn choose(
@@ -272,7 +312,7 @@ pub async fn choose(
     board: &Board,
     side: Side,
     allowed: &[usize],
-) -> Result<usize, String> {
+) -> Result<usize, LocalizedText> {
     choose_with_timeout(config, board, side, allowed, config.timeout.duration()).await
 }
 async fn choose_with_timeout(
@@ -281,11 +321,14 @@ async fn choose_with_timeout(
     side: Side,
     allowed: &[usize],
     timeout: Duration,
-) -> Result<usize, String> {
+) -> Result<usize, LocalizedText> {
     let selected = model(config)?;
     let url = endpoint(config, config.provider.paths().1)?;
     if allowed.is_empty() || allowed.iter().any(|&p| !board.empty(p)) {
-        return Err("Danh sách ứng viên trống hoặc không hợp lệ".into());
+        return Err(LocalizedText::new(
+            "Danh sách ứng viên trống hoặc không hợp lệ",
+            "The candidate list is empty or invalid",
+        ));
     }
     let response = client(timeout)?
         .post(url)
@@ -428,6 +471,7 @@ pub(crate) mod mock {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::locale::Language;
 
     #[test]
     fn compact_prompt_round_trips_board_and_candidates_with_smaller_requests() {
@@ -586,6 +630,7 @@ mod tests {
                 test(&server.config(p))
                     .await
                     .unwrap()
+                    .get(Language::Vi)
                     .contains("test-model")
             );
             assert_eq!(server.join().line, format!("GET {} HTTP/1.1", p.paths().0));
@@ -666,12 +711,14 @@ mod tests {
                     .await
                     .unwrap_err();
                 if status.starts_with("302") {
-                    assert!(err.contains("302"));
+                    assert!(err.get(Language::Vi).contains("302"));
                 }
                 if status.starts_with("503") {
-                    assert!(err.contains("503"));
+                    assert!(err.get(Language::En).contains("AI server HTTP 503"));
                 }
-                assert!(!err.contains("do not expose"));
+                for language in Language::ALL {
+                    assert!(!err.get(language).contains("do not expose"));
+                }
                 server.join();
             }
         }
@@ -695,7 +742,8 @@ mod tests {
             )
             .await
             .unwrap_err();
-            assert!(err.contains("thời gian chờ"), "{err}");
+            assert!(err.get(Language::Vi).contains("thời gian chờ"), "{err}");
+            assert!(err.get(Language::En).contains("timed out"), "{err}");
             server.join();
         }
     }
@@ -710,6 +758,7 @@ mod tests {
             choose(&cfg, &Board::default(), Side::X, &[16])
                 .await
                 .unwrap_err()
+                .get(Language::Vi)
                 .contains("model")
         );
         let cfg = Config {
@@ -720,6 +769,7 @@ mod tests {
             choose(&cfg, &Board::default(), Side::X, &[225])
                 .await
                 .unwrap_err()
+                .get(Language::Vi)
                 .contains("ứng viên")
         );
     }

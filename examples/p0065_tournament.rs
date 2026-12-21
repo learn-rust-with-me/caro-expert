@@ -1,6 +1,6 @@
 //! P006.5: 40 new openings, both colors, two frozen opponents, single-lane 1700 ms.
 #[allow(dead_code)]
-#[path = "../src/board.rs"]
+#[path = "../crates/caro-expert-core/src/board.rs"]
 mod board;
 #[allow(dead_code)]
 #[path = "support/engine_p0064.rs"]

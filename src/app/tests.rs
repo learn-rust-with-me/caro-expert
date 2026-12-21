@@ -1,5 +1,5 @@
 use super::*;
-use super::{bot::run_cpu, history_list::history_moves};
+use super::{bot::{BotSource, run_cpu}, history_list::history_moves};
 use std::time::Duration;
 
 #[test]
@@ -32,7 +32,7 @@ fn new_game_uses_selected_size_and_rejects_stale_bot_reply() {
     drop(game.update(Message::New));
     game.thinking = true;
     drop(game.update(Message::Done(previous, Some(BotReply {
-        pos: 4, source: "Kết quả ván cũ".into(),
+        pos: 4, source: BotSource::Forced,
     }))));
     assert!(game.thinking);
     game.thinking = false;
@@ -40,7 +40,7 @@ fn new_game_uses_selected_size_and_rejects_stale_bot_reply() {
     assert!(game.history.is_empty());
     drop(game.update(Message::Play(360)));
     assert_eq!(game.board.at(360), Some(Side::X));
-    assert!(game.status.contains("19, 19"));
+    assert!(game.status.get(Language::Vi).contains("19, 19"));
     drop(game.update(Message::Undo));
     assert_eq!(game.board.count(), 0);
 }
@@ -176,15 +176,38 @@ fn engine_thinking_keeps_turn_heading_and_explicit_status() {
     drop(g.play(112));
     assert!(g.thinking);
     assert_eq!(g.heading(), "Lượt O");
-    assert_eq!(g.status, "Bot Rust đang suy nghĩ…");
+    assert_eq!(g.status.get(Language::Vi), "Bot Rust đang suy nghĩ…");
     drop(g.reset());
     g.human = Side::O;
     drop(g.start_ai());
     assert!(g.thinking);
     assert_eq!(g.heading(), "Lượt X");
-    assert_eq!(g.status, "Bot Rust đang suy nghĩ…");
+    assert_eq!(g.status.get(Language::Vi), "Bot Rust đang suy nghĩ…");
     g.mode = Mode::AiProvider;
     assert_eq!(g.heading(), "X đang suy nghĩ");
+}
+
+#[test]
+fn english_renders_the_current_match_and_connection_result() {
+    let mut game = Game { mode: Mode::TwoPlayers, ..Game::default() };
+    drop(game.update(Message::Play(112)));
+    let revision = game.test_revision;
+    drop(game.update(Message::TestDone(
+        revision,
+        Err(LocalizedText::new("Quá thời gian chờ", "Timed out")),
+    )));
+    assert_eq!(game.heading(), "Lượt O");
+
+    game.display.language = Language::En;
+    assert_eq!(game.heading(), "Turn O");
+    assert_eq!(game.status.get(Language::En), "Played at 08, 08");
+    assert_eq!(game.connection.get(Language::En), "Error: Timed out");
+    assert_eq!(game.history, [(112, Side::X)]);
+    drop(game.view());
+
+    game.display.language = Language::Vi;
+    assert_eq!(game.heading(), "Lượt O");
+    assert_eq!(game.connection.get(Language::Vi), "Lỗi: Quá thời gian chờ");
 }
 
 #[test]
@@ -193,12 +216,28 @@ fn engine_result_keeps_stats_and_coordinate_without_repeating_the_badge() {
     drop(game.play(112));
     let reply = BotReply {
         pos: 113,
-        source: "Rust Expert · sâu 6 · 123456 nút · 1700 ms".into(),
+        source: BotSource::Engine {
+            result: engine::SearchResult {
+                pos: 113,
+                depth: 6,
+                nodes: 123456,
+                elapsed_ms: 1700,
+                kind: engine::SearchKind::Strategic,
+                tactical_nodes: 0,
+                qnodes: 0,
+                proven_plies: None,
+            },
+            fallback: None,
+        },
     };
     drop(game.update(Message::Done(game.generation, Some(reply))));
     assert_eq!(
-        game.status,
+        game.status.get(Language::Vi),
         format!("Sâu 6 · 123456 nút · 1700 ms · {}", coordinate(113, N))
+    );
+    assert_eq!(
+        game.status.get(Language::En),
+        format!("Depth 6 · 123456 nodes · 1700 ms · {}", coordinate(113, N))
     );
 }
 
@@ -259,8 +298,8 @@ async fn offline_bot_uses_selected_depth() {
         .unwrap();
         assert!(board.empty(reply.pos));
         assert!(
-            reply.source.contains(&format!("sâu {depth} ·")),
-            "{}",
+            reply.source.label(Language::Vi, Mode::Engine).contains(&format!("Sâu {depth} ·")),
+            "{:?}",
             reply.source
         );
     }
@@ -274,7 +313,7 @@ fn stale_result_does_not_change_board() {
         id,
         Some(BotReply {
             pos: 0,
-            source: "old".into(),
+            source: BotSource::Forced,
         }),
     )));
     assert_eq!(g.board.count(), 0);
@@ -299,8 +338,8 @@ fn provider_change_resets_endpoint_and_rejects_stale_connection_test() {
     assert_eq!(g.config.base, "http://127.0.0.1:8080");
     assert!(g.config.model.is_empty());
     assert_ne!(g.test_revision, previous);
-    drop(g.update(Message::TestDone(previous, Ok("stale".into()))));
-    assert_eq!(g.connection, "Chưa kiểm tra");
+    drop(g.update(Message::TestDone(previous, Ok(LocalizedText::new("cũ", "stale")))));
+    assert_eq!(g.connection.get(Language::Vi), "Chưa kiểm tra");
 }
 #[tokio::test(flavor = "current_thread")]
 async fn provider_forced_move_bypasses_invalid_endpoint() {
@@ -324,7 +363,7 @@ async fn provider_forced_move_bypasses_invalid_endpoint() {
         .await
         .unwrap();
         assert_eq!(reply.pos, 4);
-        assert!(reply.source.contains("bắt buộc"));
+        assert!(matches!(reply.source, BotSource::Forced));
     }
 }
 #[tokio::test(flavor = "current_thread")]
@@ -345,8 +384,12 @@ async fn provider_http_failure_falls_back_to_real_rust_engine() {
         .await
         .unwrap();
         assert!(b.empty(reply.pos));
-        assert!(reply.source.contains("HTTP 503"));
-        assert!(reply.source.contains("Rust Expert · sâu 1 ·"));
+        let vi = reply.source.label(Language::Vi, Mode::AiProvider);
+        let en = reply.source.label(Language::En, Mode::AiProvider);
+        assert!(vi.contains("Máy chủ AI HTTP 503"));
+        assert!(vi.contains("Rust Expert · sâu 1 ·"));
+        assert!(en.contains("AI server HTTP 503"));
+        assert!(en.contains("Rust Expert · depth 1 ·"));
         assert!(server.join().line.starts_with("POST "));
     }
 }

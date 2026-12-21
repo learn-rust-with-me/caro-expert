@@ -1,6 +1,6 @@
 //! P006.2: forty full-budget games in twenty color-swapped opening pairs.
 #[allow(dead_code)]
-#[path="../src/board.rs"]
+#[path="../crates/caro-expert-core/src/board.rs"]
 mod board;
 #[allow(dead_code)]
 #[path="support/engine_v02.rs"]

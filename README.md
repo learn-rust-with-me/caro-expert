@@ -40,6 +40,8 @@
 
 ## Sử dụng
 
+Trong **Thiết lập → Ngôn ngữ**, chọn **Tiếng Việt** hoặc **English**. Giao diện đổi ngay trong ván đang chơi và ghi nhớ lựa chọn cho lần mở sau.
+
 Trong tab **Thiết lập**, chọn kích thước bàn vuông từ 9×9 đến 19×19 (mặc định 15×15), rồi bấm **Ván mới** để áp dụng. Tại đây bạn cũng có thể chọn đối thủ và độ sâu bot. Tab **Nước đi** cho phép xem lịch sử và điều khiển phát lại. Trong tab **Thư viện**, đặt tên rồi lưu ván để mở lại sau. Phím **Esc** thoát chế độ toàn màn hình.
 
 CARO tự lưu sau mỗi nước đi của người chơi, nước trả lời của bot và lần hoàn tác. Mở lại ứng dụng để tiếp tục ván tự lưu gần nhất. Khi bắt đầu ván khác, bạn có thể tìm lại ván trước trong **Thư viện** qua nhãn **(tự lưu)**. Nút **Lưu ván** vẫn cho phép giữ một bản riêng theo tên. Nếu khôi phục đúng lượt AI Provider, hãy kiểm tra cấu hình kết nối rồi nhấn **Thử lại AI**.
@@ -69,11 +71,23 @@ Công cụ Rust có manifest riêng. Chạy kiểm thử với `cargo test --loc
 
 | Thư mục | Nội dung |
 | --- | --- |
-| [src](src) | Luật, bot Rust, giao diện Iced và AI Provider |
+| [src](src) | Ứng dụng Iced, điều phối bot và AI Provider |
+| [crates/caro-expert-core](crates/caro-expert-core) | Luật Caro, bàn cờ và engine Rust |
 | [examples](examples) | Benchmark và chương trình đối chiếu engine |
 | [tools](tools) | Đóng gói, kiểm tra bản build và phân tích kết quả |
 | [snap](snap) | Cấu hình Snap, icon và ảnh chụp |
 | [docs](docs) | Thiết kế, hướng dẫn và kết quả kiểm thử |
+
+### Thư viện Rust
+
+[caro-expert-core](crates/caro-expert-core) cung cấp bàn cờ, luật Caro tự do và engine tìm nước đi. Dự án Rust khác có thể trỏ dependency đến thư mục crate bằng `path` để dùng thử trước khi phát hành.
+
+```sh
+cargo test --locked -p caro-expert-core
+cargo publish --dry-run --locked -p caro-expert-core
+```
+
+Khi phát hành, chạy `cargo publish --locked -p caro-expert-core` từ checkout sạch đã cấu hình xác thực crates.io.
 
 ## Đóng góp
 

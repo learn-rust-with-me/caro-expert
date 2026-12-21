@@ -1,0 +1,11 @@
+[package]
+name = "caro-expert-core"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Freestyle Caro (Gomoku) rules and a search engine for 9×9 to 19×19 boards"
+repository = "https://github.com/learn-rust-with-me/caro-expert"
+readme = "README.md"
+keywords = ["caro", "gomoku", "board-game", "game-ai"]
+categories = ["games"]
+include = ["/Cargo.toml", "/LICENSE", "/README.md", "/src/**"]

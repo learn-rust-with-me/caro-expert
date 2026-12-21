@@ -80,15 +80,6 @@ impl Appearance {
         }
     }
 }
-impl std::fmt::Display for Appearance {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            Self::Neon => "Neon Arena",
-            Self::Classic => "Cổ điển",
-        })
-    }
-}
-
 fn classic(theme: &Theme) -> bool {
     theme.palette().background == PAPER
 }

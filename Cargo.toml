@@ -3,8 +3,16 @@ name = "caro-iced"
 version = "1.2.2"
 edition = "2024"
 license = "Apache-2.0"
+publish = false
+
+[workspace]
+members = ["crates/caro-expert-core"]
+default-members = [".", "crates/caro-expert-core"]
+exclude = ["tools"]
+resolver = "3"
 
 [dependencies]
+caro-expert-core = { version = "0.1.0", path = "crates/caro-expert-core" }
 iced = { version = "=0.14.0", default-features = false, features = ["tiny-skia", "canvas", "tokio", "x11", "wayland", "fira-sans", "advanced-shaping", "advanced"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }

@@ -1,13 +1,13 @@
 //! Color-swapped, equal-budget comparison against the P000 engine.
 //! These modules share the exact Board implementation; no dependencies added.
 #[allow(dead_code)]
-#[path="../src/board.rs"]
+#[path="../crates/caro-expert-core/src/board.rs"]
 mod board;
 #[allow(dead_code)]
 #[path="support/engine_v02.rs"]
 mod baseline;
 #[allow(dead_code)]
-#[path="../src/engine.rs"]
+#[path="../crates/caro-expert-core/src/engine.rs"]
 mod engine;
 
 use board::{Board,Outcome,Side,AREA};

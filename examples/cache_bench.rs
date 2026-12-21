@@ -1,6 +1,6 @@
 //! Same-process, alternating-order fixed-depth A/B benchmark.
 #[allow(dead_code)]
-#[path="../src/board.rs"]
+#[path="../crates/caro-expert-core/src/board.rs"]
 mod board;
 #[allow(dead_code)]
 mod before{
@@ -9,7 +9,7 @@ mod before{
 }
 #[allow(dead_code)]
 mod after{
-    include!("../src/engine.rs");
+    include!("../crates/caro-expert-core/src/engine.rs");
     include!("support/fixed_depth.inc.rs");
 }
 use board::{Board,Side,Outcome};

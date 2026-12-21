@@ -2,6 +2,7 @@
 
 mod app;
 mod arena_theme;
+mod locale;
 mod provider;
 mod ui_board;
 mod utc_date;

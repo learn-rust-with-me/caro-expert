@@ -1,11 +1,11 @@
 //! Replay every candidate decision from the twenty frozen P006.2 losses.
 //! Headless diagnostic only; not a new tournament or a strength acceptance.
 #[allow(dead_code)]
-#[path="../src/board.rs"]
+#[path="../crates/caro-expert-core/src/board.rs"]
 mod board;
 #[allow(dead_code)]
 mod traced {
-    include!("../src/engine.rs");
+    include!("../crates/caro-expert-core/src/engine.rs");
     #[cfg(not(test))]
     include!("support/fixed_depth.inc.rs");
 

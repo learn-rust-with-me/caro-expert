@@ -2,6 +2,7 @@
 Cargo.lock text eol=lf
 Cargo.toml text eol=lf
 src/** text eol=lf
+crates/caro-expert-core/src/** text eol=lf
 docs/P008_PACKAGE_QUICKSTART.md text eol=lf
 # P006.7 verifies the archived bytes against SHA-256 manifests on both OSes.
 docs/evidence/p0067-bfe556c/ab/** text eol=lf
