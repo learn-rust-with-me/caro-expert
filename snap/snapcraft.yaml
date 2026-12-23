@@ -57,4 +57,4 @@ parts:
     override-build: |
       craftctl default
       cargo run --locked --manifest-path tools/Cargo.toml --bin stage-release-notices -- \
-        "$CRAFT_PART_INSTALL" "${CRAFT_ARCH_TRIPLET_BUILD_FOR}"
+        "$CRAFT_PART_INSTALL" x86_64-unknown-linux-gnu

@@ -52,7 +52,10 @@ fn main() {
     }
     println!("worst_wall_ms={worst}, pvs_runs={searched}, proven_runs={proven}, budget_ms={}",engine::BUDGET_MS);
     assert!(searched>=2,"benchmark must contain nontrivial PVS positions");
-    if strict { assert!(worst<=2000,"2 second wall-clock target missed: {worst} ms"); }
+    if strict {
+        let limit = u128::from(engine::BUDGET_MS) + 100;
+        assert!(worst <= limit, "wall time {worst} ms exceeds {limit} ms including scheduling margin");
+    }
 }
 
 #[cfg(test)]

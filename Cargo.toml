@@ -22,6 +22,10 @@ tokio = { version = "1", features = ["rt", "time"] }
 [dev-dependencies]
 tokio = { version = "1", features = ["macros"] }
 
+# Keep the time-limited bot competitive during ordinary cargo run sessions.
+[profile.dev.package.caro-expert-core]
+opt-level = 3
+
 [profile.release]
 opt-level = 3
 lto = "thin"

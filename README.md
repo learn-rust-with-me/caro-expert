@@ -22,7 +22,7 @@
 - Chơi với bot Rust offline, chơi hai người trên cùng máy hoặc kết nối một AI Provider tương thích.
 - Chuyển giữa quân X/O trên bàn **Neon Arena** và quân đen/trắng trên bàn **Cổ điển**.
 - Lưu nhiều ván theo tên, chọn một nước trong lịch sử để xem lại, phát lại ván hoặc hỏi gợi ý từ bot Rust.
-- Chỉnh độ sâu bot từ 1 đến 20 ply. Mặc định là 12 ply với ngân sách 1.200 ms mỗi lượt. Độ sâu thực tế phụ thuộc thế cờ và máy.
+- Chỉnh độ sâu bot từ 1 đến 20 ply. Mặc định là 12 ply với tối đa 3 giây suy nghĩ mỗi lượt. Độ sâu thực tế phụ thuộc thế cờ và máy.
 
 <div align="center">
   <img src="snap/store/01-vs-rust-bot.png" width="760" alt="CARO ở chế độ Neon Arena, đấu với bot Rust" />

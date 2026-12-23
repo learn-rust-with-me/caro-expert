@@ -13,15 +13,15 @@ pub const MAX_DEPTH: u8 = 20;
 /// Suggested starting depth for callers that expose a depth setting.
 pub const DEFAULT_DEPTH: u8 = 12;
 /// Search time budget in milliseconds, shared by all stages of a turn.
-pub const BUDGET_MS: u64 = 1200;
+pub const BUDGET_MS: u64 = 3_000;
 const ROOT_WIDTH: usize = 16;
 // Shared turn clock: tactical stages never restart the full budget.
 /// Maximum number of half-moves examined in the main tactical proof searches.
 pub const TACTICAL_MAX_PLY: u8 = 24;
 const Q_DEPTH: u8 = 6;
-// Aim to finish deepening around 750 ms. A depth already in progress can
+// Aim to finish deepening at 80% of the budget. A depth already in progress can
 // still use the rest of the turn if its cost was underestimated.
-const SOFT_MS: u64 = 750;
+const SOFT_MS: u64 = BUDGET_MS * 4 / 5;
 const VCF_MS: u64 = 140;
 const VCT_MS: u64 = 240;
 const DEFENSE_MS: u64 = 160;
@@ -649,6 +649,16 @@ struct ProofSearch<'a>{deadline:Instant,cancel:&'a AtomicBool,nodes:u64,cap:u64,
 impl ProofSearch<'_>{
     fn stopped(&self)->bool{self.nodes>=self.cap||self.cancel.load(Ordering::Relaxed)||Instant::now()>=self.deadline}
     fn tick(&mut self)->bool{if self.stopped(){return false;}self.nodes+=1;true}
+    // A long forcing line can exhaust the node cap before we try a short
+    // win on another square. Give the shallow pass its own node allowance,
+    // sharing the deadline and cumulative node count with the deep pass.
+    fn short_then_deep(&mut self, p: &mut Position<'_>, side: Side, depth: u8, short_nodes: u64) -> Option<Proof> {
+        let full_cap = self.cap;
+        self.cap = short_nodes.min(full_cap);
+        let short = self.attack(p, side, 7);
+        self.cap = full_cap;
+        short.or_else(|| self.attack(p, side, depth))
+    }
     fn attack(&mut self,p:&mut Position<'_>,side:Side,remaining:u8)->Option<Proof>{
         if remaining==0||!self.tick()||p.b.full(){return None;}
         if let Some(pos)=p.line_holes(side).min(){return Some(Proof{pos,plies:1});}
@@ -1025,12 +1035,17 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
     let mut pos=Position::new(b,geometry_for(b.size()));let mut root=pos.ordered(side,ROOT_WIDTH,None);
     let mut best=root.first()?.p;let mut tactical_nodes=0;
     if let Some(t)=trace.as_deref_mut(){t.root_before=root.iter().map(|m|m.p).collect();t.setup_us=start.elapsed().as_micros();}
-    for (allow_three,ms,cap,kind) in [(false,VCF_MS,20_000,SearchKind::Vcf),(true,VCT_MS,30_000,SearchKind::Vct)]{
+    for (allow_three,ms,cap,kind) in [(false,VCF_MS,20_000,SearchKind::Vcf),(true,VCT_MS,34_000,SearchKind::Vct)]{
         if cancel.load(Ordering::Relaxed){return None;}
         if Instant::now()>=soft{break;}
         let stage_start=trace.as_ref().map(|_|Instant::now());
         let mut tactical=ProofSearch{deadline:soft.min(Instant::now()+Duration::from_millis(ms)),cancel,nodes:0,cap,allow_three};
-        let proof=tactical.attack(&mut pos,side,TACTICAL_MAX_PLY);tactical_nodes+=tactical.nodes;
+        let proof = if allow_three {
+            tactical.short_then_deep(&mut pos, side, TACTICAL_MAX_PLY, 4_000)
+        } else {
+            tactical.attack(&mut pos, side, TACTICAL_MAX_PLY)
+        };
+        tactical_nodes+=tactical.nodes;
         if let (Some(t),Some(at))=(trace.as_deref_mut(),stage_start){
             let measured=ProbeTelemetry::capture(&tactical,proof,at);
             if allow_three{t.vct=Some(measured);}else{t.vcf=Some(measured);}
@@ -1046,9 +1061,9 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
         for m in &root{
             if Instant::now()>=until||cancel.load(Ordering::Relaxed){break;}
             let probe_start=trace.as_ref().map(|_|Instant::now());
-            let mut probe=ProofSearch{deadline:until.min(Instant::now()+Duration::from_millis(20)),cancel,nodes:0,cap:2500,allow_three:true};
+            let mut probe=ProofSearch{deadline:until.min(Instant::now()+Duration::from_millis(20)),cancel,nodes:0,cap:3500,allow_three:true};
             pos.play(m.p,side);
-            let proof=probe.attack(&mut pos,side.other(),9);
+            let proof=probe.short_then_deep(&mut pos, side.other(), 9, 1_000);
             losing[m.p]=proof.is_some();
             pos.undo(m.p);tactical_nodes+=probe.nodes;
             if let (Some(t),Some(at))=(trace.as_deref_mut(),probe_start){
@@ -1352,6 +1367,28 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         assert_eq!(solver.prove_move(&mut p,Side::X,q,t,5),Some(Proof{pos:q,plies:5}));
         assert!(solver.nodes>=(AREA-b.count()-1) as u64);assert_eq!(p.b,b);
         assert!(proof_search(&cancel,false).prove_move(&mut p,Side::X,q,t,5).is_none());
+    }
+    #[test]
+    fn short_wins_survive_long_forcing_branches() {
+        // P006.2 positions where depth-first VCT exhausted 30,000 nodes.
+        let cases: &[(&[usize], usize)] = &[
+            (&[112,127,83,97,129,111,143,99,115,101,100,130,84,98,96,85,
+               113,116,80,128,82,81,68,54,52,36,66,38], 65),
+            (&[112,82,143,81,110,84,83,95,142,109,67,137,123,94], 115),
+            (&[112,125,128,142,144,160,98,113,130,114,129,127,116,158], 132),
+            (&[112,125,128,142,113,141,143,158,114,111,96,144,97,98], 129),
+            (&[112,143,80,110,97,142,82,67,96,128,98,95], 81),
+        ];
+        let cancel = AtomicBool::new(false);
+        for &(moves, expected) in cases {
+            let mut board = Board::default();
+            for (i, &q) in moves.iter().enumerate() {
+                assert!(board.put(q, if i % 2 == 0 { Side::X } else { Side::O }));
+            }
+            let result = best_move_with_depth(&board, Side::X, &cancel, 12).unwrap();
+            assert_eq!(result.kind, SearchKind::Vct);
+            assert_eq!((result.pos, result.proven_plies), (expected, Some(7)));
+        }
     }
     #[test] fn vct_remote_counter_four_refutes_local_fork(){
         let mut b=crossing_threes();for c in 3..6{b.put(at(0,c),Side::O);}
