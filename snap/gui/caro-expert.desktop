@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=CARO
-Comment=Play freestyle Caro on a 15 by 15 board
-Comment[vi]=Chơi cờ Caro tự do trên bàn 15 × 15
+Comment=Play freestyle Caro on boards from 9 × 9 to 19 × 19
+Comment[vi]=Chơi cờ Caro tự do trên bàn từ 9 × 9 đến 19 × 19
 Exec=caro-expert
 Icon=${SNAP}/meta/gui/caro-expert.svg
 Terminal=false

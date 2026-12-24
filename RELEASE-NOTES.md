@@ -1,3 +1,11 @@
+# CARO 1.2.3
+
+- Chọn kích thước bàn từ 9×9 đến 19×19 trong **Thiết lập**, rồi bấm **Ván mới**. Kích thước mặc định vẫn là 15×15.
+- Chuyển giữa tiếng Việt và tiếng Anh ngay trong ván. CARO ghi nhớ ngôn ngữ cho lần mở sau.
+- CARO tự lưu sau mỗi nước đi và khi hoàn tác. Mở lại ứng dụng để tiếp tục ván gần nhất hoặc tìm ván cũ trong **Thư viện**.
+- Định dạng `.caro` mới giúp giảm dung lượng lưu ván. CARO vẫn mở được các tệp JSON và `.caro` cũ.
+- Bot Rust ưu tiên tìm các chuỗi thắng ngắn trước khi tìm sâu hơn. Thời gian suy nghĩ mỗi lượt tăng từ 1,2 giây lên tối đa 3 giây.
+
 # CARO 1.2.2
 
 - Icon CARO mới dùng quân X xanh ngọc và O tím hồng của Neon Arena.

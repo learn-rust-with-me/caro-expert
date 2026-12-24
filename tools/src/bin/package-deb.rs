@@ -91,7 +91,7 @@ fn main() -> Result<()> {
                 "Section: games\nPriority: optional\nMaintainer: Caro Expert maintainers <vhgcuong95@gmail.com>\n",
                 "Depends: {}\nHomepage: https://github.com/learn-rust-with-me/caro-expert\n",
                 "Description: Freestyle Caro board game\n",
-                " Play on a 15 by 15 board against an offline Rust bot, a second\n",
+                " Play on boards from 9 by 9 to 19 by 19 against an offline Rust bot, a second\n",
                 " player, or a compatible local AI provider. Save games and review\n",
                 " or replay their move history.\n"
             ),

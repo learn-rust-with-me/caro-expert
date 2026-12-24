@@ -34,7 +34,7 @@
 
 | Nền tảng | Cách cài |
 | --- | --- |
-| Ubuntu 24.04 LTS amd64 | Tải gói `.deb` từ [GitHub Releases](https://github.com/learn-rust-with-me/caro-expert/releases/latest), sau đó chạy `sudo apt install ./caro-expert_1.2.2-1_amd64.deb`. |
+| Ubuntu 24.04 LTS amd64 | Tải gói `.deb` từ [GitHub Releases](https://github.com/learn-rust-with-me/caro-expert/releases/latest), sau đó chạy `sudo apt install ./caro-expert_1.2.3-1_amd64.deb`. |
 | Linux amd64 có Snap | Chạy `sudo snap install caro-expert`. |
 | Windows x64 | Tải tệp `.exe` và mở trực tiếp hoặc giải nén bản ZIP có kèm giấy phép. [GitHub Releases](https://github.com/learn-rust-with-me/caro-expert/releases/latest) |
 
