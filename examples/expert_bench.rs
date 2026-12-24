@@ -1,4 +1,4 @@
-//! Run with: cargo run --release --example expert_bench -- --strict
+//! Run with: cargo run --release --example expert_bench -- --strict --depth 13
 use caro_iced::{board::{Board, Outcome, Side, N}, engine};
 use std::{sync::atomic::AtomicBool, time::Instant};
 
@@ -29,6 +29,15 @@ fn setup(name:&str,moves:&[usize])->(Board,Side){
 fn main() {
     let strict = std::env::args().any(|a| a == "--strict");
     let parallel = std::env::args().any(|a| a == "--parallel");
+    let mut args = std::env::args();
+    let depth = if args.any(|a| a == "--depth") {
+        assert!(!parallel, "--depth requires single-lane search");
+        args.next().and_then(|s| s.parse::<u8>().ok())
+            .filter(|d| (1..=engine::MAX_DEPTH).contains(d))
+            .expect("--depth requires a supported ply count")
+    } else {
+        engine::MAX_DEPTH
+    };
     println!("case,run,kind,depth,proven_plies,nodes,qnodes,tactical_nodes,engine_ms,wall_ms,nodes_per_sec,row,col");
     let mut worst = 0u128;
     let mut searched = 0usize;
@@ -38,10 +47,14 @@ fn main() {
         for run in 1..=2 {
             let start=Instant::now();
             let cancel=AtomicBool::new(false);
-            let r=if parallel {engine::best_move_parallel(&b,side,&cancel)} else {engine::best_move(&b,side,&cancel)}.expect("legal move");
+            let r = if parallel {
+                engine::best_move_parallel(&b,side,&cancel)
+            } else {
+                engine::best_move_with_depth(&b,side,&cancel,depth)
+            }.expect("legal move");
             let wall=start.elapsed();
             assert!(b.empty(r.pos));
-            assert!(r.depth<=engine::MAX_DEPTH);
+            assert!(r.depth<=depth);
             if r.nodes>0 { searched+=1; }
             if let Some(plies)=r.proven_plies { assert!(plies<=engine::TACTICAL_MAX_PLY); proven+=1; }
             worst=worst.max(wall.as_millis());

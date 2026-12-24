@@ -34,7 +34,7 @@
 
 | Nền tảng | Cách cài |
 | --- | --- |
-| Ubuntu 24.04 LTS amd64 | Tải gói `.deb` từ [GitHub Releases](https://github.com/learn-rust-with-me/caro-expert/releases/latest), sau đó chạy `sudo apt install ./caro-expert_1.2.3-1_amd64.deb`. |
+| Ubuntu 24.04 LTS amd64 | Tải gói `.deb` từ [GitHub Releases](https://github.com/learn-rust-with-me/caro-expert/releases/latest), sau đó chạy `sudo apt install ./caro-expert_1.2.4-1_amd64.deb`. |
 | Linux amd64 có Snap | Chạy `sudo snap install caro-expert`. |
 | Windows x64 | Tải tệp `.exe` và mở trực tiếp hoặc giải nén bản ZIP có kèm giấy phép. [GitHub Releases](https://github.com/learn-rust-with-me/caro-expert/releases/latest) |
 
@@ -49,6 +49,14 @@ CARO tự lưu sau mỗi nước đi của người chơi, nước trả lời c
 Ván mới lưu trong Thư viện dùng tệp `.caro`. Khi bàn dần đầy, ứng dụng có thể lưu số thứ tự của ô được chọn trong danh sách ô còn trống để tiết kiệm dung lượng. Ứng dụng tự chọn định dạng nhỏ hơn và vẫn mở được các ván JSON hoặc `.caro` cũ. Tệp dùng cách mã hóa mới cần phiên bản ứng dụng hỗ trợ `.caro` v2.
 
 Chế độ **AI Provider (local)** hỗ trợ Ollama và API tương thích OpenAI. Khi cần cấu hình URL, model hoặc timeout, xem [hướng dẫn AI Provider](docs/P007_AI_PROVIDER.md).
+
+### Xuất dữ liệu chơi và dọn thư viện
+
+Trong **Thư viện**, chọn **Xuất dữ liệu chơi…**, chọn nơi lưu và đặt tên tệp ZIP mới. Kiểm tra đường dẫn rồi chọn **Xuất và xóa**. CARO lưu các ván trong thư viện, kể cả bản tự lưu và ván JSON cũ, cùng ván đang chơi. Khi đang xem lại, ứng dụng vẫn lưu đầy đủ cả ván.
+
+CARO đọc lại tệp ZIP và đối chiếu từng bản lưu trước khi xóa các bản gốc và làm trống bàn cờ. Nếu bạn hủy, tệp đích đã tồn tại hoặc quá trình xuất hay kiểm tra thất bại, các ván gốc vẫn được giữ nguyên. Ứng dụng giữ lại thiết lập và báo số tệp chưa xóa được nếu có.
+
+Để khôi phục, đóng CARO rồi giải nén thư mục `games/` và tệp `game.json` (nếu có) vào thư mục cấu hình CARO. Trên Windows, thư mục này là `%LOCALAPPDATA%\Caro`. Trên Linux, mặc định là `~/.config/Caro` hoặc `~/snap/caro-expert/common/.config/Caro` với bản Snap. Giữ lại các ván mới nếu có tệp trùng tên.
 
 ## Phát triển
 

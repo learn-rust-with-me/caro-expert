@@ -9,7 +9,7 @@ use iced::widget::{
 };
 use iced::{Color, Element, Length, Point, Rectangle, Renderer, Size, Theme, mouse};
 
-use super::{Game, Message, Mode, history_list::HistoryList};
+use super::{Game, Message, Mode, export, history_list::HistoryList};
 use crate::{
     arena_theme::{self as a, Appearance},
     locale::Language,
@@ -72,6 +72,12 @@ impl SidebarTab {
     }
 }
 
+const SAVED_GAMES: &str = "saved-games";
+
+pub(super) fn reveal_newest_save() -> iced::Task<Message> {
+    iced::widget::operation::snap_to(SAVED_GAMES, scrollable::RelativeOffset::START)
+}
+
 impl Game {
     pub(super) fn heading(&self) -> String {
         let language = self.display.language;
@@ -107,6 +113,9 @@ impl Game {
     }
     pub(crate) fn view(&self) -> Element<'_, Message> {
         let colors = ViewColors::from(self.display.appearance);
+        if !matches!(self.export, export::State::Idle) {
+            return self.export_view(colors);
+        }
         let board = self.board_view();
         if self.fullscreen {
             let mut layout = column![self.fullscreen_header(colors), board].spacing(8);
@@ -285,8 +294,8 @@ impl Game {
             SidebarTab::Moves => column![self.review_controls(), self.move_history(colors)]
                 .spacing(14)
                 .into(),
-            SidebarTab::Library => sidebar_scroll(self.library(colors)),
-            SidebarTab::Settings => sidebar_scroll(self.match_settings(colors)),
+            SidebarTab::Library => self.library(colors),
+            SidebarTab::Settings => sidebar_scroll(self.match_settings(colors)).into(),
         };
 
         container(column![self.match_status(colors), tabs, body].spacing(12))
@@ -367,54 +376,163 @@ impl Game {
             .into()
     }
 
+    fn saved_games(&self, colors: ViewColors) -> Element<'_, Message> {
+        let language = self.display.language;
+        if self.saves.is_empty() {
+            return container(
+                text(language.choose("Chưa có ván đã lưu", "No saved games"))
+                    .size(14)
+                    .color(colors.muted),
+            )
+            .center(Length::Fill)
+            .into();
+        }
+        let entries = column(self.saves.iter().map(|saved| {
+            let selected = self.selected_save.as_ref() == Some(saved);
+            button(
+                column![
+                    text(saved.title(language))
+                        .size(15)
+                        .font(a::bold())
+                        .width(Length::Fill)
+                        .wrapping(text::Wrapping::WordOrGlyph),
+                    text(saved.details(language))
+                        .size(13)
+                        .color(colors.muted)
+                        .width(Length::Fill),
+                ]
+                .spacing(2),
+            )
+            .width(Length::Fill)
+            .padding([7, 9])
+            .style(move |theme, status| a::history_entry(theme, status, selected))
+            .on_press_with(move || Message::SelectSave(saved.clone()))
+            .into()
+        }))
+        .spacing(2);
+        sidebar_scroll(entries.into()).id(SAVED_GAMES).into()
+    }
+
     fn library(&self, colors: ViewColors) -> Element<'_, Message> {
         let language = self.display.language;
         column![
-            column![
-                text(language.choose("Lưu ván đang chơi", "Save current game"))
-                    .size(16)
-                    .font(a::bold())
-                    .color(colors.ink),
-                text_input(language.choose("Tên ván", "Game name"), &self.save_name)
-                    .on_input(Message::SaveName)
-                    .padding(9)
-                    .style(a::input),
+            row![
+                text_input(
+                    language.choose("Tên ván hiện tại", "Current game name"),
+                    &self.save_name
+                )
+                .on_input(Message::SaveName)
+                .width(Length::Fill)
+                .padding(9)
+                .style(a::input),
                 button(language.choose("Lưu ván", "Save game"))
-                    .padding([8, 12])
+                    .padding([9, 12])
                     .style(a::primary)
                     .on_press(Message::Save),
             ]
             .spacing(8),
             rule::horizontal(1).style(a::divider),
-            column![
+            row![
                 text(language.choose("Ván đã lưu", "Saved games"))
                     .size(16)
                     .font(a::bold())
                     .color(colors.ink),
-                localized_pick_list(
-                    self.saves.iter(),
-                    self.selected_save.as_ref(),
-                    |game| game.label(language),
-                    |game| Message::SelectSave(game.clone()),
-                )
-                .placeholder(if self.saves.is_empty() {
-                    language.choose("Chưa có ván đã lưu", "No saved games")
-                } else {
-                    language.choose("Chọn ván", "Select a game")
-                })
+                space::horizontal(),
+                text(self.saves.len()).size(14).color(colors.muted),
+            ]
+            .align_y(iced::Alignment::Center),
+            container(self.saved_games(colors))
                 .width(Length::Fill)
-                .padding(9)
-                .style(a::select),
+                .height(Length::Fill)
+                .padding(5)
+                .style(a::history),
+            row![
                 button(language.choose("Mở ván", "Open game"))
                     .padding([8, 12])
                     .style(a::secondary)
                     .on_press_maybe(self.selected_save.is_some().then_some(Message::Open)),
+                space::horizontal(),
+                button(language.choose("Xuất dữ liệu chơi…", "Export game data…"))
+                    .padding([8, 12])
+                    .style(a::secondary)
+                    .on_press_maybe(
+                        self.can_export()
+                            .then_some(Message::Export(export::Action::Choose))
+                    ),
             ]
-            .spacing(8),
+            .spacing(4),
+            text(if self.thinking || self.replay_started.is_some() {
+                language.choose(
+                    "Chờ bot đi xong hoặc dừng phát lại để xuất.",
+                    "Wait for the bot or stop replay to export.",
+                )
+            } else {
+                language.choose(
+                    "Xuất ZIP sẽ xóa các ván trong thư viện.",
+                    "ZIP export will clear the game library.",
+                )
+            })
+            .size(13)
+            .color(colors.muted),
         ]
-        .spacing(14)
+        .spacing(8)
         .width(Length::Fill)
+        .height(Length::Fill)
         .into()
+    }
+
+    fn export_view(&self, colors: ViewColors) -> Element<'_, Message> {
+        use export::{Action, State};
+        let language = self.display.language;
+        let mut panel = column![
+            text(language.choose("Xuất dữ liệu chơi", "Export game data"))
+                .size(22).font(a::bold()).color(colors.ink),
+            rule::horizontal(1).style(a::divider),
+        ].spacing(16);
+        let close = |label: &'static str| button(label)
+            .padding([9, 16]).style(a::secondary).on_press(Message::Export(Action::Close));
+        let location = |path: &std::path::Path| text(path.display().to_string())
+            .size(14).color(colors.accent).width(Length::Fill)
+            .wrapping(iced::widget::text::Wrapping::WordOrGlyph);
+        match &self.export {
+            State::Idle => unreachable!(),
+            State::Picking => {
+                panel = panel.push(text(language.choose("Chọn nơi lưu tệp ZIP…", "Choose where to save the ZIP file…")));
+            }
+            State::Confirm(path) => {
+                let count = self.saves.len();
+                let saves = if count == 1 { "save" } else { "saves" };
+                panel = panel
+                    .push(text(language.choose(
+                        format!("Tệp ZIP sẽ chứa toàn bộ thư viện ({count} bản lưu, gồm cả bản tự lưu) và ván đang chơi."),
+                        format!("The ZIP will contain the entire library ({count} {saves} including autosaves) and the current game."),
+                    )).color(colors.ink))
+                    .push(location(path))
+                    .push(text(language.choose(
+                        "Sau khi kiểm tra tệp ZIP, CARO sẽ xóa các ván đã xuất khỏi thư viện và làm trống bàn cờ. Thiết lập vẫn được giữ lại.",
+                        "After verifying the ZIP, CARO will delete the exported games from the library and clear the board. Settings will be kept.",
+                    )).color(colors.ink))
+                    .push(row![
+                        space::horizontal(),
+                        close(language.choose("Hủy", "Cancel")),
+                        button(language.choose("Xuất và xóa", "Export and delete"))
+                            .padding([9, 16]).style(a::primary).on_press(Message::Export(Action::Confirm)),
+                    ].spacing(10));
+            }
+            State::Writing(path) => {
+                panel = panel.push(text(language.choose("Đang xuất và kiểm tra tệp ZIP…", "Exporting and verifying the ZIP file…")))
+                    .push(location(path));
+            }
+            State::Finished { path, message } => {
+                panel = panel.push(text(message.get(language)).color(colors.ink))
+                    .push(location(path))
+                    .push(row![space::horizontal(), close(language.choose("Đóng", "Close"))]);
+            }
+        }
+        container(
+            container(scrollable(panel.width(Length::Fill)).style(a::scrollbar))
+                .max_width(560).padding(24).style(a::panel)
+        ).padding(24).center(Length::Fill).style(a::backdrop).into()
     }
 
     fn match_settings(&self, colors: ViewColors) -> Element<'_, Message> {
@@ -744,7 +862,7 @@ impl Game {
     }
 }
 
-fn sidebar_scroll(content: Element<'_, Message>) -> Element<'_, Message> {
+fn sidebar_scroll(content: Element<'_, Message>) -> scrollable::Scrollable<'_, Message> {
     scrollable(content)
         .direction(scrollable::Direction::Vertical(
             scrollable::Scrollbar::new()
@@ -755,7 +873,6 @@ fn sidebar_scroll(content: Element<'_, Message>) -> Element<'_, Message> {
         .style(a::scrollbar)
         .height(Length::Fill)
         .width(Length::Fill)
-        .into()
 }
 
 #[derive(Clone, Copy)]

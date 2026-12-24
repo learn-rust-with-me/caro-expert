@@ -25,6 +25,7 @@ use iced::{
 use crate::{arena_theme::Appearance, locale::{Language, LocalizedText}, provider};
 use bot::{BotReply, run_bot};
 use display::DisplaySettings;
+use record::export;
 use view::SidebarTab;
 
 const REPLAY_INTERVAL: Duration = Duration::from_millis(600);
@@ -58,6 +59,7 @@ pub(crate) enum Message {
     Open,
     SaveName(String),
     SelectSave(record::SavedGame),
+    Export(export::Action),
     Hint,
     HintReady(u64, Option<engine::SearchResult>),
     SwapSide,
@@ -92,6 +94,7 @@ pub(crate) struct Game {
     started_at: std::time::SystemTime,
     saves: Vec<record::SavedGame>,
     selected_save: Option<record::SavedGame>,
+    export: export::State,
     turn: Side,
     human: Side,
     mode: Mode,
@@ -124,6 +127,7 @@ impl Default for Game {
             started_at: std::time::SystemTime::now(),
             saves: Vec::new(),
             selected_save: None,
+            export: export::State::Idle,
             turn: Side::X,
             human: Side::X,
             mode: Mode::Engine,
@@ -213,6 +217,12 @@ impl Game {
         self.reset_with_size(self.board.size())
     }
     fn reset_with_size(&mut self, size: usize) -> Task<Message> {
+        self.clear_match(size);
+        let task = self.start_ai();
+        self.autosave();
+        task
+    }
+    fn clear_match(&mut self, size: usize) {
         self.stop();
         if !self.history.is_empty() {
             self.autosave_file = None;
@@ -227,9 +237,6 @@ impl Game {
         self.outcome = Outcome::Playing;
         self.win.clear();
         self.status = LocalizedText::new("Ván mới", "New game");
-        let task = self.start_ai();
-        self.autosave();
-        task
     }
     fn place(&mut self, p: usize) -> bool {
         if self.outcome != Outcome::Playing || !self.board.put(p, self.turn) {
@@ -332,6 +339,12 @@ impl Game {
         self.connection = LocalizedText::new("Chưa kiểm tra", "Not tested");
     }
     pub(crate) fn update(&mut self, message: Message) -> Task<Message> {
+        // Keep the confirmed library and live board fixed until export finishes.
+        if !matches!(self.export, export::State::Idle)
+            && !matches!(message, Message::Export(_) | Message::TestDone(..) | Message::HintReady(..))
+        {
+            return Task::none();
+        }
         match message {
             Message::SidebarTab(tab) => {
                 self.sidebar_tab = tab;
@@ -355,6 +368,7 @@ impl Game {
             }
             Message::ReplayStart | Message::ReplayTick(_) => Task::none(),
             Message::Save => self.save_game(),
+            Message::Export(action) => self.update_export(action),
             Message::Open => self.open_game(),
             Message::SaveName(name) => {
                 self.save_name = name.chars().take(80).collect();

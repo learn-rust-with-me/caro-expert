@@ -15,6 +15,10 @@ pub const DEFAULT_DEPTH: u8 = 12;
 /// Search time budget in milliseconds, shared by all stages of a turn.
 pub const BUDGET_MS: u64 = 3_000;
 const ROOT_WIDTH: usize = 16;
+// Use the first iterations to establish move ordering before scouting root
+// alternatives. Deeper nodes can spend less work on quiet fork replies.
+const SHALLOW_PLIES: u8 = 6;
+const ASPIRATION_MARGIN: i32 = 800;
 // Shared turn clock: tactical stages never restart the full budget.
 /// Maximum number of half-moves examined in the main tactical proof searches.
 pub const TACTICAL_MAX_PLY: u8 = 24;
@@ -74,6 +78,15 @@ pub struct SearchResult {
 struct Candidate { p: usize, rank: i32, forcing: bool, critical: bool }
 
 impl Candidate {
+    fn immediate(p: usize, attack: bool) -> Self {
+        Self {
+            p,
+            rank: if attack { 1_000_000 } else { 900_000 },
+            forcing: attack,
+            critical: true,
+        }
+    }
+
     fn compare(a: &Self, b: &Self) -> std::cmp::Ordering {
         b.rank.cmp(&a.rank).then(a.p.cmp(&b.p))
     }
@@ -182,6 +195,15 @@ impl CellMask {
 
     fn contains(&self, q: usize) -> bool {
         self.0[q / 64] & (1 << (q % 64)) != 0
+    }
+
+    fn remove(&mut self, q: usize) {
+        self.0[q / 64] &= !(1 << (q % 64));
+    }
+
+    fn intersection(mut self, other: Self) -> Self {
+        for (word, mask) in self.0.iter_mut().zip(other.0) { *word &= mask; }
+        self
     }
 
     fn merge(&mut self, other: Self) {
@@ -380,7 +402,7 @@ struct CachedLine {
 struct Position<'a> {
     b: Board, lines: &'a Lines, patterns: &'static [u64],
     scores: Vec<i32>, total: i32, packed: Vec<u64>, tactics: Vec<LineTactics>,
-    active: TacticalLines, nearby: CellMask, history: Vec<Undo>,
+    active: TacticalLines, nearby: CellMask, empty: CellMask, history: Vec<Undo>,
     // Packed cells include both boundaries and determine both the score and the tactics.
     // Entries survive undo and can be reused in sibling variations of this turn.
     line_cache: Vec<CachedLine>,
@@ -398,10 +420,12 @@ impl<'a> Position<'a> {
             active.update(id, LineTactics::default(), line);
         }
         let mut nearby = CellMask::default();
+        let mut empty = CellMask::default();
         for p in 0..b.area() {
-            if b.cells[p] != 0 { nearby.merge(lines.neighbors[p]); }
+            if b.empty(p) { empty.insert(p); } else { nearby.merge(lines.neighbors[p]); }
         }
-        Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, tactics, active, nearby, history: Vec::with_capacity(MAX_SEARCH_PLY.max(TACTICAL_MAX_PLY as usize + 2)),
+        Self { b: b.clone(), lines, patterns: patterns(), scores, total, packed, tactics, active, nearby, empty,
+            history: Vec::with_capacity(MAX_SEARCH_PLY.max(TACTICAL_MAX_PLY as usize + 2)),
             line_cache: vec![CachedLine::default(); 1 << LINE_CACHE_BITS] }
     }
     fn rescore(&mut self, p: usize) {
@@ -434,6 +458,7 @@ impl<'a> Position<'a> {
         });
         // Restore the union on undo, including overlapping neighborhoods.
         self.nearby.merge(self.lines.neighbors[p]);
+        self.empty.remove(p);
         self.rescore(p);
     }
     fn undo(&mut self, p: usize) {
@@ -441,6 +466,7 @@ impl<'a> Position<'a> {
         assert_eq!(old.pos,p);
         self.b.remove(p);
         self.nearby = old.nearby;
+        self.empty.insert(p);
         for (i,r) in self.lines.by_cell[p].into_iter().enumerate() {
             self.packed[r.id] &= !(3u64 << (2*(r.offset+4)));
             self.scores[r.id] = old.scores[i];
@@ -450,7 +476,7 @@ impl<'a> Position<'a> {
         self.active = old.active;
     }
     fn nearby_moves(&self) -> impl Iterator<Item = usize> {
-        self.nearby.indices().filter(|&q| self.b.empty(q))
+        self.nearby.intersection(self.empty).indices()
     }
     fn eval(&self, side: Side) -> i32 {
         (if side == Side::X { self.total } else { -self.total }).clamp(-WIN/2, WIN/2)
@@ -521,13 +547,8 @@ impl<'a> Position<'a> {
         // line masks already identify every such square in board-index order.
         for player in [side, side.other()] {
             if self.has_win(player) {
-                let attack = player == side;
-                return self.winning_moves(player).into_iter().map(|p| Candidate {
-                    p,
-                    rank: if attack { 1_000_000 } else { 900_000 },
-                    forcing: attack,
-                    critical: true,
-                }).collect();
+                return self.winning_moves(player).into_iter()
+                    .map(|p| Candidate::immediate(p, player == side)).collect();
             }
         }
         let mut critical = Vec::new();
@@ -547,10 +568,8 @@ impl<'a> Position<'a> {
         quiet.extend(critical);
         quiet
     }
-    // Qsearch only consumes forcing moves, plus quiet moves on the four
-    // radius-four lines of the first opposing double-hole builder (if any).
-    // Avoid ranking/allocating every nearby quiet move before discarding it.
-    // None preserves the original immediate own double-hole shortcut.
+    // Called after ruling out immediate wins and blocks. None means we can
+    // create two distinct winning holes and win in three plies.
     fn q_candidates(&self,side:Side)->Option<(Vec<Candidate>,Vec<usize>)>{
         let mut moves=Vec::new();let mut builders=Vec::new();
         let own=side_idx(side);let opp=side_idx(side.other());
@@ -558,25 +577,15 @@ impl<'a> Position<'a> {
             let t=self.threats(q);let a=t[own];let d=t[opp];
             if a.fours>=2{return None;}
             if d.fours>=2{builders.push(q);}
-            if a.forcing(){moves.push(self.rank(q,a,d));}
+            moves.push(self.rank(q,a,d));
         }
-        if let Some(&first)=builders.first(){
-            // These four line slices are exactly affects_builder(q,first).
-            // Distinct directions intersect only at first; retain it once.
-            for (dir,r) in self.lines.by_cell[first].into_iter().enumerate(){
-                let line=&self.lines.cells[r.id];
-                let lo=r.offset.saturating_sub(4);
-                let hi=(r.offset+4).min(line.len()-1);
-                for &q in &line[lo..=hi]{
-                    if (dir!=0&&q==first)||!self.b.empty(q)||!self.nearby.contains(q){continue;}
-                    debug_assert!(affects_builder_on(q,first,self.b.size()));
-                    let t=self.threats(q);let a=t[own];
-                    if !a.forcing(){moves.push(self.rank(q,a,t[opp]));}
-                }
-            }
-        }
-        // Search::order has a total tie-break on board index, so collection
-        // order before that sort has no effect on search order.
+        // A fork's five-cell windows each have three stones and two empty
+        // cells: the builder and one future winning hole. Both are already
+        // in seed_cells. A quiet reply outside these windows cannot stop
+        // even the first fork. Keep counter-fours anywhere on the board.
+        moves.retain(|m| m.forcing || builders.first().is_some_and(|&first| {
+            affects_builder_on(m.p, first, self.b.size())
+        }));
         Some((moves,builders))
     }
     fn builders(&self,side:Side)->Vec<usize>{
@@ -793,6 +802,8 @@ impl<const CELLS: usize> Search<'_, CELLS>{
         *h=(*h+i32::from(depth).pow(2)*16).min(8000);
         if let Some(k)=self.killers.get_mut(ply as usize){if k[0]!=Some(m.p){k[1]=k[0];k[0]=Some(m.p);}}
     }
+    // Check the clock and cancellation once at entry to each search node.
+    // The caller always undoes its move before propagating an interruption.
     fn quiescence(&mut self,p:&mut Position<'_>,side:Side,left:u8,ply:i32,mut alpha:i32,beta:i32)->Option<i32>{
         self.nodes+=1;self.qnodes+=1;
         if self.stopped(){return None;}
@@ -809,7 +820,6 @@ impl<const CELLS: usize> Search<'_, CELLS>{
         let own_seed=p.can_make_four(side);let opp_seed=p.can_make_four(side.other());
         if !own_seed&&!opp_seed{return Some(p.eval(side));}
         let Some((mut moves,builders))=p.q_candidates(side) else{return Some(WIN-ply-3);};
-        if self.stopped(){return None;}
         let mut best;
         if !builders.is_empty(){
             best=if moves.len()<p.b.area()-p.b.count(){-WIN+ply+4}else{-INF};
@@ -820,7 +830,6 @@ impl<const CELLS: usize> Search<'_, CELLS>{
         }
         self.order(&mut moves,side,ply,None,p.history.last().map(|u|u.pos));
         for m in moves{
-            if self.stopped(){return None;}
             p.play(m.p,side);
             let v=if !builders.is_empty()&&!p.has_win(side)&&p.builder_survives(side.other(),&builders){
                 Some(-WIN+ply+4)
@@ -831,13 +840,27 @@ impl<const CELLS: usize> Search<'_, CELLS>{
         }
         Some(best)
     }
+
+    // In the child's window, beta is the negated score to beat. Only a
+    // result strictly inside the window needs a second, full-window search.
+    fn scout(&mut self, p: &mut Position<'_>, side: Side, depth: u8, ply: i32,
+             alpha: i32, beta: i32) -> Option<i32> {
+        let score = self.negamax(p, side, depth, ply, beta - 1, beta)?;
+        if alpha < score && score < beta {
+            self.negamax(p, side, depth, ply, alpha, beta)
+        } else {
+            Some(score)
+        }
+    }
+
     fn negamax(&mut self,p:&mut Position<'_>,side:Side,depth:u8,ply:i32,mut alpha:i32,beta:i32)->Option<i32>{
         if depth==0{return self.quiescence(p,side,Q_DEPTH,ply,alpha,beta);}
         self.nodes+=1;
         if self.stopped(){return None;}
         if p.b.full(){return Some(0);}
         if p.has_win(side){return Some(WIN-ply-1);}
-        if p.winning_holes(side.other()) == WinningHoles::Multiple { return Some(-WIN+ply+2); }
+        let blocks = p.winning_holes(side.other());
+        if blocks == WinningHoles::Multiple { return Some(-WIN+ply+2); }
         let original_alpha=alpha;let hash=p.b.hash;
         let width_class:u8=if ply<=1{0}else if ply<=3{1}else{2};
         let width=[ROOT_WIDTH,10,7][width_class as usize];
@@ -850,16 +873,28 @@ impl<const CELLS: usize> Search<'_, CELLS>{
                 Bound::Upper if score<=alpha=>return Some(score),_=>{}}
         }}
         let previous=p.history.last().map(|u|u.pos);
-        let mut list=p.selected(side,width);
+        let tactical = p.can_make_four(side) || p.can_make_four(side.other());
+        let mut list = if let WinningHoles::One(q) = blocks {
+            vec![Candidate::immediate(q, false)]
+        } else if ply >= i32::from(SHALLOW_PLIES) && tactical {
+            // A fork wins before any quiet alternative can help. When the
+            // opponent has one, all viable replies are critical moves and
+            // must be searched at full depth, including remote counter-fours.
+            match p.q_candidates(side) {
+                None => return Some(WIN - ply - 3),
+                Some((moves, builders)) if !builders.is_empty() => moves,
+                _ => p.selected(side, width),
+            }
+        } else {
+            p.selected(side, width)
+        };
         self.order(&mut list,side,ply,entry.map(|e|e.best),previous);
-        if self.stopped(){return None;}
         if list.is_empty(){return Some(0);}
         let mut best=-INF;let mut best_p=list[0].p;
         // LMR is restricted to late quiet null-window moves. Never reduce
         // an immediate threat, a tactical candidate, or a three-building move.
-        let quiet_node=depth>=4&&beta-alpha<=1&&!p.can_make_four(side)&&!p.can_make_four(side.other());
+        let quiet_node=depth>=4&&beta-alpha<=1&&!tactical;
         for (i,m) in list.into_iter().enumerate(){
-            if self.stopped(){return None;}
             let reduced=quiet_node&&lmr_allowed(quiet_node,depth,i,m,p.threats(m.p));
             p.play(m.p,side);
             let child=if reduced{
@@ -870,10 +905,7 @@ impl<const CELLS: usize> Search<'_, CELLS>{
             }else if i==0||beta-alpha<=1{
                 self.negamax(p,side.other(),depth-1,ply+1,-beta,-alpha)
             }else{
-                match self.negamax(p,side.other(),depth-1,ply+1,-alpha-1,-alpha){
-                    Some(v) if -v>alpha&&-v<beta=>self.negamax(p,side.other(),depth-1,ply+1,-beta,-alpha),
-                    other=>other,
-                }
+                self.scout(p, side.other(), depth - 1, ply + 1, -beta, -alpha)
             };
             p.undo(m.p);
             let val=-child?;
@@ -889,10 +921,16 @@ impl<const CELLS: usize> Search<'_, CELLS>{
     }
     fn root_iteration(&mut self,p:&mut Position<'_>,side:Side,root:&[Candidate],depth:u8,mut alpha:i32,beta:i32)->Option<(i32,usize)>{
         let mut score=-INF;let mut winner=root.first()?.p;
-        for m in root{
+        for (i, m) in root.iter().enumerate() {
             if self.stopped(){return None;}
             p.play(m.p,side);
-            let child=self.negamax(p,side.other(),depth-1,1,-beta,-alpha);
+            // The previous iteration's winner is first. Scout the other
+            // moves at full depth and verify any improvement inside the window.
+            let child = if i == 0 || depth <= SHALLOW_PLIES || beta - alpha <= 1 {
+                self.negamax(p, side.other(), depth - 1, 1, -beta, -alpha)
+            } else {
+                self.scout(p, side.other(), depth - 1, 1, -beta, -alpha)
+            };
             p.undo(m.p);
             let val=-child?;
             if val>score{score=val;winner=m.p;}
@@ -1077,6 +1115,7 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
     let pvs_start=trace.as_ref().map(|_|Instant::now());
     let mut completed=0;
     let mut previous_score:Option<i32>=None;
+    let mut stable_score = false;
     let mut previous_duration = None;
     let mut search=Search{deadline,cancel,nodes:0,qnodes:0,tt:take_table(reuse),
         killers:[[None;2];MAX_SEARCH_PLY],history:[[0;MAX_AREA];2],countermoves:[[None;MAX_AREA];2]};
@@ -1087,9 +1126,13 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
             if cancel.load(Ordering::Relaxed) || iteration_start >= soft { break; }
             if lane!=0&&depth==1{root.swap(0,1);}
             else if let Some(i)=root.iter().position(|m|m.p==best){root.swap(0,i);}
-            let (lo,hi)=match previous_score{
-                Some(score) if depth>=3&&score.abs()<MATE_THRESHOLD=>(score-800,score+800),
-                _=>(-INF,INF),
+            // Alternating tactical scores often miss the same narrow window
+            // at every depth. Resume aspiration once two iterations agree.
+            let (lo, hi) = match previous_score {
+                Some(score) if stable_score && score.abs() < MATE_THRESHOLD => {
+                    (score - ASPIRATION_MARGIN, score + ASPIRATION_MARGIN)
+                }
+                _ => (-INF, INF),
             };
             if let Some(t)=trace.as_deref_mut(){t.attempted_depth=depth;}
             let Some(mut iteration)=search.root_iteration(&mut pos,side,&root,depth,lo,hi) else{break;};
@@ -1100,6 +1143,7 @@ fn search_turn(b:&Board,side:Side,cancel:&AtomicBool,limits:SearchLimits,lane:u8
                 let Some(full)=search.root_iteration(&mut pos,side,&root,depth,-INF,INF) else{break;};
                 iteration=full;
             }
+            stable_score = previous_score.is_some_and(|score| (score - iteration.0).abs() < ASPIRATION_MARGIN);
             previous_score=Some(iteration.0);best=iteration.1;completed=depth;
             // Tree size can grow multiplicatively. A single cheap iteration or
             // aspiration retry is a noisy sample, so bound its growth factor.
@@ -1146,8 +1190,10 @@ mod tests {
                 assert_eq!(p.tactics[i],direct_line_tactics(&b,line));
             }
             p.play(last,Side::X);
+            assert_eq!(p.nearby_moves().collect::<Vec<_>>(), p.b.legal_nearby());
             assert_eq!(p.winning_moves(Side::O),vec![last-5]);
             p.undo(last);
+            assert_eq!(p.nearby_moves().collect::<Vec<_>>(), b.legal_nearby());
             assert_eq!(p.b,b);
             assert!(b.put(last-5,Side::X));
             assert_eq!(bot(&b,Side::O), last);
@@ -1317,6 +1363,7 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
             let rebuild = Position::new(&p.b,geometry());
             assert_eq!(p.packed,rebuild.packed);
             assert_eq!(p.nearby,rebuild.nearby);
+            assert_eq!(p.empty,rebuild.empty);
             assert_eq!(p.total,rebuild.total);
             assert_eq!(p.active,rebuild.active);
             assert_eq!(p.tactics,rebuild.tactics);
@@ -1443,11 +1490,80 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         let r=best_move(&b,Side::X,&AtomicBool::new(false)).unwrap();
         assert_eq!(r.kind,SearchKind::Vcf);assert_eq!(r.proven_plies,Some(3));assert_eq!(r.depth,0);assert!(r.tactical_nodes>0);
     }
+    fn test_search(cancel: &AtomicBool) -> Search<'_, MAX_AREA> {
+        Search {
+            deadline: Instant::now() + Duration::from_secs(5),
+            cancel, nodes: 0, qnodes: 0, tt: vec![None; TT_SIZE],
+            killers: [[None; 2]; MAX_SEARCH_PLY],
+            history: [[0; MAX_AREA]; 2], countermoves: [[None; MAX_AREA]; 2],
+        }
+    }
+
+    #[test]
+    fn deep_fork_search_keeps_blocks_and_remote_counter_fours() {
+        let cancel = AtomicBool::new(false);
+        let mut search = test_search(&cancel);
+        let ply = i32::from(SHALLOW_PLIES);
+        for size in MIN_SIZE..=MAX_SIZE {
+            let mut b = Board::with_size(size);
+            let mid = b.center();
+            for q in [mid - 1, mid, mid + 1] { assert!(b.put(q, Side::O)); }
+            for q in 0..3 { assert!(b.put(q, Side::X)); }
+            let mut p = Position::new(&b, geometry_for(size));
+            let (moves, builders) = p.q_candidates(Side::X).unwrap();
+            assert_eq!(builders, [mid - 2, mid + 2]);
+            for q in [3, 4, mid - 2, mid + 2] {
+                assert!(moves.iter().any(|m| m.p == q));
+            }
+            // Every skipped move leaves a winning fork and no counter-four.
+            for q in 0..b.area() {
+                if !b.empty(q) || moves.iter().any(|m| m.p == q) { continue; }
+                p.play(q, Side::X);
+                assert!(!p.has_win(Side::X));
+                assert!(p.builder_survives(Side::O, &builders));
+                p.undo(q);
+            }
+            assert_eq!(search.negamax(&mut p, Side::O, 1, ply, -INF, INF), Some(WIN - ply - 3));
+            // An immediate threat takes priority over the apparent fork.
+            p.play(3, Side::X);
+            assert_eq!(p.winning_holes(Side::X), WinningHoles::One(4));
+            assert!(search.negamax(&mut p, Side::O, 1, ply, -INF, INF).unwrap() < WIN - ply - 3);
+            p.undo(3);
+            assert_eq!(p.b, b);
+            assert!(p.history.is_empty());
+        }
+    }
+
+    #[test]
+    fn deep_root_scout_verifies_a_later_improvement() {
+        let mut b = Board::with_size(9);
+        let holes = [79, 47, 52, 51, 58, 65, 67, 26, 17, 20];
+        for q in 0..b.area() {
+            if !holes.contains(&q) {
+                let side = if (q / 9 + (q % 9) / 2) % 2 == 0 { Side::X } else { Side::O };
+                assert!(b.put(q, side));
+            }
+        }
+        let mut p = Position::new(&b, geometry_for(b.size()));
+        let root = p.ordered(Side::O, ROOT_WIDTH, None);
+        let cancel = AtomicBool::new(false);
+        let depth = SHALLOW_PLIES + 1;
+        // Search each root move alone with a full window as a reference.
+        let mut reference = test_search(&cancel);
+        let expected = root.iter().map(|m| {
+            reference.root_iteration(&mut p, Side::O, std::slice::from_ref(m), depth, -INF, INF).unwrap()
+        }).max_by_key(|r| r.0).unwrap();
+        assert_ne!(root[0].p, expected.1);
+        let actual = test_search(&cancel).root_iteration(&mut p, Side::O, &root, depth, -INF, INF);
+        assert_eq!(actual, Some(expected));
+        assert_eq!(p.b, b);
+        assert!(p.history.is_empty());
+    }
+
     #[test] fn qsearch_respects_double_winning_holes(){
         let mut b=Board::default();for c in 5..9{b.put(at(7,c),Side::O);}
         let mut p=Position::new(&b,geometry());let cancel=AtomicBool::new(false);
-        let mut s=Search{deadline:Instant::now()+Duration::from_secs(5),cancel:&cancel,nodes:0,qnodes:0,tt:vec![None;TT_SIZE],
-            killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2],countermoves:[[None;AREA];2]};
+        let mut s = test_search(&cancel);
         assert_eq!(s.quiescence(&mut p,Side::X,0,1,-INF,INF),Some(-WIN+3));assert_eq!(p.b,b);
     }
     #[test] fn lmr_never_reduces_forcing_or_three_moves(){
@@ -1485,8 +1601,7 @@ fn reference_threat(b: &Board, p: usize, s: Side) -> (i32, bool) {
         let mut b=Board::default();b.put(112,Side::X);b.put(113,Side::O);
         let mut p=Position::new(&b,geometry());let root=p.ordered(Side::X,ROOT_WIDTH,None);
         let cancel=AtomicBool::new(false);
-        let mut s=Search{deadline:Instant::now()+Duration::from_secs(5),cancel:&cancel,nodes:0,qnodes:0,tt:vec![None;TT_SIZE],
-            killers:[[None;2];MAX_SEARCH_PLY],history:[[0;AREA];2],countermoves:[[None;AREA];2]};
+        let mut s = test_search(&cancel);
         let narrow=s.root_iteration(&mut p,Side::X,&root,1,-INF,-INF+1).unwrap();
         assert!(narrow.0>=-INF+1);assert_eq!(p.b,b);
         let full=s.root_iteration(&mut p,Side::X,&root,1,-INF,INF).unwrap();

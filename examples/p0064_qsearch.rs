@@ -21,7 +21,20 @@ mod traced {
         }
         let new=p.q_candidates(side);
         if own_fork{assert!(new.is_none());return 2;}
-        if let Some(&first)=builders.first(){moves.retain(|m|m.forcing||affects_builder(m.p,first));}
+        if let Some(&first)=builders.first(){
+            moves.retain(|m| {
+                if m.forcing { return true; }
+                if !affects_builder(m.p, first) { return false; }
+                if p.threats(m.p)[side_idx(side.other())].forcing() { return true; }
+                // Check every extra omission against the original line scan.
+                // The opponent must still have a fork after this quiet reply.
+                let mut after = b.clone();
+                assert!(after.put(m.p, side));
+                assert!(after.empty(first));
+                assert!(super::classes(&after, first, side.other()).0 >= 2);
+                false
+            });
+        }
         else{moves.retain(|m|m.forcing);}
         let (mut actual,actual_builders)=new.expect("lost candidate scan");
         assert_eq!(actual_builders,builders);
@@ -332,7 +345,7 @@ mod regression{
         for c in &cases{mandatory(&c.b,c.side,c.played);q+=traced::audit(&c.b,c.side) as usize;}
         assert!(q>0);
     }
-    #[test] fn qscan_matches_original_on_all_loss_prefixes_and_tactical_branches(){
+    #[test] fn qscan_preserves_defenses_on_all_loss_prefixes_and_tactical_branches(){
         let cases=corpus();
         for c in &cases{
             for side in [c.side,c.side.other()] {let _=traced::audit_qscan(&c.b,side);}

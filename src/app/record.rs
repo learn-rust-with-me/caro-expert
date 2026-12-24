@@ -1,3 +1,5 @@
+pub(super) mod export;
+
 use super::{DisplaySettings, Game, Message, Mode};
 use crate::locale::{Language, LocalizedText};
 use caro_iced::{
@@ -62,19 +64,22 @@ fn utc_date(time: std::time::SystemTime, language: Language) -> String {
 }
 
 impl SavedGame {
-    pub(super) fn label(&self, language: Language) -> String {
+    pub(super) fn title(&self, language: Language) -> String {
         let name = if self.name.is_empty() {
             language.choose("Ván đã lưu (1.1)", "Saved game (1.1)")
         } else {
             &self.name
         };
+        if self.is_autosave() {
+            format!("{name} ({})", language.choose("tự lưu", "autosave"))
+        } else {
+            name.to_owned()
+        }
+    }
+
+    pub(super) fn details(&self, language: Language) -> String {
         format!(
-            "{name}{} · {} · {size}×{size} · {} {}",
-            if self.is_autosave() {
-                language.choose(" (tự lưu)", " (autosave)")
-            } else {
-                ""
-            },
+            "{} · {size}×{size} · {} {}",
             utc_date(self.played, language),
             self.moves,
             language.choose("nước", if self.moves == 1 { "move" } else { "moves" }),
@@ -650,7 +655,7 @@ impl Game {
     pub(super) fn save_game(&mut self) -> Task<Message> {
         let record = Record::from_game(self);
         let result = path().and_then(|legacy| record.save(&legacy.with_file_name("games")));
-        self.status = match result {
+        match result {
             Ok(path) => {
                 let saved = SavedGame {
                     path,
@@ -662,16 +667,18 @@ impl Game {
                 };
                 self.selected_save = Some(saved.clone());
                 self.saves.insert(0, saved);
-                LocalizedText::new(
+                self.status = LocalizedText::new(
                     format!("Đã lưu · {}", record.name),
                     format!("Saved · {}", record.name),
-                )
+                );
+                super::view::reveal_newest_save()
             }
             Err(e) => {
-                LocalizedText::with_io_error("Lưu ván thất bại", "Could not save the game", &e)
+                self.status =
+                    LocalizedText::with_io_error("Lưu ván thất bại", "Could not save the game", &e);
+                Task::none()
             }
-        };
-        Task::none()
+        }
     }
 
     pub(super) fn open_game(&mut self) -> Task<Message> {
@@ -693,7 +700,11 @@ impl Game {
                 self.status = LocalizedText::new("Đã mở ván đã lưu", "Saved game opened");
                 let task = self.start_ai();
                 self.autosave();
-                task
+                if saved.is_autosave() {
+                    Task::batch([task, super::view::reveal_newest_save()])
+                } else {
+                    task
+                }
             }
             Err(e) => {
                 self.status =
@@ -958,6 +969,49 @@ mod tests {
         }
         fs::remove_dir(dir).unwrap();
         fs::remove_dir(root).unwrap();
+    }
+
+    #[test]
+    fn library_opens_the_selected_file_even_when_both_rows_have_identical_text() {
+        let root = std::env::temp_dir().join(format!("caro-select-{}", unique_suffix()));
+        let dir = root.join("games");
+        let name = "Đ".repeat(80);
+        let mut record = Record::from_game(&Game {
+            mode: Mode::TwoPlayers,
+            save_name: name.clone(),
+            started_at: UNIX_EPOCH + Duration::from_secs(951782400),
+            ..Game::default()
+        });
+        for p in [111, 112] {
+            record.moves = vec![p];
+            record.save(&dir).unwrap();
+        }
+        let mut game = Game::default();
+        game.restore_library(&root.join("game.json"));
+        assert_eq!(game.saves.len(), 2);
+        for saved in &game.saves {
+            assert_eq!(saved.title(Language::Vi), name);
+            assert_eq!(
+                saved.details(Language::Vi),
+                "29/02/2000 00:00 UTC · 15×15 · 1 nước"
+            );
+            assert_eq!(
+                saved.details(Language::En),
+                "2000-02-29 00:00 UTC · 15×15 · 1 move"
+            );
+        }
+        let second = game.saves[1].clone();
+        let moves = Record::load(&second.path).unwrap().moves;
+        drop(game.update(Message::SelectSave(second.clone())));
+        assert_eq!(game.selected_save.as_ref(), Some(&second));
+        assert!(game.history.is_empty());
+        drop(game.update(Message::Open));
+        assert_eq!(game.history, vec![(moves[0], Side::X)]);
+        assert_eq!(
+            game.saves[0].title(Language::Vi),
+            format!("{name} (tự lưu)")
+        );
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

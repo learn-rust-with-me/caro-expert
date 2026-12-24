@@ -1,3 +1,10 @@
+# CARO 1.2.4
+
+- Bot Rust tìm nước đi nhanh hơn ở độ sâu trên 12 ply. Giới hạn mỗi lượt vẫn là 3 giây.
+- Trong **Thư viện**, cuộn để chọn ván rồi nhấn **Mở ván**. Tên dài tự xuống dòng, ngày giờ, cỡ bàn và số nước nằm ở dòng riêng.
+- Chọn **Xuất dữ liệu chơi…** để lưu thư viện và ván hiện tại vào một tệp ZIP mới ở nơi bạn chọn. Sau khi bạn xác nhận **Xuất và xóa**, CARO ghi và kiểm tra tệp ZIP trước khi xóa các ván đã xuất và làm trống bàn. Thiết lập được giữ nguyên.
+- Trên bàn **Cổ điển**, diện tích quân đen và trắng tăng gấp đôi. Các quân liền kề vẫn tách nhau và đường thắng hiện rõ trên quân.
+
 # CARO 1.2.3
 
 - Chọn kích thước bàn từ 9×9 đến 19×19 trong **Thiết lập**, rồi bấm **Ván mới**. Kích thước mặc định vẫn là 15×15.

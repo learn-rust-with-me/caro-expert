@@ -138,6 +138,10 @@ impl Grid {
         let o = self.origin(p);
         Point::new(o.x + self.cell / 2.0, o.y + self.cell / 2.0)
     }
+    fn classic_radius(self) -> f32 {
+        // Double the stone's area while keeping adjacent stones separate.
+        self.cell * 0.33 * std::f32::consts::SQRT_2
+    }
     fn lattice(self, appearance: a::Appearance) -> (f32, f32, f32, f32, usize) {
         match appearance {
             a::Appearance::Neon => (
@@ -286,18 +290,18 @@ fn winning_line(frame: &mut Frame, grid: Grid, win: &[usize], color: Color) {
 }
 
 fn classic_pieces(frame: &mut Frame, grid: Grid, snapshot: &BoardSnapshot) {
-    winning_line(frame, grid, &snapshot.win, a::GREEN);
+    let radius = grid.classic_radius();
     for p in 0..grid.area() {
         if let Some(side) = snapshot.board.at(p) {
-            let center = grid.center(p);
-            frame.fill(
-                &Path::circle(center, grid.cell * 0.33),
-                a::stone_color(side),
-            );
-            if snapshot.last == Some(p) {
-                frame.fill(&Path::circle(center, grid.cell * 0.08), a::LAST_STONE_DOT);
-            }
+            frame.fill(&Path::circle(grid.center(p), radius), a::stone_color(side));
         }
+    }
+    winning_line(frame, grid, &snapshot.win, a::GREEN);
+    if let Some(p) = snapshot.last {
+        frame.fill(
+            &Path::circle(grid.center(p), radius * 0.24),
+            a::LAST_STONE_DOT,
+        );
     }
 }
 
@@ -509,7 +513,7 @@ impl canvas::Program<Message> for BoardView<'_> {
                     g.cell_bounds(p),
                     |f| {
                         f.fill(
-                            &Path::circle(g.center(p), g.cell * 0.29),
+                            &Path::circle(g.center(p), g.classic_radius()),
                             a::alpha(Color::BLACK, 0.18),
                         );
                     },
@@ -782,6 +786,22 @@ mod tests {
                 assert_eq!(cell.x + cell.width - hover.x - hover.width, 3.0);
                 assert_eq!(cell.y + cell.height - hover.y - hover.height, 3.0);
                 assert_eq!(g.at(g.center(p)), Some(p));
+            }
+        }
+    }
+    #[test]
+    fn classic_stones_double_in_area_and_fit_their_intersections() {
+        for size in MIN_SIZE..=MAX_SIZE {
+            let g = Grid::new(Rectangle::new(Point::ORIGIN, Size::new(502.0, 439.0)), size);
+            let r = g.classic_radius();
+            assert!(((r / (0.33 * g.cell)).powi(2) - 2.0).abs() < 1e-5);
+            assert!(g.center(0).x + r < g.center(1).x - r);
+            assert!(g.center(0).y + r < g.center(size).y - r);
+            for pos in [0, g.area() - 1] {
+                let center = g.center(pos);
+                let cell = g.cell_bounds(pos);
+                assert!(cell.contains(Point::new(center.x - r, center.y - r)));
+                assert!(cell.contains(Point::new(center.x + r, center.y + r)));
             }
         }
     }

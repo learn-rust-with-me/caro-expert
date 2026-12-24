@@ -1,7 +1,7 @@
 name: caro-expert
 title: CARO
 base: core24
-version: '1.2.3'
+version: '1.2.4'
 summary: Play Caro against an offline bot or a friend
 description: |
   Play freestyle Caro (Gomoku) on boards from 9 × 9 to 19 × 19. Make a line
@@ -13,6 +13,8 @@ description: |
     with black and white stones.
   * Resume your last game automatically or save games by name. Pick any move
     to review the position, ask the Rust bot for a hint, or replay the game.
+  * Choose where to export your games as a ZIP archive. CARO verifies the
+    archive before clearing the library and the current board.
 
   Switch between Vietnamese and English in Settings.
 license: Apache-2.0
